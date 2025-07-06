@@ -23,18 +23,19 @@ from .models import (
 from .utils import build_response, generate_reference
 import os
 
+
 class UserSignupView(APIView):
     def post(self, request):
-        email = request.data.get('email')
-        username = request.data.get('username')  
-        password = request.data.get('password')
+        email = request.data.get("email")
+        username = request.data.get("username")
+        password = request.data.get("password")
 
         if not email or not username or not password:
             return build_response(
                 message="Missing required fields",
                 status=False,
                 status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST
+                http_status_code=status.HTTP_400_BAD_REQUEST,
             )
 
         if User.objects.filter(email=email).exists():
@@ -42,7 +43,7 @@ class UserSignupView(APIView):
                 message="Email already in use",
                 status=False,
                 status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST
+                http_status_code=status.HTTP_400_BAD_REQUEST,
             )
 
         if User.objects.filter(username=username).exists():
@@ -50,11 +51,13 @@ class UserSignupView(APIView):
                 message="Username already in use",
                 status=False,
                 status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST
+                http_status_code=status.HTTP_400_BAD_REQUEST,
             )
 
         try:
-            user = User.objects.create_user(username=username, email=email, password=password)
+            user = User.objects.create_user(
+                username=username, email=email, password=password
+            )
             token, _ = Token.objects.get_or_create(user=user)
 
             return build_response(
@@ -62,7 +65,7 @@ class UserSignupView(APIView):
                 status=True,
                 status_code=201,
                 response={"token": token.key},
-                http_status_code=status.HTTP_201_CREATED
+                http_status_code=status.HTTP_201_CREATED,
             )
 
         except Exception as e:
@@ -71,13 +74,14 @@ class UserSignupView(APIView):
                 status=False,
                 status_code=500,
                 response={"error": str(e)},
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+
 
 class UserLoginView(APIView):
     def post(self, request):
-        email = request.data.get('email')
-        password = request.data.get('password')
+        email = request.data.get("email")
+        password = request.data.get("password")
 
         try:
             user = User.objects.get(email=email)
@@ -86,7 +90,7 @@ class UserLoginView(APIView):
                 message="Invalid email",
                 status=False,
                 status_code=404,
-                http_status_code=status.HTTP_404_NOT_FOUND
+                http_status_code=status.HTTP_404_NOT_FOUND,
             )
 
         user = authenticate(username=user.username, password=password)
@@ -97,27 +101,28 @@ class UserLoginView(APIView):
                 status=True,
                 status_code=200,
                 response={"token": token.key},
-                http_status_code=status.HTTP_200_OK
+                http_status_code=status.HTTP_200_OK,
             )
         return build_response(
             message="Incorrect password",
             status=False,
             status_code=400,
-            http_status_code=status.HTTP_400_BAD_REQUEST
+            http_status_code=status.HTTP_400_BAD_REQUEST,
         )
+
 
 class UserResumeView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        uploaded_file = request.FILES.get('file')
+        uploaded_file = request.FILES.get("file")
         if not uploaded_file:
             return build_response(
                 message="No file provided",
                 status=False,
                 status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST
+                http_status_code=status.HTTP_400_BAD_REQUEST,
             )
 
         reference = generate_reference(request.user.id, uploaded_file)
@@ -126,26 +131,30 @@ class UserResumeView(APIView):
                 message="Failed to generate reference",
                 status=False,
                 status_code=500,
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
         try:
             existing_cv = UserFiles.objects.filter(user_id=request.user).first()
             if existing_cv:
                 # Delete old file from disk
-                old_path = os.path.join(settings.MEDIA_ROOT, existing_cv.resumePath)
+                old_path = existing_cv.resumePath
                 if os.path.exists(old_path):
                     os.remove(old_path)
                 # Overwrite existing file
                 existing_cv.resumePath = reference
-                existing_cv.resumeName = uploaded_file.name
+                existing_cv.resumeName = (
+                    uploaded_file.name if uploaded_file.name else request.user.name
+                )
                 existing_cv.save()
             else:
                 # No existing CV, create new
                 UserFiles.objects.create(
                     user_id=request.user,
                     resumePath=reference,
-                    resumeName=uploaded_file.name
+                    resumeName=(
+                        uploaded_file.name if uploaded_file.name else request.user.name
+                    ),
                 )
 
         except Exception as e:
@@ -154,7 +163,7 @@ class UserResumeView(APIView):
                 status=False,
                 status_code=500,
                 response={"error": str(e)},
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
         return build_response(
@@ -162,54 +171,88 @@ class UserResumeView(APIView):
             status=True,
             status_code=201,
             response={"reference": reference},
-            http_status_code=status.HTTP_201_CREATED
+            http_status_code=status.HTTP_201_CREATED,
         )
 
     def get(self, request):
-        try:
-            cv = UserFiles.objects.get(user_id=request.user)
-        except UserFiles.DoesNotExist:
+        cv = UserFiles.objects.filter(user_id=request.user).first()
+        if not cv:
             return build_response(
                 message="No resume found for this user",
                 status=False,
                 status_code=404,
-                http_status_code=status.HTTP_404_NOT_FOUND
-            )
-        except UserFiles.MultipleObjectsReturned:
-            return build_response(
-                message="Multiple resumes found. Only one expected.",
-                status=False,
-                status_code=500,
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                http_status_code=status.HTTP_404_NOT_FOUND,
             )
 
         return build_response(
             message="Resume retrieved successfully",
             status=True,
             status_code=200,
-            response={
-                "resume_name": cv.resumeName,
-                "resume_reference": cv.resumePath
-            },
-            http_status_code=status.HTTP_200_OK
+            response={"resume_name": cv.resumeName, "resume_reference": cv.resumePath},
+            http_status_code=status.HTTP_200_OK,
         )
-    
-class SaveUserPreferencesView(APIView):
+
+
+class UserPreferencesView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
         data = request.data
 
+        # Required Field Validation
+        if not data.get("job_locations"):
+            return build_response(
+                message="Job locations is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("job_titles"):
+            return build_response(
+                message="Job titles is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("current_salary"):
+            return build_response(
+                message="Current salary is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("expected_salary"):
+            return build_response(
+                message="Expected salary is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("notice_period"):
+            return build_response(
+                message="Notice period is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if data.get("ai_prediction") is None:
+            return build_response(
+                message="AI prediction is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
         try:
             UserPreferences.objects.create(
                 user_id=request.user,
-                job_locations=data.get('job_locations'),
-                job_titles=data.get('job_titles'),
-                current_salary=data.get('current_salary'),
-                expected_salary=data.get('expected_salary'),
-                notice_period=data.get('notice_period'),
-                ai_prediction=data.get('ai_prediction'),
+                job_locations=data.get("job_locations"),
+                job_titles=data.get("job_titles"),
+                current_salary=data.get("current_salary"),
+                expected_salary=data.get("expected_salary"),
+                notice_period=data.get("notice_period"),
+                ai_prediction=data.get("ai_prediction"),
             )
         except Exception as e:
             return build_response(
@@ -217,55 +260,227 @@ class SaveUserPreferencesView(APIView):
                 status=False,
                 status_code=500,
                 response={"error": str(e)},
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
         return build_response(
             message="Preferences saved successfully",
             status=True,
             status_code=201,
-            http_status_code=status.HTTP_201_CREATED
+            http_status_code=status.HTTP_201_CREATED,
         )
-    
-class SaveUserFormView(APIView):
+
+    def get(self, request):
+        preferences = UserPreferences.objects.get(user_id=request.user)
+        if not preferences:
+            return build_response(
+                message="Preferences not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        data = {
+            "job_locations": preferences.job_locations,
+            "job_titles": preferences.job_titles,
+            "current_salary": preferences.current_salary,
+            "expected_salary": preferences.expected_salary,
+            "notice_period": preferences.notice_period,
+            "headline": preferences.headline,
+            "cover_letter": preferences.cover_letter,
+            "summary": preferences.summary,
+            "ai_prediction": preferences.ai_prediction,
+            "total_experience": preferences.total_experience,
+        }
+
+        return build_response(
+            message="Preferences retrieved successfully",
+            status=True,
+            status_code=200,
+            response=data,
+            http_status_code=status.HTTP_200_OK,
+        )
+
+
+class UpdateUserPrefrencesView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
-    def post(self, request):
+    def put(self, request):
         data = request.data
 
         try:
-            form_instance = UserDetailsFormModel.objects.create(
-                user=request.user,
-                first_name=data.get('first_name'),
-                last_name=data.get('last_name'),
-                position=data.get('position'),
-                country_code=data.get('country_code'),
-                mobile_number=data.get('mobile_number'),
-                location=data.get('location'),
-                english_proficiency=data.get('english_proficiency'),
-                arabic_proficiency=data.get('arabic_proficiency'),
-                headline=data.get('headline'),
-                summary=data.get('summary'),
-                cover_letter=data.get('cover_letter'),
-                total_experience=data.get('years_of_experience')
-            )
-        except Exception as e:
+            preferences = UserPreferences.objects.get(user_id=request.user)
+        except UserPreferences.DoesNotExist:
             return build_response(
-                message="Failed to save form",
+                message="User preferences not found. Please complete preferences first.",
                 status=False,
-                status_code=500,
-                response={"error": str(e)},
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
             )
 
+        # Only proceed if AI prediction is disabled
+        if preferences.ai_prediction:
+            return build_response(
+                message="AI prediction is enabled. Manual form entry is disabled.",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Required Field Validation
+        if not data.get("first_name"):
+            return build_response(
+                message="First name is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("last_name"):
+            return build_response(
+                message="Last name is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("position"):
+            return build_response(
+                message="Position is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("country_code"):
+            return build_response(
+                message="Country code is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("mobile_number"):
+            return build_response(
+                message="Mobile number is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("nationality"):
+            return build_response(
+                message="Nationality is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("english_proficiency"):
+            return build_response(
+                message="English proficiency is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("headline"):
+            return build_response(
+                message="Headline is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("summary"):
+            return build_response(
+                message="Summary is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("cover_letter"):
+            return build_response(
+                message="Cover letter is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("years_of_experience"):
+            return build_response(
+                message="Years of experience is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("user_skills"):
+            return build_response(
+                message="User skills is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Update UserDetails record
+        try:
+            details = UserDetails.objects.get(user_id=request.user)
+        except UserDetails.DoesNotExist:
+            details = UserDetails(user_id=request.user)
+
+        # Now assign all required fields before saving
+        details.first_name = data.get("first_name")
+        details.last_name = data.get("last_name")
+        details.position = data.get("position")
+        details.country_code = data.get("country_code")
+        details.mobile_number = data.get("mobile_number")
+        details.nationality = data.get("nationality")
+        details.english_proficiency = data.get("english_proficiency")
+        details.arabic_proficiency = data.get("arabic_proficiency")
+        details.user_skills = data.get("user_skills")
+        details.save()
+
+        # Update relevant preferences
+        preferences.headline = data.get("headline")
+        preferences.summary = data.get("summary")
+        preferences.cover_letter = data.get("cover_letter")
+        preferences.total_experience = data.get("years_of_experience")
+        preferences.save()
+
         return build_response(
-            message="Form submitted successfully",
+            message="User form data saved successfully",
             status=True,
-            status_code=201,
-            response={"id": form_instance.id},
-            http_status_code=status.HTTP_201_CREATED
+            status_code=200,
+            http_status_code=status.HTTP_200_OK,
         )
+
+    def get(self, request):
+        details = UserDetails.objects.get(user_id=request.user)
+        preferences = UserPreferences.objects.get(user_id=request.user)
+        if not details or not preferences:
+            return build_response(
+                message="Form data not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        data = {
+            "first_name": details.first_name,
+            "last_name": details.last_name,
+            "position": details.position,
+            "country_code": details.country_code,
+            "mobile_number": details.mobile_number,
+            "nationality": details.nationality,
+            "english_proficiency": details.english_proficiency,
+            "arabic_proficiency": details.arabic_proficiency,
+            "user_skills": details.user_skills,
+            "headline": preferences.headline,
+            "summary": preferences.summary,
+            "cover_letter": preferences.cover_letter,
+            "total_experience:": preferences.total_experience,
+        }
+
+        return build_response(
+            message="User form retrieved successfully",
+            status=True,
+            status_code=200,
+            response=data,
+            http_status_code=status.HTTP_200_OK,
+        )
+
 
 class UserJobsView(APIView):
     authentication_classes = [TokenAuthentication]
@@ -277,25 +492,92 @@ class UserJobsView(APIView):
                 message="Expected a list of job entries",
                 status=False,
                 status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST
+                http_status_code=status.HTTP_400_BAD_REQUEST,
             )
 
         saved_jobs = []
 
         for item in request.data:
+            title = item.get("job_title", "<unknown job>")
+
+            # Required field validation
+            if not item.get("job_title"):
+                return build_response(
+                    message=f"job_title is required (item {title})",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+            if not item.get("company_name"):
+                return build_response(
+                    message=f"company_name is required (item {title})",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+            if not item.get("company_url"):
+                return build_response(
+                    message=f"company_url is required (item {title})",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+            if not item.get("location"):
+                return build_response(
+                    message=f"location is required (item {title})",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+            if not item.get("job_url"):
+                return build_response(
+                    message=f"job_url is required (item {title})",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+            if not item.get("work_type"):
+                return build_response(
+                    message=f"work_type is required (item {title})",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+            if not item.get("posted_at"):
+                return build_response(
+                    message=f"posted_at is required (item {title})",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+            if not item.get("salary"):
+                return build_response(
+                    message=f"salary is required (item {title})",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+            if not item.get("description"):
+                return build_response(
+                    message=f"description is required (item {title})",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+
             try:
                 job = UserJobs.objects.create(
                     user_id=request.user,
-                    job_title=item.get('job_title'),
-                    company_name=item.get('company_name'),
-                    company_url=item.get('company_url'),
-                    location=item.get('location'),
-                    job_url=item.get('job_url'),
-                    work_type=item.get('work_type'),
-                    posted_at=item.get('posted_at'),
-                    salary=item.get('salary'),
-                    description=item.get('description'),
-                    status=False  # always false regardless of input
+                    job_title=item.get("job_title"),
+                    company_name=item.get("company_name"),
+                    company_url=item.get("company_url"),
+                    location=item.get("location"),
+                    job_url=item.get("job_url"),
+                    work_type=item.get("work_type"),
+                    posted_at=item.get("posted_at"),
+                    salary=item.get("salary"),
+                    description=item.get("description"),
+                    status=False,  # always false regardless of input
                 )
                 saved_jobs.append({"id": job.id, "job_title": job.job_title})
             except Exception as e:
@@ -304,7 +586,7 @@ class UserJobsView(APIView):
                     status=False,
                     status_code=500,
                     response={"error": str(e)},
-                    http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                    http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 )
 
         return build_response(
@@ -312,33 +594,41 @@ class UserJobsView(APIView):
             status=True,
             status_code=201,
             response={"jobs": saved_jobs},
-            http_status_code=status.HTTP_201_CREATED
+            http_status_code=status.HTTP_201_CREATED,
         )
 
     def get(self, request):
-        jobs = UserJobs.objects.filter(user_id=request.user).order_by('-id')
+        jobs = UserJobs.objects.filter(user_id=request.user).order_by("-id")
+        if not jobs:
+            return build_response(
+                message="List of jobs not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
 
         job_list = []
         for job in jobs:
-            job_list.append({
-                "id": job.id,
-                "job_title": job.job_title,
-                "company_name": job.company_name,
-                "company_url": job.company_url,
-                "location": job.location,
-                "job_url": job.job_url,
-                "work_type": job.work_type,
-                "posted_at": job.posted_at,
-                "salary": job.salary,
-                "description": job.description,
-                "status": job.status,
-            })
+            job_list.append(
+                {
+                    "id": job.id,
+                    "job_title": job.job_title,
+                    "company_name": job.company_name,
+                    "company_url": job.company_url,
+                    "location": job.location,
+                    "job_url": job.job_url,
+                    "work_type": job.work_type,
+                    "posted_at": job.posted_at,
+                    "salary": job.salary,
+                    "description": job.description,
+                    "status": job.status,
+                }
+            )
 
         return build_response(
             message="Jobs retrieved successfully",
             status=True,
             status_code=200,
             response={"jobs": job_list},
-            http_status_code=status.HTTP_200_OK
+            http_status_code=status.HTTP_200_OK,
         )
-

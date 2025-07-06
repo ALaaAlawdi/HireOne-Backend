@@ -1,5 +1,5 @@
 # Ignore user uploaded files
-user_2/
+user_1/
 
 # Ignore SQLite database
 db.sqlite3
@@ -7,3 +7,8 @@ db.sqlite3
 # Ignore Python Caches
 __pycache__/
 **/__pycache__/
+__pycache__
+**/authapp/__pycache__/
+
+# Ignore local VSCode Settings
+.vscode

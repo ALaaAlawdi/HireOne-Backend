@@ -1,15 +1,18 @@
 from django.db import models
 from django.contrib.auth.models import User
 
+
 class UserAccounts(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE, blank=False)
     linkedin_email = models.CharField(max_length=255)
     linkedin_password = models.CharField(max_length=255)
 
+
 class UserFiles(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE, blank=False)
     resumePath = models.CharField(max_length=255, null=False, blank=False)
     resumeName = models.CharField(max_length=255)
+
 
 class UserPreferences(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -24,6 +27,7 @@ class UserPreferences(models.Model):
     ai_prediction = models.BooleanField(default=True)
     total_experience = models.CharField(max_length=255, null=True, blank=True)
 
+
 class UserDetails(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
     first_name = models.CharField(max_length=255, null=True, blank=True)
@@ -37,6 +41,7 @@ class UserDetails(models.Model):
     arabic_proficiency = models.CharField(max_length=255, null=True, blank=True)
     user_skills = models.JSONField()
 
+
 class UserExperience(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
     title = models.CharField(max_length=255)
@@ -44,6 +49,7 @@ class UserExperience(models.Model):
     description = models.TextField(null=True, blank=True)
     start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
+
 
 class UserProjects(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -53,6 +59,7 @@ class UserProjects(models.Model):
     start_date = models.CharField(max_length=255, null=True, blank=True)
     end_date = models.CharField(max_length=255, null=True, blank=True)
 
+
 class UserEducation(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
     institute = models.CharField(max_length=255)
@@ -61,11 +68,13 @@ class UserEducation(models.Model):
     end_date = models.CharField(max_length=255, null=True, blank=True)
     grade = models.CharField(max_length=255, null=True, blank=True)
 
+
 class UserCertifications(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
     ceritification_name = models.CharField(max_length=255)
     certification_link = models.CharField(max_length=255)
     description = models.TextField(null=True, blank=True)
+
 
 class UserJobs(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -79,6 +88,3 @@ class UserJobs(models.Model):
     salary = models.CharField(max_length=255)
     description = models.TextField()
     status = models.BooleanField(default=False)
-
-
-
