@@ -1,25 +1,18 @@
 from django.urls import path
 from .views import (
-    SignupView,
-    LoginView,
-    UploadCVView,
-    RetrieveCVView,
+    UserSignupView,
+    UserLoginView,
+    UserResumeView,
     SaveUserPreferencesView,
-    SaveUserDetailsFormView,
-    SaveScrapedJobsView,
-    GetScrapedJobsView,
+    SaveUserFormView,
+    UserJobsView,
 )
 
 urlpatterns = [
-    path('auth/signup/', SignupView.as_view(), name='signup'),
-    path('auth/login/', LoginView.as_view(), name='login'),
-
-    path('cv/upload/', UploadCVView.as_view(), name='upload-cv'),
-    path('cv/retrieve/', RetrieveCVView.as_view(), name='retrieve-cv'),
-
+    path('auth/signup/', UserSignupView.as_view(), name='signup'),
+    path('auth/login/', UserLoginView.as_view(), name='login'),
+    path('resume/', UserResumeView.as_view(), name='user-resume'),
     path('preferences/', SaveUserPreferencesView.as_view(), name='save-user-preferences'),
-    path('form/details/', SaveUserDetailsFormView.as_view(), name='save-user-details-form'),
-
-    path('jobs/save/', SaveScrapedJobsView.as_view(), name='save-scraped-jobs'),
-    path('jobs/', GetScrapedJobsView.as_view(), name='get-scraped-jobs'),
+    path('form/details/', SaveUserFormView.as_view(), name='save-user-details-form'),
+    path('jobs/', UserJobsView.as_view(), name='user-jobs'),
 ]

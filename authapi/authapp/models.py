@@ -26,8 +26,8 @@ class UserPreferences(models.Model):
 
 class UserDetails(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
-    first_name = models.CharField(max_length=255)
-    last_name = models.CharField(max_length=255)
+    first_name = models.CharField(max_length=255, null=True, blank=True)
+    last_name = models.CharField(max_length=255, null=True, blank=True)
     position = models.CharField(max_length=255, null=True, blank=True)
     country_code = models.CharField(max_length=255)
     mobile_number = models.CharField(max_length=255)
@@ -79,7 +79,6 @@ class UserJobs(models.Model):
     salary = models.CharField(max_length=255)
     description = models.TextField()
     status = models.BooleanField(default=False)
-
 
 
 

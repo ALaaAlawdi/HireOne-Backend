@@ -29,7 +29,6 @@ from .models import (
     UserFiles,
     UserPreferences,
     UserDetails,
-    UserDetailsFormModel,
     UserExperience,
     UserProjects,
     UserEducation,
@@ -39,10 +38,10 @@ from .models import (
 from .utils import build_response, generate_reference
 import os
 
-class SignupView(APIView):
+class UserSignupView(APIView):
     def post(self, request):
         email = request.data.get('email')
-        username = request.data.get('username')  # assuming you're using this
+        username = request.data.get('username')  
         password = request.data.get('password')
 
         if not email or not username or not password:
@@ -90,7 +89,7 @@ class SignupView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-class LoginView(APIView):
+class UserLoginView(APIView):
     def post(self, request):
         email = request.data.get('email')
         password = request.data.get('password')
@@ -122,7 +121,7 @@ class LoginView(APIView):
             http_status_code=status.HTTP_400_BAD_REQUEST
         )
 
-class UploadCVView(APIView):
+class UserResumeView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
@@ -350,15 +349,27 @@ class ExtractAndSaveResumeView(APIView):
             )
 
         try:
-            # Save the file info in UserFiles model
-            UserFiles.objects.create(
-                user_id=request.user,
-                resumePath=reference,
-                resumeName=uploaded_file.name
-            )
+            existing_cv = UserFiles.objects.filter(user_id=request.user).first()
+            if existing_cv:
+                # Delete old file from disk
+                old_path = os.path.join(settings.MEDIA_ROOT, existing_cv.resumePath)
+                if os.path.exists(old_path):
+                    os.remove(old_path)
+                # Overwrite existing file
+                existing_cv.resumePath = reference
+                existing_cv.resumeName = uploaded_file.name
+                existing_cv.save()
+            else:
+                # No existing CV, create new
+                UserFiles.objects.create(
+                    user_id=request.user,
+                    resumePath=reference,
+                    resumeName=uploaded_file.name
+                )
+
         except Exception as e:
             return build_response(
-                message="Failed to save CV record",
+                message="Failed to save or overwrite CV",
                 status=False,
                 status_code=500,
                 response={"error": str(e)},
@@ -394,11 +405,12 @@ class RetrieveCVView(APIView):
         except UserFiles.DoesNotExist:
             return build_response(
                 message="No resume file found for this user",
+    def get(self, request):
         try:
-            cv = UserFiles.objects.get(user_id=request.user, resumePath=reference)
+            cv = UserFiles.objects.get(user_id=request.user)
         except UserFiles.DoesNotExist:
             return build_response(
-                message="CV not found",
+                message="No resume found for this user",
                 status=False,
                 status_code=404,
                 http_status_code=status.HTTP_404_NOT_FOUND
@@ -439,17 +451,23 @@ class RetrieveCVView(APIView):
         file_path = os.path.join(settings.MEDIA_ROOT, reference)
 
         if not os.path.exists(file_path):
+        except UserFiles.MultipleObjectsReturned:
             return build_response(
-                message="File not found on disk",
+                message="Multiple resumes found. Only one expected.",
                 status=False,
-                status_code=404,
-                http_status_code=status.HTTP_404_NOT_FOUND
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-        return FileResponse(
-            open(file_path, 'rb'),
-            as_attachment=True,
-            filename=cv.resumeName
+        return build_response(
+            message="Resume retrieved successfully",
+            status=True,
+            status_code=200,
+            response={
+                "resume_name": cv.resumeName,
+                "resume_reference": cv.resumePath
+            },
+            http_status_code=status.HTTP_200_OK
         )
     
 class SaveUserPreferencesView(APIView):
@@ -467,11 +485,7 @@ class SaveUserPreferencesView(APIView):
                 current_salary=data.get('current_salary'),
                 expected_salary=data.get('expected_salary'),
                 notice_period=data.get('notice_period'),
-                headline=data.get('headline'),
-                cover_letter=data.get('cover_letter'),
-                summary=data.get('summary'),
                 ai_prediction=data.get('ai_prediction'),
-                total_experience=data.get('total_experience')
             )
         except Exception as e:
             return build_response(
@@ -489,7 +503,7 @@ class SaveUserPreferencesView(APIView):
             http_status_code=status.HTTP_201_CREATED
         )
     
-class SaveUserDetailsFormView(APIView):
+class SaveUserFormView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
@@ -501,19 +515,16 @@ class SaveUserDetailsFormView(APIView):
                 user=request.user,
                 first_name=data.get('first_name'),
                 last_name=data.get('last_name'),
+                position=data.get('position'),
                 country_code=data.get('country_code'),
                 mobile_number=data.get('mobile_number'),
                 location=data.get('location'),
                 english_proficiency=data.get('english_proficiency'),
+                arabic_proficiency=data.get('arabic_proficiency'),
                 headline=data.get('headline'),
                 summary=data.get('summary'),
                 cover_letter=data.get('cover_letter'),
-                years_of_experience=data.get('years_of_experience'),
-                ethnicity=data.get('ethnicity'),
-                current_salary=data.get('current_salary'),
-                expected_salary=data.get('expected_salary'),
-                level_of_education=data.get('level_of_education'),
-                notice_period=data.get('notice_period')
+                total_experience=data.get('years_of_experience')
             )
         except Exception as e:
             return build_response(
@@ -532,8 +543,7 @@ class SaveUserDetailsFormView(APIView):
             http_status_code=status.HTTP_201_CREATED
         )
 
-
-class SaveScrapedJobsView(APIView):
+class UserJobsView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
@@ -563,7 +573,7 @@ class SaveScrapedJobsView(APIView):
                     description=item.get('description'),
                     status=False  # always false regardless of input
                 )
-                saved_jobs.append({"id":job.id, "job_title": job.job_title})
+                saved_jobs.append({"id": job.id, "job_title": job.job_title})
             except Exception as e:
                 return build_response(
                     message="Failed to save one or more jobs",
@@ -580,10 +590,6 @@ class SaveScrapedJobsView(APIView):
             response={"jobs": saved_jobs},
             http_status_code=status.HTTP_201_CREATED
         )
-    
-class GetScrapedJobsView(APIView):
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
 
     def get(self, request):
         jobs = UserJobs.objects.filter(user_id=request.user).order_by('-id')

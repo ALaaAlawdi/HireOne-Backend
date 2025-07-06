@@ -1,0 +1,9 @@
+# Ignore user uploaded files
+user_2/
+
+# Ignore SQLite database
+db.sqlite3
+
+# Ignore Python Caches
+__pycache__/
+**/__pycache__/
