@@ -2,6 +2,7 @@ from django.urls import path
 from .views import (
     UserSignupView,
     UserLoginView,
+    UserAccountsView,
     UserResumeView,
     UserPreferencesView,
     UpdateUserPrefrencesView,
@@ -11,6 +12,7 @@ from .views import (
 urlpatterns = [
     path("auth/signup/", UserSignupView.as_view(), name="signup"),
     path("auth/login/", UserLoginView.as_view(), name="login"),
+    path("accounts/", UserAccountsView.as_view(), name="user-linkedin-credentials"),
     path("resume/", UserResumeView.as_view(), name="user-resume"),
     path("preferences/", UserPreferencesView.as_view(), name="save-user-preferences"),
     path("user/form/", UpdateUserPrefrencesView.as_view(), name="user-form"),

@@ -111,6 +111,67 @@ class UserLoginView(APIView):
         )
 
 
+class UserAccountsView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        data = request.data
+        required_fields = ["linkedin_email", "linkedin_password"]
+
+        for field in required_fields:
+            if not data.get(field):
+                return build_response(
+                    message=f"{field} is required",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+
+        try:
+            account = UserAccounts.objects.get_or_create(user_id=request.user)
+            account.linkedin_email = data["linkedin_email"]
+            account.linkedin_password = data["linkedin_password"]
+            account.save()
+
+            return build_response(
+                message="LinkedIn credentials saved successfully",
+                status=True,
+                status_code=201,
+                http_status_code=status.HTTP_201_CREATED,
+            )
+        except Exception as e:
+            return build_response(
+                message="Failed to save credentials",
+                status=False,
+                status_code=500,
+                response={"error": str(e)},
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+    def get(self, request):
+        account = UserAccounts.objects.get(user_id=request.user)
+        if not account:
+            return build_response(
+                message="No LinkedIn credentials found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+        data = {
+            "linkedin_email": account.linkedin_email,
+            "linkedin_password": account.linkedin_password,
+        }
+
+        return build_response(
+            message="Credentials retrieved successfully",
+            status=True,
+            status_code=200,
+            response=data,
+            http_status_code=status.HTTP_200_OK,
+        )
+
+
 class UserResumeView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
