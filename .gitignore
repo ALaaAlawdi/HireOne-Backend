@@ -1,0 +1,8 @@
+# Ignore user uploaded files
+user_2/
+
+# Ignore SQLite database
+db.sqlite3
+
+# Ignore Django migrations
+**/migrations/
