@@ -10,7 +10,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 
 from .models import (
-    UserAccounts,
+    UserLinkedInAccountCredentials,
     UserFiles,
     UserPreferences,
     UserDetails,
@@ -129,7 +129,9 @@ class UserAccountsView(APIView):
                 )
 
         try:
-            account = UserAccounts.objects.get_or_create(user_id=request.user)
+            account = UserLinkedInAccountCredentials.objects.get_or_create(
+                user_id=request.user
+            )
             account.linkedin_email = data["linkedin_email"]
             account.linkedin_password = data["linkedin_password"]
             account.save()
@@ -150,7 +152,7 @@ class UserAccountsView(APIView):
             )
 
     def get(self, request):
-        account = UserAccounts.objects.get(user_id=request.user)
+        account = UserLinkedInAccountCredentials.objects.get(user_id=request.user)
         if not account:
             return build_response(
                 message="No LinkedIn credentials found",
