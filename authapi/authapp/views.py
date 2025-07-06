@@ -111,7 +111,7 @@ class UserLoginView(APIView):
         )
 
 
-class UserAccountsView(APIView):
+class UserLinkedInAccountView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
