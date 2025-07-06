@@ -4,4 +4,6 @@ user_2/
 # Ignore SQLite database
 db.sqlite3
 
-__pycache__
+# Ignore Python Caches
+__pycache__/
+**/__pycache__/
