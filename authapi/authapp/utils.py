@@ -14,19 +14,24 @@ import os
 import uuid
 import json 
 
+
 def build_response(
     message="No message found",
     status=False,
     status_code=500,
     response=None,
-    http_status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR
+    http_status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
 ):
-    return Response({
-        "message": message,
-        "status": status,
-        "status_code": status_code,
-        "response": response
-    }, status=http_status_code)
+    return Response(
+        {
+            "message": message,
+            "status": status,
+            "status_code": status_code,
+            "response": response,
+        },
+        status=http_status_code,
+    )
+
 
 # prompts 
 def build_prompt_title_jobs(summary: str, skills: list  ,  projects: list ) -> str: # experience: list , {experience}
@@ -454,7 +459,7 @@ def generate_reference(user_id, uploaded_file):
     file_path = os.path.join(folder_path, file_name)
 
     # Write file to disk
-    with open(file_path, 'wb+') as destination:
+    with open(file_path, "wb+") as destination:
         for chunk in uploaded_file.chunks():
             destination.write(chunk)
 

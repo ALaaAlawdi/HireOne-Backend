@@ -1,7 +1,11 @@
 from django.urls import path
 from .views import (
-    SignupView,
-    LoginView,
+    UserSignupView,
+    UserLoginView,
+    UserResumeView,
+    UserPreferencesView,
+    UpdateUserPrefrencesView,
+    UserJobsView,
     UploadCVView,
     # RetrieveCVView,
     SaveUserPreferencesView,
@@ -15,11 +19,15 @@ from .views import (
 )
 
 urlpatterns = [
-    path('auth/signup/', SignupView.as_view(), name='signup'),
-    path('auth/login/', LoginView.as_view(), name='login'),
+    path("auth/signup/", UserSignupView.as_view(), name="signup"),
+    path("auth/login/", UserLoginView.as_view(), name="login"),
+    path("resume/", UserResumeView.as_view(), name="user-resume"),
+    path("preferences/", UserPreferencesView.as_view(), name="save-user-preferences"),
+    path("user/form/", UpdateUserPrefrencesView.as_view(), name="user-form"),
+    path("jobs/", UserJobsView.as_view(), name="user-jobs"),
 
-    path('cv/upload/', UploadCVView.as_view(), name='upload-cv'),
-    # path('cv/retrieve/', RetrieveCVView.as_view(), name='retrieve-cv'),
+    path("cv/upload/", UploadCVView.as_view(), name="upload-cv"),
+    # path("cv/retrieve/", RetrieveCVView.as_view(), name="retrieve-cv"),
 
     path('preferences/', SaveUserPreferencesView.as_view(), name='save-user-preferences'),
     path('form/details/', SaveUserDetailsFormView.as_view(), name='save-user-details-form'),
