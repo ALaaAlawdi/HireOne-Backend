@@ -7,6 +7,7 @@ from .views import (
     UserPreferencesView,
     UpdateUserPrefrencesView,
     UserJobsView,
+    RunScraperView
 )
 
 urlpatterns = [
@@ -17,4 +18,5 @@ urlpatterns = [
     path("preferences/", UserPreferencesView.as_view(), name="save-user-preferences"),
     path("user/form/", UpdateUserPrefrencesView.as_view(), name="user-form"),
     path("jobs/", UserJobsView.as_view(), name="user-jobs"),
+    path("run-scraper/", RunScraperView.as_view(), name="run-scraper")
 ]

@@ -1,7 +1,5 @@
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
-from django.http import FileResponse
-from django.conf import settings
 from rest_framework.authtoken.models import Token
 from rest_framework.views import APIView
 from rest_framework import status
@@ -21,7 +19,7 @@ from .models import (
     UserJobs,
 )
 from .utils import build_response, generate_reference
-import os
+import os, requests
 
 
 class UserSignupView(APIView):
@@ -100,7 +98,7 @@ class UserLoginView(APIView):
                 message="Login successful",
                 status=True,
                 status_code=200,
-                response={"token": token.key},
+                response={"token": token.key, "user_id": user.id},
                 http_status_code=status.HTTP_200_OK,
             )
         return build_response(
@@ -129,11 +127,9 @@ class UserLinkedInAccountView(APIView):
                 )
 
         try:
-            account = UserLinkedInAccountCredentials.objects.get_or_create(
-                user_id=request.user
-            )
-            account.linkedin_email = data["linkedin_email"]
-            account.linkedin_password = data["linkedin_password"]
+            account, _ = UserLinkedInAccountCredentials.objects.get_or_create(user_id=request.user)
+            account.linkedin_email = data['linkedin_email']
+            account.linkedin_password = data['linkedin_password']
             account.save()
 
             return build_response(
@@ -662,6 +658,7 @@ class UserJobsView(APIView):
 
     def get(self, request):
         jobs = UserJobs.objects.filter(user_id=request.user).order_by("-id")
+        
         if not jobs:
             return build_response(
                 message="List of jobs not found",
@@ -695,3 +692,68 @@ class UserJobsView(APIView):
             response={"jobs": job_list},
             http_status_code=status.HTTP_200_OK,
         )
+    
+    def put(self, request):
+        data = request.data
+        job_id = data.get("job_id")
+        new_status = data.get("status")
+
+        if job_id is None or new_status is None:
+            return build_response(
+                message="Both 'job_id' and 'status' are required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST
+            )
+
+        job = UserJobs.objects.get(id=job_id, user_id=request.user)
+        if not job:
+            return build_response(
+                message="Job not found for the current user",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND
+            )
+        job.status = new_status
+        job.save()
+
+        return build_response(
+            message="Job status updated successfully",
+            status=True,
+            status_code=200,
+            http_status_code=status.HTTP_200_OK
+        )
+    
+class RunScraperView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        flask_url = "http://127.0.0.1:5000/easy-apply"
+
+        payload = {
+            "token": request.auth.key,  
+            "user_id": request.user.id
+        }
+
+        try:
+            response = requests.post(flask_url, json=payload)
+
+            if response.status_code == 200:
+                return Response({
+                    "message": "Scraper triggered successfully",
+                    "scraper_response": response.json()
+                }, status=status.HTTP_200_OK)
+            else:
+                return Response({
+                    "message": "Failed to trigger scraper",
+                    "status_code": response.status_code,
+                    "error": response.text
+                }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        except requests.exceptions.RequestException as e:
+            return Response({
+                "message": "Connection to scraper failed",
+                "error": str(e)
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
