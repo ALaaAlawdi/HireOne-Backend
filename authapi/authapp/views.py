@@ -18,7 +18,7 @@ from .models import UserFiles, UserPreferences
 from django.conf import settings
 import os 
 from rest_framework.permissions import IsAuthenticated
-from .models import UserFiles, User , UserAccounts , UserPreferences , UserDetails ,  UserExperience, UserFiles ,  UserCertifications ,  UserEducation,  UserJobs,   UserProjects
+from .models import UserFiles, User , UserPreferences , UserDetails ,  UserExperience, UserFiles ,  UserCertifications ,  UserEducation,  UserJobs,   UserProjects
 import logging
 
 # Load environment variables

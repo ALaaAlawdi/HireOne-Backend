@@ -6,11 +6,11 @@ from .views import (
     UserPreferencesView,
     UpdateUserPrefrencesView,
     UserJobsView,
-    UploadUserResumeView,
+    # UploadUserResumeView,
     UserLinkedInAccountView,
     UserResumeView,
 
-    UploadCVView,
+    # UploadCVView,
     # RetrieveCVView,
     # SaveUserPreferencesView,
     # SaveUserDetailsFormView,
@@ -19,7 +19,7 @@ from .views import (
     ExtractAndSaveResumeView,
     GenerateJobTitlesView , 
     GenerateUserPreferencesView,
-    JobSearchView
+    JobSearchView,
     RunScraperView,
     UserReportsView,
     GenerateReportView
@@ -33,7 +33,7 @@ urlpatterns = [
     path("preferences/", UserPreferencesView.as_view(), name="save-user-preferences"),
     path("jobs/", UserJobsView.as_view(), name="user-jobs"),
 
-    path("cv/upload/", UploadUserResumeView.as_view(), name="upload-cv"),
+    # path("cv/upload/", UploadUserResumeView.as_view(), name="upload-cv"),
     # path("cv/retrieve/", RetrieveCVView.as_view(), name="retrieve-cv"),
 
     # path('preferences/', SaveUserPreferencesView.as_view(), name='save-user-preferences'),
