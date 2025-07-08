@@ -77,8 +77,12 @@ WSGI_APPLICATION = 'authapi.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'postgres',
+        'USER': 'postgres.txwzqxvvrktprczlxxmu',
+        'PASSWORD': 'Alawdi1234##',
+        'HOST': 'aws-0-eu-north-1.pooler.supabase.com',  # or your IP
+        'PORT': '6543',   
     }
 }
 
