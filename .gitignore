@@ -9,6 +9,7 @@ __pycache__/
 **/__pycache__/
 __pycache__
 **/authapp/__pycache__/
-
+venv/
 # Ignore local VSCode Settings
 .vscode
+.env
