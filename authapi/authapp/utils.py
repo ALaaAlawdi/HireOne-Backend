@@ -13,7 +13,7 @@ from django.conf import settings
 import os
 import uuid
 import json 
-
+from .models import User, UserJobs
 
 def build_response(
     message="No message found",
@@ -34,7 +34,7 @@ def build_response(
 
 
 # prompts 
-def build_prompt_title_jobs(summary: str, skills: list  ,  projects: list ) -> str: # experience: list , {experience}
+def build_prompt_title_jobs(summary: str,  experience: list , skills: list  ,  projects: list ) -> str: 
     return f"""
     You are an AI agent expert in writing job titles to search from linkedin or other platforms
     You need to make sure that the job titles are related to users skills and summary 
@@ -48,6 +48,7 @@ def build_prompt_title_jobs(summary: str, skills: list  ,  projects: list ) -> s
     {skills}
     Now the total experience is to be calaculated by adding the total jobs user has accomplished
     User Experience
+    {experience}
     
     You also have to keep the user projects in mind and write job titles to search accordingly
     Here are some of users projects
@@ -236,14 +237,14 @@ def get_info_for_jobstiltes(user_id):
             skills = details.user_skills or []
         # Experience
         experience_qs = UserExperience.objects.filter(user_id=user_id)
-        # for exp in experience_qs:
-        #     experience.append({
-        #         "title": exp.title,
-        #         "company": exp.company,
-        #         "description": exp.description,
-        #         "start_date": str(exp.start_date) if exp.start_date else "",
-        #         "end_date": str(exp.end_date) if exp.end_date else "",
-        #     })
+        for exp in experience_qs:
+            experience.append({
+                "title": exp.title,
+                "company": exp.company,
+                "description": exp.description,
+                "start_date": str(exp.start_date) if exp.start_date else "",
+                "end_date": str(exp.end_date) if exp.end_date else "",
+            })
 
         # Projects
         projects_qs = UserProjects.objects.filter(user_id=user_id)
@@ -262,14 +263,13 @@ def get_info_for_jobstiltes(user_id):
     return {
         "summary": summary,
         "skills": skills,
-        # "experience": experience,
+        "experience": experience,
         "projects": projects
     }, None
 
 # Function to save extracted resume information into the database
-def save_extracted_resume_info(user_id, extracted_info):
+def save_extracted_resume_info(user, extracted_info):
     try:
-      user = User.objects.get(id=user_id)
 
       # Save UserDetails (update or create)
       UserDetails.objects.update_or_create(
@@ -289,16 +289,16 @@ def save_extracted_resume_info(user_id, extracted_info):
           }
       )
 
-      # # Save Experiences
-      # for exp in extracted_info.get("Experience", []):
-      #     UserExperience.objects.create(
-      #         user_id=user,
-      #         title=exp.get("title", ""),
-      #         company=exp.get("company", ""),
-      #         # description=exp.get("description", ""),
-      #         start_date=exp.get("start_date", None),
-      #         end_date=exp.get("end_date", None)
-      #     )
+      # Save Experiences
+      for exp in extracted_info.get("Experience", []):
+          UserExperience.objects.create(
+              user_id=user,
+              title=exp.get("title", ""),
+              company=exp.get("company", ""),
+              # description=exp.get("description", ""),
+              start_date=exp.get("start_date", None),
+              end_date=exp.get("end_date", None)
+          )
 
       # Save Projects
       for proj in extracted_info.get("Projects", []):
@@ -337,7 +337,7 @@ def save_extracted_resume_info(user_id, extracted_info):
     except Exception as e:
         return False, f"An error occurred: {str(e)}"
 
-def build_prompt_user_preferences(user_details, skills , projects, certifications): # experience # {experience}
+def build_prompt_user_preferences(user_details, skills ,  experience , projects, certifications): 
     return f"""
     You are an AI assistant tasked with generating job preferences for a user based on their profile.
     Here is the user's information:
@@ -349,7 +349,7 @@ def build_prompt_user_preferences(user_details, skills , projects, certification
     {skills}
 
     Experience:
-    
+    {experience}
 
     Projects:
     {projects}
@@ -371,6 +371,18 @@ def build_prompt_user_preferences(user_details, skills , projects, certification
 
     Generate Headline 
     Generate A CV headline, also known as a CV title or header, is a concise one-line summary of your professional profile that appears at the top of your CV, immediately below your name. It's designed to quickly capture a recruiter's attention and highlight your most relevant skills and experience for a specific job.
+
+    Generate job titles
+    And You are an AI agent expert in writing job titles to search from linkedin or other platforms
+    You need to make sure that the job titles are related to users skills and summary 
+    If a user is an AI developer you should go with the AI based jobs according to his experience
+    If he is a Buisness Analyst you will write job titles for a Buisness Analyst
+    Now You have this all information to write the keywords for searching.
+    Users Skills
+    Now the total experience is to be calaculated by adding the total jobs user has accomplished
+    User Experience
+    You also have to keep the user projects in mind and write job titles to search accordingly
+    Here are some of users projects Generate 20 job tiltes 
 
     Based on this information, generate a JSON object with the following fields:
     - job_locations: list of preferred job locations
@@ -414,23 +426,23 @@ def extract_valid_json(response_text):
 
 def save_jobs_from_response(user_id, response):
     """
-    Save jobs from the given response dict into the UserJobs table for the given user_id.
+    Save jobs from the given response (list or dict) into the UserJobs table for the given user_id.
     """
-    from .models import User, UserJobs
+    # Accept both list and dict
+    if isinstance(response, list):
+        results = response
+    elif isinstance(response, dict):
+        results = response.get("results", [])
+    else:
+        return False, "Invalid response format."
 
-    try:
-        user = User.objects.get(id=user_id)
-    except User.DoesNotExist:
-        return False, "User not found."
-
-    results = response.get("results", [])
     jobs_saved = 0
 
     for result in results:
         jobs_data = result.get("jobs", {}).get("data", {}).get("jobs", [])
         for job in jobs_data:
             UserJobs.objects.create(
-                user_id=user,
+                user_id=user_id,
                 job_title=job.get("job_title", ""),
                 company_name=job.get("company", ""),
                 company_url=job.get("company_url", ""),
@@ -440,7 +452,7 @@ def save_jobs_from_response(user_id, response):
                 posted_at=job.get("posted_at", ""),
                 salary=job.get("salary") or "",
                 description=job.get("description", ""),
-                status=True  # or set as needed
+                status=True
             )
             jobs_saved += 1
 
@@ -464,3 +476,15 @@ def generate_reference(user_id, uploaded_file):
             destination.write(chunk)
 
     return os.path.join(user_folder_name, file_name)  # relative path for reference
+
+# get the job titles from the user preferences
+def get_jobs_tiltes(user_id):
+    if not user_id:
+        return None, "User ID is required"
+    # get the titles from the user perferences
+    user_preferences = UserPreferences.objects.filter(user_id=user_id).first()
+    if not user_preferences:
+        return None, "User preferences not found"
+
+    return user_preferences.job_titles, None
+

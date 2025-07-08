@@ -88,3 +88,17 @@ class UserJobs(models.Model):
     salary = models.CharField(max_length=255)
     description = models.TextField()
     status = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_easy_apply = models.BooleanField()
+
+class ReportingFrequency(models.TextChoices):
+    DAILY = 'daily', 'Daily'
+    WEEKLY = 'weekly', 'Weekly'
+    MONTHLY = 'monthly', 'Monthly'
+
+class UserReports(models.Model):
+    user_id = models.ForeignKey(User, on_delete=models.CASCADE)
+    reporting_frequency = models.CharField(max_length=255, choices=ReportingFrequency.choices)
+    last_report = models.TextField(null=True, blank=True, default=None)
+    delivered_on = models.DateTimeField(null=True, blank=True, default=None)
+    is_pending = models.BooleanField(default=True)
