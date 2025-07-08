@@ -190,14 +190,12 @@ class UserLinkedInAccountView(APIView):
             http_status_code=status.HTTP_200_OK,
         )
         
-class UploadUserResumeView(APIView):
-
+class UserResumeView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
         uploaded_file = request.FILES.get("file")
-
         if not uploaded_file:
             return build_response(
                 message="No file provided",
@@ -206,43 +204,72 @@ class UploadUserResumeView(APIView):
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
 
-        try:
-            # Save file to disk (implement your own storage logic if needed)
-            file_path = f"resumes/{uploaded_file.name}"
-            full_path = os.path.join(settings.MEDIA_ROOT, file_path)
-            with open(full_path, "wb+") as destination:
-                for chunk in uploaded_file.chunks():
-                    destination.write(chunk)
-
-            # Save record in UserFiles
-            UserFiles.objects.create(
-                user_id=request.user,
-                resumePath=file_path,
-                resumeName=uploaded_file.name,
-            )
-        except User.DoesNotExist:
+        reference = generate_reference(request.user.id, uploaded_file)
+        if not reference:
             return build_response(
-                message="User not found",
-                status=False,
-                status_code=404,
-                http_status_code=status.HTTP_404_NOT_FOUND,
-            )
-        except Exception as e:
-            return build_response(
-                message=f"Failed to save file: {str(e)}",
+                message="Failed to generate reference",
                 status=False,
                 status_code=500,
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
+        try:
+            existing_cv = UserFiles.objects.filter(user_id=request.user).first()
+            if existing_cv:
+                # Delete old file from disk
+                old_path = existing_cv.resumePath
+                if os.path.exists(old_path):
+                    os.remove(old_path)
+                # Overwrite existing file
+                existing_cv.resumePath = reference
+                existing_cv.resumeName = (
+                    uploaded_file.name if uploaded_file.name else request.user.name
+                )
+                existing_cv.save()
+            else:
+                # No existing CV, create new
+                UserFiles.objects.create(
+                    user_id=request.user,
+                    resumePath=reference,
+                    resumeName=(
+                        uploaded_file.name if uploaded_file.name else request.user.name
+                    ),
+                )
+
+        except Exception as e:
+            return build_response(
+                message="Failed to save or overwrite CV",
+                status=False,
+                status_code=500,
+                response={"error": str(e)},
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
         return build_response(
-            message="File uploaded and saved successfully",
+            message="CV uploaded successfully",
             status=True,
             status_code=201,
-            response={"resumePath": file_path, "resumeName": uploaded_file.name},
+            response={"reference": reference},
             http_status_code=status.HTTP_201_CREATED,
         )
 
+    def get(self, request):
+        cv = UserFiles.objects.filter(user_id=request.user).first()
+        if not cv:
+            return build_response(
+                message="No resume found for this user",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        return build_response(
+            message="Resume retrieved successfully",
+            status=True,
+            status_code=200,
+            response={"resume_name": cv.resumeName, "resume_reference": cv.resumePath},
+            http_status_code=status.HTTP_200_OK,
+        )
 class ExtractAndSaveResumeView(APIView):
     permission_classes = [IsAuthenticated]
 
