@@ -2,7 +2,7 @@ from django.db import models
 from django.contrib.auth.models import User
 
 
-class UserAccounts(models.Model):
+class UserLinkedInAccountCredentials(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE, blank=False)
     linkedin_email = models.CharField(max_length=255)
     linkedin_password = models.CharField(max_length=255)

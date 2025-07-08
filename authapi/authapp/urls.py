@@ -7,6 +7,10 @@ from .views import (
     UpdateUserPrefrencesView,
     UserJobsView,
     UploadUserResumeView,
+    UserLinkedInAccountView,
+    UserResumeView,
+
+    UploadCVView,
     # RetrieveCVView,
     # SaveUserPreferencesView,
     # SaveUserDetailsFormView,
@@ -16,14 +20,17 @@ from .views import (
     GenerateJobTitlesView , 
     GenerateUserPreferencesView,
     JobSearchView
+    RunScraperView,
+    UserReportsView,
+    GenerateReportView
 )
 
 urlpatterns = [
     path("auth/signup/", UserSignupView.as_view(), name="signup"),
     path("auth/login/", UserLoginView.as_view(), name="login"),
-    # path("resume/", UserResumeView.as_view(), name="user-resume"),
+    path("accounts/", UserLinkedInAccountView.as_view(), name="user-linkedin-credentials"),
+    path("resume/", UserResumeView.as_view(), name="user-resume"),
     path("preferences/", UserPreferencesView.as_view(), name="save-user-preferences"),
-    path("user/form/", UpdateUserPrefrencesView.as_view(), name="user-form"),
     path("jobs/", UserJobsView.as_view(), name="user-jobs"),
 
     path("cv/upload/", UploadUserResumeView.as_view(), name="upload-cv"),
@@ -40,5 +47,8 @@ urlpatterns = [
     path('cv/extract/', ExtractAndSaveResumeView.as_view(), name='extract-cv'),
 
     path('reference/generate/', GenerateUserPreferencesView.as_view(), name='generate-reference'),
-
+    path("user/form/", UpdateUserPrefrencesView.as_view(), name="user-form"),
+    path("user/report-frequency/", UserReportsView.as_view(), name="user-report"),
+    path("user/generate-report/", GenerateReportView.as_view(), name="user-report"),
+    path("run-scraper/", RunScraperView.as_view(), name="run-scraper")
 ]

@@ -10,6 +10,10 @@ import openai
 import re
 from .models import User, UserDetails, UserExperience, UserProjects, UserEducation, UserCertifications , UserPreferences
 from django.conf import settings
+from django.utils import timezone
+from django.template.loader import render_to_string
+from datetime import timedelta
+from .models import UserReports, UserJobs
 import os
 import uuid
 import json 
