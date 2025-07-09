@@ -12,4 +12,7 @@ __pycache__
 venv/
 # Ignore local VSCode Settings
 .vscode
+
+# Ignore html file
+index.html
 .env
