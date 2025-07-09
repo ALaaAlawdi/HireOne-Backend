@@ -12,7 +12,7 @@ import os
 import json 
 from .serializers import SignupSerializer
 from .utils import (build_response, openai_chat , read_pdf ,build_prompt_resume_extraction , save_extracted_resume_info , generate_reference , 
-                       build_prompt_user_preferences , extract_valid_json , save_jobs_from_response , get_jobs_tiltes )
+                       build_prompt_user_preferences , extract_valid_json , save_jobs_from_response , get_user_cv_text  )
 from .models import UserFiles, UserPreferences
 from django.conf import settings
 import os 
@@ -39,7 +39,7 @@ from .models import (
     ReportingFrequency,
     UserReports,
 )
-from .utils import build_response, generate_reference, generate_report_html, get_user_preferences_form_html
+from .utils import build_response, generate_reference, generate_report_html, get_user_preferences_form_html , get_jobs_tiltes
 import os, requests
 
 
@@ -300,7 +300,7 @@ class ExtractAndSaveResumeView(APIView):
                 message=message,
                 status=True,
                 status_code=200,
-                # response={"extracted_info": extracted},
+                response={"extracted_info": extracted},
                 http_status_code=status.HTTP_200_OK,
             )
         else:
@@ -310,7 +310,6 @@ class ExtractAndSaveResumeView(APIView):
                 status_code=500,
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
-
 
 class GenerateUserPreferencesView(APIView):
     permission_classes = [IsAuthenticated]
@@ -358,12 +357,23 @@ class GenerateUserPreferencesView(APIView):
                 status_code=500,
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
-
-        # Save to UserPreferences
+        # for location only put Saudi Arabia by default
+        # Save to UserPreferences   
         try:
             UserPreferences.objects.update_or_create(
                 user_id=request.user,
-                defaults=preferences
+                defaults={ 
+                    "job_locations": ["Saudi Arabia"],
+                    "job_titles": preferences.get("job_titles", []),
+                    "current_salary": preferences.get("current_salary", 0),
+                    "expected_salary": preferences.get("expected_salary", 0),
+                    "notice_period": preferences.get("notice_period", ""),
+                    "headline": preferences.get("headline", ""),
+                    "cover_letter": preferences.get("cover_letter", ""),
+                    "summary": preferences.get("summary", ""),
+                    "ai_prediction": preferences.get("ai_prediction", True),
+                    "total_experience": preferences.get("total_experience", "")
+                }
             )
         except Exception as e:
             return build_response(
@@ -384,35 +394,18 @@ class GenerateUserPreferencesView(APIView):
 # input list jobs 
 class JobSearchEasyApplyView(APIView):
     def post(self, request):
-        location = request.data.get('location', '')
-
-        # Validate input
-        if not location:
+        # Get job titles from UserPreferences
+        job_titles, jobs_locations , job_tilte , job_loc = get_jobs_tiltes(request.user)
+        
+        location = jobs_locations[0] if jobs_locations else ''
+        if not job_titles or not location:
             return build_response(
-                message="location is required",
+                message="No valid job titles or locations found",
                 status=False,
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST
             )
         
-        # Get job titles from UserPreferences
-        job_titles, error = get_jobs_tiltes(request.user)
-        if error:
-            return build_response(
-                message=error,
-                status=False,
-                status_code=500,
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
-        # Filter out empty job titles
-        job_titles = [title for title in job_titles if title]
-        if not job_titles:
-            return build_response(
-                message="No valid job titles found",
-                status=False,
-                status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST
-            )
         # Prepare API request
         api_url = "https://linkedin-data-scraper-api1.p.rapidapi.com/jobs/search"
         headers = {
@@ -420,33 +413,33 @@ class JobSearchEasyApplyView(APIView):
             'x-rapidapi-host': "linkedin-data-scraper-api1.p.rapidapi.com"
         }
         results = []
-        for title in job_titles:
-            params = {
-                "keywords": title,
-                "location": location,
-                "page_number": 1,
-                "easy_apply": "true",
-                "under_10_applicants": "true"
-            }
-            try:
-                response = requests.get(api_url, headers=headers, params=params, timeout=10)
-                response.raise_for_status()
-                data = response.json()
-                results.append({
-                    "title": title,
-                    "jobs": data.get("jobs", data)  # adapt this if the API response structure is different
-                })
-            except requests.exceptions.HTTPError as e:  
-                if e.response.status_code == 429:
+        for title in job_titles:      
+                params = {
+                    "keywords": title,
+                    "location": location,
+                    "page_number": 1,
+                    "easy_apply": "true",
+                    "under_10_applicants": "true"
+                }
+                try:
+                    response = requests.get(api_url, headers=headers, params=params, timeout=10)
+                    response.raise_for_status()
+                    data = response.json()
                     results.append({
                         "title": title,
-                        "error": "Rate limit exceeded. Please try again later."
+                        "jobs": data.get("jobs", data)  # adapt this if the API response structure is different
                     })
-                else:
-                    results.append({
-                        "title": title,
-                        "error": str(e)
-                    })
+                except requests.exceptions.HTTPError as e:  
+                    if e.response.status_code == 429:
+                        results.append({
+                            "title": title,
+                            "error": "Rate limit exceeded. Please try again later."
+                        })
+                    else:
+                        results.append({
+                            "title": title,
+                            "error": str(e)
+                        })
             
         if not isinstance(results, list) or not results:
             return build_response(
@@ -455,7 +448,7 @@ class JobSearchEasyApplyView(APIView):
             status_code=400,
             http_status_code=status.HTTP_400_BAD_REQUEST
         )
-        print(results )
+        
         # Save jobs to UserJobs model
         success, msg = save_jobs_from_response(request.user, results, True)
         if not success:
@@ -471,35 +464,18 @@ class JobSearchEasyApplyView(APIView):
 
 class JobNotEasyApplyView(APIView):
     def post(self, request):
-        location = request.data.get('location', '')
-
-        # Validate input
-        if not location:
+        # Get job titles from UserPreferences
+        job_titles, jobs_locations , job_tilte , job_loc = get_jobs_tiltes(request.user)
+        
+        location = jobs_locations[0] if jobs_locations else ''
+        if not job_titles or not location:
             return build_response(
-                message="location is required",
+                message="No valid job titles or locations found",
                 status=False,
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST
             )
         
-        # Get job titles from UserPreferences
-        job_titles, error = get_jobs_tiltes(request.user)
-        if error:
-            return build_response(
-                message=error,
-                status=False,
-                status_code=500,
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
-        # Filter out empty job titles
-        job_titles = [title for title in job_titles if title]
-        if not job_titles:
-            return build_response(
-                message="No valid job titles found",
-                status=False,
-                status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST
-            )
         # Prepare API request
         api_url = "https://linkedin-data-scraper-api1.p.rapidapi.com/jobs/search"
         headers = {
@@ -507,33 +483,34 @@ class JobNotEasyApplyView(APIView):
             'x-rapidapi-host': "linkedin-data-scraper-api1.p.rapidapi.com"
         }
         results = []
-        for title in job_titles:
-            params = {
-                "keywords": title,
-                "location": location,
-                "page_number": 1,
-                "easy_apply": "false",
-                "under_10_applicants": "true"
-            }
-            try:
-                response = requests.get(api_url, headers=headers, params=params, timeout=10)
-                response.raise_for_status()
-                data = response.json()
-                results.append({
-                    "title": title,
-                    "jobs": data.get("jobs", data)  # adapt this if the API response structure is different
-                })
-            except requests.exceptions.HTTPError as e:  
-                if e.response.status_code == 429:
+        # just take one tilte
+        for title in job_titles:      
+                params = {
+                    "keywords": title,
+                    "location": location,
+                    "page_number": 1,
+                    "easy_apply": "true",
+                    "under_10_applicants": "true"
+                }
+                try:
+                    response = requests.get(api_url, headers=headers, params=params, timeout=10)
+                    response.raise_for_status()
+                    data = response.json()
                     results.append({
                         "title": title,
-                        "error": "Rate limit exceeded. Please try again later."
+                        "jobs": data.get("jobs", data)  # adapt this if the API response structure is different
                     })
-                else:
-                    results.append({
-                        "title": title,
-                        "error": str(e)
-                    })
+                except requests.exceptions.HTTPError as e:  
+                    if e.response.status_code == 429:
+                        results.append({
+                            "title": title,
+                            "error": "Rate limit exceeded. Please try again later."
+                        })
+                    else:
+                        results.append({
+                            "title": title,
+                            "error": str(e)
+                        })
             
         if not isinstance(results, list) or not results:
             return build_response(
@@ -542,8 +519,9 @@ class JobNotEasyApplyView(APIView):
             status_code=400,
             http_status_code=status.HTTP_400_BAD_REQUEST
         )
+        
         # Save jobs to UserJobs model
-        success, msg = save_jobs_from_response(request.user, results , False)
+        success, msg = save_jobs_from_response(request.user, results, False)
         if not success:
             return build_response(message=msg, status=False, status_code=400, http_status_code=status.HTTP_400_BAD_REQUEST)
         
@@ -554,6 +532,7 @@ class JobNotEasyApplyView(APIView):
             response={"results": results},
             http_status_code=status.HTTP_200_OK
         )
+
 
 class UserPreferencesView(APIView):
     authentication_classes = [TokenAuthentication]
@@ -878,6 +857,41 @@ class UpdateUserPrefrencesView(APIView):
             http_status_code=status.HTTP_200_OK,
         )
 
+class ChatbotAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        question = request.data.get("question")
+        user_id = request.data.get("user_id")
+
+        if not question or not user_id:
+            return build_response(
+                message="Question and user_id are required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Get user CV/profile text
+        user_cv_text = get_user_cv_text(user_id)
+
+        # Build the prompt
+        prompt = (
+            f"{user_cv_text}\n\n"
+            "Remember answer the Quetion based on the User CV's\n"
+            f"\n\nQuestion: {question}\n"
+            "Answer in JSON format with the key 'answer'.\n"
+            'Output as:  {"answer": { "string" }}'
+        )
+
+        # Get answer from OpenAI
+        try:
+            answer = openai_chat(prompt)
+            # validate the answer format
+            answer = extract_valid_json(answer)
+            return Response({"answer": answer})
+        except Exception as e:
+            return Response({"error": str(e)}, status=500)
 
 class UserJobsView(APIView):
     authentication_classes = [TokenAuthentication]
@@ -1108,7 +1122,7 @@ class RunScraperView(APIView):
                 "message": "Connection to scraper failed",
                 "error": str(e)
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-        
+      
 class UserReportsView(APIView):
     def get(self, request):
         user_id = request.query_params.get('user_id')
@@ -1173,12 +1187,11 @@ class UserReportsView(APIView):
             )
         
 class GenerateReportView(APIView):
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
-
     def get(self, request):
+        user_id = request.query_params.get('user_id')
+
         try:
-            report_settings = UserReports.objects.get(user_id=request.user)
+            report_settings = UserReports.objects.get(user_id=user_id)
         except UserReports.DoesNotExist:
             return HttpResponse("<h2>No report settings found for this user.</h2>")
 
