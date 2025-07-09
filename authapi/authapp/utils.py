@@ -37,42 +37,6 @@ def build_response(
     )
 
 
-# prompts 
-def build_prompt_title_jobs(summary: str,  experience: list , skills: list  ,  projects: list ) -> str: 
-    return f"""
-    You are an AI agent expert in writing job titles to search from linkedin or other platforms
-    You need to make sure that the job titles are related to users skills and summary 
-    If a user is an AI developer you should go with the AI based jobs according to his experience
-    If he is a Buisness Analyst you will write job titles for a Buisness Analyst
-    Now You have this all information to write the keywords for searching
-    Users Summary:
-
-    {summary}
-    Users Skills
-    {skills}
-    Now the total experience is to be calaculated by adding the total jobs user has accomplished
-    User Experience
-    {experience}
-    
-    You also have to keep the user projects in mind and write job titles to search accordingly
-    Here are some of users projects
-    {projects}
-
-    Now make sure you always provide with the 20 job titles according to user and keep it in mind that these will be used to search for the jobs directly from linkedin so make them user profile friendly IMPORTANT
-    output
-    
-    "type": "object",
-    "properties": 
-        "job_titles": 
-            "type": "array",
-            "items": 
-                "type": "string",
-                "description": "A potential job title relevant to the resume or candidate profile"
-    "required": ["job_titles"]
-
-    Respond ONLY with a valid JSON object matching this schema.
-    remove this from the response ```json\n```
-    """
 
 def build_prompt_resume_extraction(resume_text: str) -> str:
     return f"""
@@ -226,50 +190,6 @@ def read_pdf(file_path: str) -> str:
 
     return text.strip()
 
-def get_info_for_jobstiltes(user_id):
-    summary = ""
-    skills = []
-    experience = []
-    projects = []
-
-    try:
-        details = UserPreferences.objects.filter(user_id=user_id).first()
-        if details:
-            summary = details.summary or ""
-        details = UserDetails.objects.filter(user_id=user_id).first()
-        if details:
-            skills = details.user_skills or []
-        # Experience
-        experience_qs = UserExperience.objects.filter(user_id=user_id)
-        for exp in experience_qs:
-            experience.append({
-                "title": exp.title,
-                "company": exp.company,
-                "description": exp.description,
-                "start_date": str(exp.start_date) if exp.start_date else "",
-                "end_date": str(exp.end_date) if exp.end_date else "",
-            })
-
-        # Projects
-        projects_qs = UserProjects.objects.filter(user_id=user_id)
-        for proj in projects_qs:
-            projects.append({
-                "name": proj.name,
-                "description": proj.description,
-                "link": proj.link,
-                "start_date": proj.start_date,
-                "end_date": proj.end_date,
-            })
-
-    except Exception as e:
-        return None, f"Error fetching user profile data: {str(e)}"
-
-    return {
-        "summary": summary,
-        "skills": skills,
-        "experience": experience,
-        "projects": projects
-    }, None
 
 # Function to save extracted resume information into the database
 def save_extracted_resume_info(user, extracted_info):
@@ -428,7 +348,7 @@ def extract_valid_json(response_text):
     except Exception as e:
         raise ValueError(f"Could not extract valid JSON from response: {e}\nResponse: {response_text}")
 
-def save_jobs_from_response(user_id, response):
+def save_jobs_from_response(user_id, response , is_easy_apply ):
     """
     Save jobs from the given response (list or dict) into the UserJobs table for the given user_id.
     """
@@ -456,6 +376,8 @@ def save_jobs_from_response(user_id, response):
                 posted_at=job.get("posted_at", ""),
                 salary=job.get("salary") or "",
                 description=job.get("description", ""),
+                is_easy_apply=job.get("is_easy_apply", ""),
+                created_at = job.get("created_at" , ""),
                 status=True
             )
             jobs_saved += 1

@@ -17,9 +17,9 @@ from .views import (
     # SaveScrapedJobsView,
     GetScrapedJobsView,
     ExtractAndSaveResumeView,
-    GenerateJobTitlesView , 
     GenerateUserPreferencesView,
-    JobSearchView,
+    JobSearchEasyApplyView,
+    JobNotEasyApplyView,
     RunScraperView,
     UserReportsView,
     GenerateReportView
@@ -41,8 +41,8 @@ urlpatterns = [
 
     # path('jobs/save/', SaveScrapedJobsView.as_view(), name='save-scraped-jobs'),
     path('jobs/', GetScrapedJobsView.as_view(), name='get-scraped-jobs'),
-    path('jobs/generate/', GenerateJobTitlesView.as_view(), name='generate-jobs-titles'),
-    path('jobs/research/', JobSearchView.as_view(), name='research-jobs'),
+    path('jobs/easyapply/', JobSearchEasyApplyView.as_view(), name='research-easyapply-jobs'),
+    path('jobs/noteasyapply/', JobNotEasyApplyView.as_view() , name='search-noteasyapply-jobs'),
 
     path('cv/extract/', ExtractAndSaveResumeView.as_view(), name='extract-cv'),
 

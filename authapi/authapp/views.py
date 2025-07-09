@@ -11,9 +11,8 @@ import dotenv
 import os 
 import json 
 from .serializers import SignupSerializer
-from .utils import (build_response, build_prompt_title_jobs, openai_chat ,
-                     read_pdf ,build_prompt_resume_extraction , save_extracted_resume_info , generate_reference , 
-                     get_info_for_jobstiltes , build_prompt_user_preferences , extract_valid_json , save_jobs_from_response , get_jobs_tiltes )
+from .utils import (build_response, openai_chat , read_pdf ,build_prompt_resume_extraction , save_extracted_resume_info , generate_reference , 
+                       build_prompt_user_preferences , extract_valid_json , save_jobs_from_response , get_jobs_tiltes )
 from .models import UserFiles, UserPreferences
 from django.conf import settings
 import os 
@@ -189,7 +188,8 @@ class UserLinkedInAccountView(APIView):
             response=data,
             http_status_code=status.HTTP_200_OK,
         )
-        
+
+# Upload Resume     
 class UserResumeView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
@@ -270,6 +270,7 @@ class UserResumeView(APIView):
             response={"resume_name": cv.resumeName, "resume_reference": cv.resumePath},
             http_status_code=status.HTTP_200_OK,
         )
+
 class ExtractAndSaveResumeView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -310,85 +311,6 @@ class ExtractAndSaveResumeView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-# This view generates job titles based on user profile information
-class GenerateJobTitlesView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def post(self, request):
-        user_id = request.data.get('user_id')
-        if not user_id:
-            return build_response(
-                message="user_id is required",
-                status=False,
-                status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST
-            )
-
-        profile_data, error = get_info_for_jobstiltes(user_id)
-        if error:
-            return build_response(
-                message=error,
-                status=False,
-                status_code=500,
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
-
-        summary = profile_data["summary"]
-        skills = profile_data["skills"]
-        experience = profile_data["experience"]
-        projects = profile_data["projects"]
-
-        if not all([summary,experience, skills,  projects]): 
-            return build_response(
-                message="User profile data incomplete (summary, skills, experience, projects required)",
-                status=False,
-                status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST
-            )
-
-        prompt = build_prompt_title_jobs(summary, experience, skills, projects)  
-        try:
-            job_titles_response = openai_chat(prompt)
-        except Exception as e:
-            return build_response(
-                message=f"Error generating job titles: {str(e)}",
-                status=False,
-                status_code=500,
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
-        # validate json response
-        try:
-            job_titles_json = extract_valid_json(job_titles_response)
-            job_titles = job_titles_json.get("job_titles", [])
-        except ValueError as e:
-            return build_response(
-                message=f"Error parsing job titles: {str(e)}",
-                status=False,
-                status_code=500,
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
-        # Update or create UserPreferences with the new job titles
-        try:
-            user = User.objects.get(id=user_id)
-            UserPreferences.objects.update_or_create(
-                user_id=user,
-                defaults={"job_titles": job_titles}
-            )
-        except Exception as e:
-            return build_response(
-                message=f"Failed to update UserPreferences: {str(e)}",
-                status=False,
-                status_code=500,
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
-        
-        return build_response(
-            message="Job titles generated successfully",
-            status=True,
-            status_code=200,
-            response={"job_titles": job_titles},
-            http_status_code=status.HTTP_200_OK
-        )
 
 class GenerateUserPreferencesView(APIView):
     permission_classes = [IsAuthenticated]
@@ -460,7 +382,7 @@ class GenerateUserPreferencesView(APIView):
         )
 
 # input list jobs 
-class JobSearchView(APIView):
+class JobSearchEasyApplyView(APIView):
     def post(self, request):
         location = request.data.get('location', '')
 
@@ -533,8 +455,9 @@ class JobSearchView(APIView):
             status_code=400,
             http_status_code=status.HTTP_400_BAD_REQUEST
         )
+        print(results )
         # Save jobs to UserJobs model
-        success, msg = save_jobs_from_response(request.user, results)
+        success, msg = save_jobs_from_response(request.user, results, True)
         if not success:
             return build_response(message=msg, status=False, status_code=400, http_status_code=status.HTTP_400_BAD_REQUEST)
         
@@ -546,7 +469,7 @@ class JobSearchView(APIView):
             http_status_code=status.HTTP_200_OK
         )
 
-class JobSearchView(APIView):
+class JobNotEasyApplyView(APIView):
     def post(self, request):
         location = request.data.get('location', '')
 
@@ -589,7 +512,7 @@ class JobSearchView(APIView):
                 "keywords": title,
                 "location": location,
                 "page_number": 1,
-                "easy_apply": "true",
+                "easy_apply": "false",
                 "under_10_applicants": "true"
             }
             try:
@@ -620,7 +543,7 @@ class JobSearchView(APIView):
             http_status_code=status.HTTP_400_BAD_REQUEST
         )
         # Save jobs to UserJobs model
-        success, msg = save_jobs_from_response(request.user, results)
+        success, msg = save_jobs_from_response(request.user, results , False)
         if not success:
             return build_response(message=msg, status=False, status_code=400, http_status_code=status.HTTP_400_BAD_REQUEST)
         
