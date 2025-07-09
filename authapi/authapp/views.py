@@ -23,7 +23,7 @@ from .models import (
     ReportingFrequency,
     UserReports,
 )
-from .utils import build_response, generate_reference
+from .utils import build_response, generate_reference, generate_report_html, get_user_preferences_form_html
 import os, requests
 
 
@@ -365,16 +365,36 @@ class UserPreferencesView(APIView):
             http_status_code=status.HTTP_200_OK,
         )
 
+class RenderUserPreferencesForm(APIView):
+    def get(self, request):
+        html = get_user_preferences_form_html()
+        return HttpResponse(html)
 
 class UpdateUserPrefrencesView(APIView):
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
-
     def put(self, request):
         data = request.data
+        email = data.get("email")
+
+        if not email:
+            return build_response(
+                message="Email is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
 
         try:
-            preferences = UserPreferences.objects.get(user_id=request.user)
+            user = User.objects.get(email=email)
+        except User.DoesNotExist:
+            return build_response(
+                message="No user found with the given email",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            preferences = UserPreferences.objects.get(user_id=user)
         except UserPreferences.DoesNotExist:
             return build_response(
                 message="User preferences not found. Please complete preferences first.",
@@ -479,12 +499,7 @@ class UpdateUserPrefrencesView(APIView):
             )
 
         # Update UserDetails record
-        try:
-            details = UserDetails.objects.get(user_id=request.user)
-        except UserDetails.DoesNotExist:
-            details = UserDetails(user_id=request.user)
-
-        # Now assign all required fields before saving
+        details, _ = UserDetails.objects.get_or_create(user_id=request.user)
         details.first_name = data.get("first_name")
         details.last_name = data.get("last_name")
         details.position = data.get("position")
@@ -511,7 +526,27 @@ class UpdateUserPrefrencesView(APIView):
         )
 
     def get(self, request):
-        details = UserDetails.objects.get(user_id=request.user)
+        email = request.query_params.get('email')
+
+        if not email:
+            return build_response(
+                message="Email is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            user = User.objects.get(email=email)
+        except User.DoesNotExist:
+            return build_response(
+                message="No user found with the given email",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        details = UserDetails.objects.get(user_id=user)
         preferences = UserPreferences.objects.get(user_id=request.user)
         if not details or not preferences:
             return build_response(
@@ -773,11 +808,10 @@ class RunScraperView(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
 class UserReportsView(APIView):
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
-
     def get(self, request):
-        report = UserReports.objects.get(user_id=request.user)
+        user_id = request.query_params.get('user_id')
+
+        report = UserReports.objects.get(user_id=user_id)
         if not report:
             return build_response(
             message="No report found for user",
@@ -802,6 +836,7 @@ class UserReportsView(APIView):
     def post(self, request):
         data = request.data
         freq = data.get('reporting_frequency')
+        user_id = data.get('user_id')
 
         # Enum validation
         if freq not in ReportingFrequency.values:
@@ -813,7 +848,7 @@ class UserReportsView(APIView):
             )
 
         try:
-            report, _ = UserReports.objects.get_or_create(user_id=request.user)
+            report, _ = UserReports.objects.get_or_create(user_id=user_id)
             report.reporting_frequency = freq
             report.last_report = None
             report.delivered_on = None
@@ -862,65 +897,19 @@ class GenerateReportView(APIView):
 
         easy_apply_jobs = jobs.filter(is_easy_apply=True)
         total_easy = easy_apply_jobs.count()
-
         applied_easy = easy_apply_jobs.filter(status=True).count()
+
+        non_easy_apply_jobs = jobs.filter(is_easy_apply=False)
 
         percent_easy = (total_easy / total_jobs * 100) if total_jobs else 0
         percent_applied = (applied_easy / total_easy * 100) if total_easy else 0
 
-        html = f"""
-        <html>
-            <head>
-                <meta charset="UTF-8">
-                <title>Job Application Report</title>
-            </head>
-            <body style="margin: 0; padding: 0; background-color: #f2f4f8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
-                <div style="max-width: 650px; margin: 40px auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);">
-                    <div style="background-color: #0056b3; color: white; padding: 30px 20px;">
-                        <h2 style="margin: 0; font-size: 22px; text-align: center;">📊 Job Application Report ({frequency.capitalize()})</h2>
-                    </div>
-                    <div style="padding: 30px 40px;">
-                        <p style="font-size: 15px; color: #444; text-align: center; margin-bottom: 30px;">
-                            <strong>Time Range:</strong><br>
-                            <span style="color: #222;">{start_date.strftime('%Y-%m-%d %H:%M')}</span> to
-                            <span style="color: #222;">{now.strftime('%Y-%m-%d %H:%M')}</span>
-                        </p>
-
-                        <table style="width: 100%; border-collapse: collapse; font-size: 16px;">
-                            <thead>
-                                <tr style="background-color: #eef2f7;">
-                                    <th style="text-align: left; padding: 12px; border-bottom: 2px solid #ccc;">Metric</th>
-                                    <th style="text-align: right; padding: 12px; border-bottom: 2px solid #ccc;">Value</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td style="padding: 12px; border-top: 1px solid #eee;">Total Jobs</td>
-                                    <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;">{total_jobs}</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 12px; border-top: 1px solid #eee;">Easy Apply Jobs</td>
-                                    <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;">
-                                        {total_easy} <span style="color: #888;">({percent_easy:.2f}%)</span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 12px; border-top: 1px solid #eee;">Applied Easy Apply Jobs</td>
-                                    <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;">
-                                        {applied_easy} <span style="color: #888;">({percent_applied:.2f}%)</span>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div style="background-color: #f6f8fb; padding: 20px; text-align: center; font-size: 13px; color: #999;">
-                        This report was generated automatically by <strong>HireOne</strong>.
-                    </div>
-                </div>
-            </body>
-        </html>
-
-        """
+        html = generate_report_html(
+            frequency, start_date, now,
+            total_jobs, total_easy, percent_easy,
+            applied_easy, percent_applied,
+            non_easy_apply_jobs
+        )
 
         return HttpResponse(html)
         

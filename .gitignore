@@ -12,3 +12,6 @@ __pycache__
 
 # Ignore local VSCode Settings
 .vscode
+
+# Ignore html file
+index.html

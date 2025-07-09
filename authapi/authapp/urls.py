@@ -5,6 +5,7 @@ from .views import (
     UserLinkedInAccountView,
     UserResumeView,
     UserPreferencesView,
+    RenderUserPreferencesForm,
     UpdateUserPrefrencesView,
     UserJobsView,
     RunScraperView,
@@ -17,10 +18,11 @@ urlpatterns = [
     path("auth/login/", UserLoginView.as_view(), name="login"),
     path("accounts/", UserLinkedInAccountView.as_view(), name="user-linkedin-credentials"),
     path("resume/", UserResumeView.as_view(), name="user-resume"),
-    path("preferences/", UserPreferencesView.as_view(), name="save-user-preferences"),
+    path("preferences/", UserPreferencesView.as_view(), name="user-preferences"),
+    path("preferences/update/", UpdateUserPrefrencesView.as_view(), name="update-user-preferences"),
+    path("preferences/get-form/", RenderUserPreferencesForm.as_view(), name="update-user-preferences-form"),
     path("jobs/", UserJobsView.as_view(), name="user-jobs"),
-    path("user/form/", UpdateUserPrefrencesView.as_view(), name="user-form"),
-    path("user/report-frequency/", UserReportsView.as_view(), name="user-report"),
-    path("user/generate-report/", GenerateReportView.as_view(), name="user-report"),
+    path("user/report-frequency/", UserReportsView.as_view(), name="user-report-frequency"),
+    path("user/generate-report/", GenerateReportView.as_view(), name="user-generate-report"),
     path("run-scraper/", RunScraperView.as_view(), name="run-scraper")
 ]
