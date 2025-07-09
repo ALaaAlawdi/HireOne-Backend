@@ -2,12 +2,25 @@ from django.urls import path
 from .views import (
     UserSignupView,
     UserLoginView,
-    UserLinkedInAccountView,
-    UserResumeView,
+    # UserResumeView,
     UserPreferencesView,
     RenderUserPreferencesForm,
     UpdateUserPrefrencesView,
     UserJobsView,
+    UploadUserResumeView,
+    UserLinkedInAccountView,
+    UserResumeView,
+
+    UploadCVView,
+    # RetrieveCVView,
+    # SaveUserPreferencesView,
+    # SaveUserDetailsFormView,
+    # SaveScrapedJobsView,
+    GetScrapedJobsView,
+    ExtractAndSaveResumeView,
+    GenerateJobTitlesView , 
+    GenerateUserPreferencesView,
+    JobSearchView,
     RunScraperView,
     UserReportsView,
     GenerateReportView
@@ -24,5 +37,7 @@ urlpatterns = [
     path("jobs/", UserJobsView.as_view(), name="user-jobs"),
     path("user/report-frequency/", UserReportsView.as_view(), name="user-report-frequency"),
     path("user/generate-report/", GenerateReportView.as_view(), name="user-generate-report"),
-    path("run-scraper/", RunScraperView.as_view(), name="run-scraper")
+    path("run-scraper/", RunScraperView.as_view(), name="run-scraper"),
+    path('cv/extract/', ExtractAndSaveResumeView.as_view(), name='extract-cv'),
+    path('reference/generate/', GenerateUserPreferencesView.as_view(), name='generate-reference'),
 ]

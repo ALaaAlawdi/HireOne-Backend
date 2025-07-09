@@ -6,6 +6,23 @@ from datetime import timedelta
 from rest_framework.authtoken.models import Token
 from rest_framework.views import APIView
 from rest_framework import status
+import requests
+import dotenv
+import os 
+import json 
+from .serializers import SignupSerializer
+from .utils import (build_response, build_prompt_title_jobs, openai_chat ,
+                     read_pdf ,build_prompt_resume_extraction , save_extracted_resume_info , generate_reference , 
+                     get_info_for_jobstiltes , build_prompt_user_preferences , extract_valid_json , save_jobs_from_response , get_jobs_tiltes )
+from .models import UserFiles, UserPreferences
+from django.conf import settings
+import os 
+from rest_framework.permissions import IsAuthenticated
+from .models import UserFiles, User , UserAccounts , UserPreferences , UserDetails ,  UserExperience, UserFiles ,  UserCertifications ,  UserEducation,  UserJobs,   UserProjects
+import logging
+
+# Load environment variables
+dotenv.load_dotenv()
 from rest_framework.response import Response
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
@@ -113,7 +130,6 @@ class UserLoginView(APIView):
             http_status_code=status.HTTP_400_BAD_REQUEST,
         )
 
-
 class UserLinkedInAccountView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
@@ -173,8 +189,7 @@ class UserLinkedInAccountView(APIView):
             response=data,
             http_status_code=status.HTTP_200_OK,
         )
-
-
+        
 class UserResumeView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
@@ -255,7 +270,367 @@ class UserResumeView(APIView):
             response={"resume_name": cv.resumeName, "resume_reference": cv.resumePath},
             http_status_code=status.HTTP_200_OK,
         )
+class ExtractAndSaveResumeView(APIView):
+    permission_classes = [IsAuthenticated]
 
+    def post(self, request):
+
+        try:
+            user_file = UserFiles.objects.filter(user_id=request.user).first()
+            file_path = user_file.resumePath
+            # If resumePath is not absolute, join with MEDIA_ROOT
+            if not os.path.isabs(file_path):
+                file_path = os.path.join(settings.MEDIA_ROOT, file_path)
+            text = read_pdf(file_path)
+            prompt = build_prompt_resume_extraction(text)
+            openai_response = openai_chat(prompt)
+            extracted = extract_valid_json(openai_response)
+        except Exception as e:
+            return build_response(
+                message=f"Failed to extract or parse resume info: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+        check, message = save_extracted_resume_info(request.user, extracted)
+        if check is True:
+            return build_response(
+                message=message,
+                status=True,
+                status_code=200,
+                # response={"extracted_info": extracted},
+                http_status_code=status.HTTP_200_OK,
+            )
+        else:
+            return build_response(
+                message=message,
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+# This view generates job titles based on user profile information
+class GenerateJobTitlesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        user_id = request.data.get('user_id')
+        if not user_id:
+            return build_response(
+                message="user_id is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST
+            )
+
+        profile_data, error = get_info_for_jobstiltes(user_id)
+        if error:
+            return build_response(
+                message=error,
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        summary = profile_data["summary"]
+        skills = profile_data["skills"]
+        experience = profile_data["experience"]
+        projects = profile_data["projects"]
+
+        if not all([summary,experience, skills,  projects]): 
+            return build_response(
+                message="User profile data incomplete (summary, skills, experience, projects required)",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST
+            )
+
+        prompt = build_prompt_title_jobs(summary, experience, skills, projects)  
+        try:
+            job_titles_response = openai_chat(prompt)
+        except Exception as e:
+            return build_response(
+                message=f"Error generating job titles: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+        # validate json response
+        try:
+            job_titles_json = extract_valid_json(job_titles_response)
+            job_titles = job_titles_json.get("job_titles", [])
+        except ValueError as e:
+            return build_response(
+                message=f"Error parsing job titles: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+        # Update or create UserPreferences with the new job titles
+        try:
+            user = User.objects.get(id=user_id)
+            UserPreferences.objects.update_or_create(
+                user_id=user,
+                defaults={"job_titles": job_titles}
+            )
+        except Exception as e:
+            return build_response(
+                message=f"Failed to update UserPreferences: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+        
+        return build_response(
+            message="Job titles generated successfully",
+            status=True,
+            status_code=200,
+            response={"job_titles": job_titles},
+            http_status_code=status.HTTP_200_OK
+        )
+
+class GenerateUserPreferencesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+
+        # Gather user info from DB
+        try:
+            user_details = UserDetails.objects.filter(user_id=request.user).first()
+            skills = user_details.user_skills if user_details else []
+            experience = list(UserExperience.objects.filter(user_id=request.user).values())
+            projects = list(UserProjects.objects.filter(user_id=request.user).values())
+            certifications = list(UserCertifications.objects.filter(user_id=request.user).values())
+        except Exception as e:
+            return build_response(
+                message=f"Error fetching user data: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        # Build prompt and get GPT response
+        prompt = build_prompt_user_preferences(
+            user_details.__dict__ if user_details else {},
+            skills,
+            experience,
+            projects,
+            certifications
+        )
+        try:
+            gpt_response = openai_chat(prompt)
+            # Clean up response if needed
+            if gpt_response.strip().startswith("```json"):
+                gpt_response = gpt_response.strip().split("```json")[-1].split("```")[0]
+            start = gpt_response.find('{')
+            end = gpt_response.rfind('}')
+            if start != -1 and end != -1:
+                gpt_response = gpt_response[start:end+1]
+            # validate_response = extract_valid_json(gpt_response)
+            preferences = json.loads(gpt_response)
+        except Exception as e:
+            return build_response(
+                message=f"Failed to parse GPT response: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        # Save to UserPreferences
+        try:
+            UserPreferences.objects.update_or_create(
+                user_id=request.user,
+                defaults=preferences
+            )
+        except Exception as e:
+            return build_response(
+                message=f"Failed to save preferences: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        return build_response(
+            message="User preferences generated and saved successfully",
+            status=True,
+            status_code=200,
+            response=preferences,
+            http_status_code=status.HTTP_200_OK
+        )
+
+# input list jobs 
+class JobSearchView(APIView):
+    def post(self, request):
+        location = request.data.get('location', '')
+
+        # Validate input
+        if not location:
+            return build_response(
+                message="location is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Get job titles from UserPreferences
+        job_titles, error = get_jobs_tiltes(request.user)
+        if error:
+            return build_response(
+                message=error,
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+        # Filter out empty job titles
+        job_titles = [title for title in job_titles if title]
+        if not job_titles:
+            return build_response(
+                message="No valid job titles found",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST
+            )
+        # Prepare API request
+        api_url = "https://linkedin-data-scraper-api1.p.rapidapi.com/jobs/search"
+        headers = {
+            'x-rapidapi-key': os.getenv('api_key'),
+            'x-rapidapi-host': "linkedin-data-scraper-api1.p.rapidapi.com"
+        }
+        results = []
+        for title in job_titles:
+            params = {
+                "keywords": title,
+                "location": location,
+                "page_number": 1,
+                "easy_apply": "true",
+                "under_10_applicants": "true"
+            }
+            try:
+                response = requests.get(api_url, headers=headers, params=params, timeout=10)
+                response.raise_for_status()
+                data = response.json()
+                results.append({
+                    "title": title,
+                    "jobs": data.get("jobs", data)  # adapt this if the API response structure is different
+                })
+            except requests.exceptions.HTTPError as e:  
+                if e.response.status_code == 429:
+                    results.append({
+                        "title": title,
+                        "error": "Rate limit exceeded. Please try again later."
+                    })
+                else:
+                    results.append({
+                        "title": title,
+                        "error": str(e)
+                    })
+            
+        if not isinstance(results, list) or not results:
+            return build_response(
+            message="No jobs found or invalid response from job search.",
+            status=False,
+            status_code=400,
+            http_status_code=status.HTTP_400_BAD_REQUEST
+        )
+        # Save jobs to UserJobs model
+        success, msg = save_jobs_from_response(request.user, results)
+        if not success:
+            return build_response(message=msg, status=False, status_code=400, http_status_code=status.HTTP_400_BAD_REQUEST)
+        
+        return build_response(
+            message="Job search completed",
+            status=True,
+            status_code=200,
+            response={"results": results},
+            http_status_code=status.HTTP_200_OK
+        )
+
+class JobSearchView(APIView):
+    def post(self, request):
+        location = request.data.get('location', '')
+
+        # Validate input
+        if not location:
+            return build_response(
+                message="location is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Get job titles from UserPreferences
+        job_titles, error = get_jobs_tiltes(request.user)
+        if error:
+            return build_response(
+                message=error,
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+        # Filter out empty job titles
+        job_titles = [title for title in job_titles if title]
+        if not job_titles:
+            return build_response(
+                message="No valid job titles found",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST
+            )
+        # Prepare API request
+        api_url = "https://linkedin-data-scraper-api1.p.rapidapi.com/jobs/search"
+        headers = {
+            'x-rapidapi-key': os.getenv('api_key'),
+            'x-rapidapi-host': "linkedin-data-scraper-api1.p.rapidapi.com"
+        }
+        results = []
+        for title in job_titles:
+            params = {
+                "keywords": title,
+                "location": location,
+                "page_number": 1,
+                "easy_apply": "true",
+                "under_10_applicants": "true"
+            }
+            try:
+                response = requests.get(api_url, headers=headers, params=params, timeout=10)
+                response.raise_for_status()
+                data = response.json()
+                results.append({
+                    "title": title,
+                    "jobs": data.get("jobs", data)  # adapt this if the API response structure is different
+                })
+            except requests.exceptions.HTTPError as e:  
+                if e.response.status_code == 429:
+                    results.append({
+                        "title": title,
+                        "error": "Rate limit exceeded. Please try again later."
+                    })
+                else:
+                    results.append({
+                        "title": title,
+                        "error": str(e)
+                    })
+            
+        if not isinstance(results, list) or not results:
+            return build_response(
+            message="No jobs found or invalid response from job search.",
+            status=False,
+            status_code=400,
+            http_status_code=status.HTTP_400_BAD_REQUEST
+        )
+        # Save jobs to UserJobs model
+        success, msg = save_jobs_from_response(request.user, results)
+        if not success:
+            return build_response(message=msg, status=False, status_code=400, http_status_code=status.HTTP_400_BAD_REQUEST)
+        
+        return build_response(
+            message="Job search completed",
+            status=True,
+            status_code=200,
+            response={"results": results},
+            http_status_code=status.HTTP_200_OK
+        )
 
 class UserPreferencesView(APIView):
     authentication_classes = [TokenAuthentication]
@@ -686,7 +1061,7 @@ class UserJobsView(APIView):
                     status=False,  # always false regardless of input
                     is_easy_apply=item.get("is_easy_apply"),
                 )
-                saved_jobs.append({"id": job.id, "job_title": job.job_title})
+                saved_jobs.append({"id":job.id, "job_title": job.job_title})
             except Exception as e:
                 return build_response(
                     message="Failed to save one or more jobs",
@@ -703,6 +1078,10 @@ class UserJobsView(APIView):
             response={"jobs": saved_jobs},
             http_status_code=status.HTTP_201_CREATED,
         )
+    
+class GetScrapedJobsView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
         jobs = UserJobs.objects.filter(user_id=request.user).order_by("-id")
