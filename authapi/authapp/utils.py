@@ -407,11 +407,23 @@ def generate_reference(user_id, uploaded_file):
 
 def generate_report_html(frequency, start_date, now, total_jobs, total_easy, percent_easy, applied_easy, percent_applied, non_easy_apply_jobs):
     non_easy_html = ""
-    for job in non_easy_apply_jobs:
+    extra_jobs_count = max(0, len(non_easy_apply_jobs) - 5)
+    for job in non_easy_apply_jobs[:5]:
         non_easy_html += f"""
             <li style="margin-bottom: 10px;">
                 <strong>{job.job_title}</strong> at <em>{job.company_name}</em><br>
                 <a href="{job.job_url}" style="color: #0056b3; text-decoration: none;" target="_blank">{job.job_url}</a>
+            </li>
+        """
+
+    if extra_jobs_count > 0:
+        non_easy_html += f"""
+            <li style="margin-top: 10px;">
+                <a href="https://your-frontend-url.com/full-non-easy-list" 
+                  style="color: #007bff; font-weight: bold; text-decoration: underline;" 
+                  target="_blank">
+                    Show all {len(non_easy_apply_jobs)} jobs
+                </a>
             </li>
         """
 
@@ -632,22 +644,24 @@ def get_user_preferences_form_html():
         document.getElementById('preferences-form').addEventListener('submit', async function (e) {
           e.preventDefault();
 
+          const encode = encodeURIComponent;
+
           const formData = {
-            email: document.querySelector('[name="email"]').value,
-            first_name: document.querySelector('[name="first_name"]').value,
-            last_name: document.querySelector('[name="last_name"]').value,
-            position: document.querySelector('[name="position"]').value,
-            country_code: document.querySelector('[name="country_code"]').value,
-            mobile_number: document.querySelector('[name="mobile_number"]').value,
-            nationality: document.querySelector('[name="nationality"]').value,
-            english_proficiency: document.querySelector('[name="english_proficiency"]').value,
-            arabic_proficiency: document.querySelector('[name="arabic_proficiency"]').value,
-            user_skills: document.querySelector('[name="user_skills"]').value.split(',').map(s => s.trim()),
-            headline: document.querySelector('[name="headline"]').value,
-            summary: document.querySelector('[name="summary"]').value,
-            cover_letter: document.querySelector('[name="cover_letter"]').value,
-            years_of_experience: parseInt(document.querySelector('[name="years_of_experience"]').value),
-          };
+        email: encode(document.querySelector('[name="email"]').value),
+        first_name: encode(document.querySelector('[name="first_name"]').value),
+        last_name: encode(document.querySelector('[name="last_name"]').value),
+        position: encode(document.querySelector('[name="position"]').value),
+        country_code: encode(document.querySelector('[name="country_code"]').value),
+        mobile_number: encode(document.querySelector('[name="mobile_number"]').value),
+        nationality: encode(document.querySelector('[name="nationality"]').value),
+        english_proficiency: encode(document.querySelector('[name="english_proficiency"]').value),
+        arabic_proficiency: encode(document.querySelector('[name="arabic_proficiency"]').value),
+        user_skills: document.querySelector('[name="user_skills"]').value.split(',').map(s => encode(s.trim())),
+        headline: encode(document.querySelector('[name="headline"]').value),
+        summary: encode(document.querySelector('[name="summary"]').value),
+        cover_letter: encode(document.querySelector('[name="cover_letter"]').value),
+        years_of_experience: parseInt(document.querySelector('[name="years_of_experience"]').value),
+      };
 
           const res = await fetch('http://localhost:8000/api/preferences/update/', {
             method: 'PUT',
