@@ -14,6 +14,7 @@ from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+from celery.schedules import crontab
 
 
 # Quick-start development settings - unsuitable for production
@@ -37,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django_celery_beat',
     'rest_framework',
     'rest_framework.authtoken',
     'corsheaders',
@@ -135,8 +137,22 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Cors Handling
+
 CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:5500",  # Your HTML preview server
     "http://localhost:5500",
 ]
+
+# Celery Automation Settings
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_BEAT_SCHEDULE = {
+    "apply_for_user_jobs_every_two_hours" : {
+        "task" : "authapp.tasks.run_single_scraper",
+        # "schedule" : crontab(minute=0, hour="7, 9, 11, 13, 15, 17")
+        "schedule" : crontab(minute="*/5")
+    }
+}
 

@@ -171,7 +171,18 @@ class UserLinkedInAccountView(APIView):
             )
 
     def get(self, request):
-        account = UserLinkedInAccountCredentials.objects.get(user_id=request.user)
+        user_id = request.query_params.get('user_id')
+
+        user = User.objects.get(id=user_id)
+        if not user:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND
+            )
+        
+        account = UserLinkedInAccountCredentials.objects.get(user_id=user)
         if not account:
             return build_response(
                 message="No LinkedIn credentials found",
@@ -895,8 +906,6 @@ class UpdateUserPrefrencesView(APIView):
         )
         
 class ChatbotAPIView(APIView):
-    permission_classes = [IsAuthenticated]
-
     def post(self, request):
         question = request.data.get("question")
         user_id = request.data.get("user_id")
@@ -932,8 +941,6 @@ class ChatbotAPIView(APIView):
         
 
 class UserJobsView(APIView):
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
 
     def post(self, request):
         if not isinstance(request.data, list):
@@ -1055,7 +1062,18 @@ class UserJobsView(APIView):
         )
     
     def get(self, request):
-        jobs = UserJobs.objects.filter(user_id=request.user).order_by("-id")
+        user_id = request.query_params.get('user_id')
+
+        user = User.objects.get(id=user_id)
+        if not user:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND
+            )
+        
+        jobs = UserJobs.objects.filter(user_id=user).order_by("-id")
         
         if not jobs:
             return build_response(
@@ -1097,6 +1115,16 @@ class UserJobsView(APIView):
         data = request.data
         job_id = data.get("job_id")
         new_status = data.get("status")
+        user_id = data.get("user_id")
+
+        user = User.objects.get(id=user_id)
+        if not user:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND
+            )
 
         if job_id is None or new_status is None:
             return build_response(
@@ -1106,7 +1134,7 @@ class UserJobsView(APIView):
                 http_status_code=status.HTTP_400_BAD_REQUEST
             )
 
-        job = UserJobs.objects.get(id=job_id, user_id=request.user)
+        job = UserJobs.objects.get(id=job_id, user_id=user)
         if not job:
             return build_response(
                 message="Job not found for the current user",
@@ -1166,8 +1194,7 @@ class RunScraperView(APIView):
         flask_url = "http://127.0.0.1:5000/easy-apply"
         attempts = 3
 
-        payload = {
-            "token": request.auth.key,  
+        payload = { 
             "user_id": request.user.id
         }
 
