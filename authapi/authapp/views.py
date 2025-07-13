@@ -398,6 +398,7 @@ class JobSearchEasyApplyView(APIView):
         job_titles, jobs_locations , job_tilte , job_loc = get_jobs_tiltes(request.user)
         
         location = jobs_locations[0] if jobs_locations else ''
+        title = job_titles[1] if job_titles else ''
         if not job_titles or not location:
             return build_response(
                 message="No valid job titles or locations found",
@@ -413,15 +414,16 @@ class JobSearchEasyApplyView(APIView):
             'x-rapidapi-host': "linkedin-data-scraper-api1.p.rapidapi.com"
         }
         results = []
-        for title in job_titles:      
-                params = {
+        # take one job for one 
+        # for title in job_titles:     
+        params = {
                     "keywords": title,
                     "location": location,
                     "page_number": 1,
                     "easy_apply": "true",
                     "under_10_applicants": "true"
                 }
-                try:
+        try:
                     response = requests.get(api_url, headers=headers, params=params, timeout=10)
                     response.raise_for_status()
                     data = response.json()
@@ -429,14 +431,14 @@ class JobSearchEasyApplyView(APIView):
                         "title": title,
                         "jobs": data.get("jobs", data)  # adapt this if the API response structure is different
                     })
-                except requests.exceptions.HTTPError as e:  
-                    if e.response.status_code == 429:
-                        results.append({
+        except requests.exceptions.HTTPError as e:  
+            if e.response.status_code == 429:
+                results.append({
                             "title": title,
                             "error": "Rate limit exceeded. Please try again later."
                         })
-                    else:
-                        results.append({
+            else:
+                results.append({
                             "title": title,
                             "error": str(e)
                         })
@@ -450,7 +452,7 @@ class JobSearchEasyApplyView(APIView):
         )
         
         # Save jobs to UserJobs model
-        success, msg = save_jobs_from_response(request.user, results, True)
+        success, msg = save_jobs_from_response(request.user, results, False )
         if not success:
             return build_response(message=msg, status=False, status_code=400, http_status_code=status.HTTP_400_BAD_REQUEST)
         
@@ -468,6 +470,7 @@ class JobNotEasyApplyView(APIView):
         job_titles, jobs_locations , job_tilte , job_loc = get_jobs_tiltes(request.user)
         
         location = jobs_locations[0] if jobs_locations else ''
+        title = job_titles[6] if job_titles else ''
         if not job_titles or not location:
             return build_response(
                 message="No valid job titles or locations found",
@@ -483,16 +486,16 @@ class JobNotEasyApplyView(APIView):
             'x-rapidapi-host': "linkedin-data-scraper-api1.p.rapidapi.com"
         }
         results = []
-        # just take one tilte
-        for title in job_titles:      
-                params = {
+        # take one job for one 
+        # for title in job_titles:     
+        params = {
                     "keywords": title,
                     "location": location,
                     "page_number": 1,
-                    "easy_apply": "true",
+                    "easy_apply": "false",
                     "under_10_applicants": "true"
                 }
-                try:
+        try:
                     response = requests.get(api_url, headers=headers, params=params, timeout=10)
                     response.raise_for_status()
                     data = response.json()
@@ -500,14 +503,14 @@ class JobNotEasyApplyView(APIView):
                         "title": title,
                         "jobs": data.get("jobs", data)  # adapt this if the API response structure is different
                     })
-                except requests.exceptions.HTTPError as e:  
-                    if e.response.status_code == 429:
-                        results.append({
+        except requests.exceptions.HTTPError as e:  
+            if e.response.status_code == 429:
+                results.append({
                             "title": title,
                             "error": "Rate limit exceeded. Please try again later."
                         })
-                    else:
-                        results.append({
+            else:
+                results.append({
                             "title": title,
                             "error": str(e)
                         })
@@ -521,7 +524,7 @@ class JobNotEasyApplyView(APIView):
         )
         
         # Save jobs to UserJobs model
-        success, msg = save_jobs_from_response(request.user, results, False)
+        success, msg = save_jobs_from_response(request.user, results, True)
         if not success:
             return build_response(message=msg, status=False, status_code=400, http_status_code=status.HTTP_400_BAD_REQUEST)
         
@@ -874,7 +877,14 @@ class ChatbotAPIView(APIView):
 
         # Get user CV/profile text
         user_cv_text = get_user_cv_text(user_id)
-
+        if not user_cv_text:
+            return build_response(
+                message="User CV not found or empty",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+        
         # Build the prompt
         prompt = (
             f"{user_cv_text}\n\n"
@@ -883,15 +893,25 @@ class ChatbotAPIView(APIView):
             "Answer in JSON format with the key 'answer'.\n"
             'Output as:  {"answer": { "string" }}'
         )
-
         # Get answer from OpenAI
         try:
             answer = openai_chat(prompt)
             # validate the answer format
             answer = extract_valid_json(answer)
-            return Response({"answer": answer})
+            return build_response(
+                message="Chatbot response generated successfully",
+                status=True,
+                status_code=200,
+                response={"answer": answer},
+                http_status_code=status.HTTP_200_OK,
+            )
         except Exception as e:
-            return Response({"error": str(e)}, status=500)
+            return build_response(
+                message=f"Failed to generate chatbot response: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
 class UserJobsView(APIView):
     authentication_classes = [TokenAuthentication]
@@ -1154,6 +1174,7 @@ class UserReportsView(APIView):
         freq = data.get('reporting_frequency')
         user_id = data.get('user_id')
 
+
         # Enum validation
         if freq not in ReportingFrequency.values:
             return build_response(
@@ -1164,7 +1185,8 @@ class UserReportsView(APIView):
             )
 
         try:
-            report, _ = UserReports.objects.get_or_create(user_id=user_id)
+            user = User.objects.get(id=user_id)
+            report, _ = UserReports.objects.get_or_create(user_id=user)
             report.reporting_frequency = freq
             report.last_report = None
             report.delivered_on = None
@@ -1185,7 +1207,7 @@ class UserReportsView(APIView):
                 response={"error": str(e)},
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
-        
+     
 class GenerateReportView(APIView):
     def get(self, request):
         user_id = request.query_params.get('user_id')
@@ -1213,7 +1235,7 @@ class GenerateReportView(APIView):
         easy_apply_jobs = jobs.filter(is_easy_apply=True)
         total_easy = easy_apply_jobs.count()
         applied_easy = easy_apply_jobs.filter(status=True).count()
-
+    
         non_easy_apply_jobs = jobs.filter(is_easy_apply=False)
 
         percent_easy = (total_easy / total_jobs * 100) if total_jobs else 0

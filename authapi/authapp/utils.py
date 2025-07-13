@@ -403,7 +403,7 @@ def save_jobs_from_response(user_id, response , is_easy_apply ):
                 company_url=job.get("company_url", ""),
                 location=job.get("location", ""),
                 job_url=job.get("job_url", ""),
-                work_type=job.get("work_type", ""),
+                work_type=job.get("work_type") or "unknown", 
                 posted_at=job.get("posted_at", ""),
                 salary=job.get("salary") or "",
                 description=job.get("description", ""),
@@ -724,9 +724,7 @@ def get_jobs_tiltes(user_id):
     except UserPreferences.DoesNotExist:
         return [], [], False, False
 
-   
-
-# 
+# Template of Easy Apply Agent that Answer questions based on user CV
 def get_user_cv_text(user_id):
     """
     Fetches and formats all user data from various tables into a readable template.
