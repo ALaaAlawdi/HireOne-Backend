@@ -3,6 +3,7 @@ from .views import (
     UserSignupView,
     UserLoginView,
     UserPreferencesView,
+    RenderUserPreferencesForm,
     UpdateUserPrefrencesView,
     UserJobsView,
     UserLinkedInAccountView,
