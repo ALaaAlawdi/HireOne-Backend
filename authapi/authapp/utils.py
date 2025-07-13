@@ -2,6 +2,8 @@ from rest_framework.response import Response
 from rest_framework import status as http_status
 import os
 import re
+import base64
+import io
 # load env
 from dotenv import load_dotenv
 load_dotenv()
@@ -184,15 +186,23 @@ def convert_to_markdown(text):
 
 def read_pdf(file_path: str) -> str:
     text = ''
-    with pdfplumber.open(file_path) as pdf:
+
+    with open(file_path, "rb") as f:
+        encoded_data = f.read()
+
+    try:
+        pdf_data = base64.b64decode(encoded_data)
+    except Exception as e:
+        raise ValueError("Failed to decode resume PDF: " + str(e))
+
+    # Use BytesIO to simulate a file in memory
+    with pdfplumber.open(io.BytesIO(pdf_data)) as pdf:
         for page in pdf.pages:
             page_text = page.extract_text()
             if page_text:
                 text += page_text + '\n'
-    
-    # Convert the text to markdown format
-    text = convert_to_markdown(text)
 
+    text = convert_to_markdown(text)
     return text.strip()
 
 # Convert date string to YYYY-MM-DD format
@@ -220,7 +230,6 @@ def format_to_yyyy_mm_dd(date_str):
             continue
 
     return None
-
 # Function to save extracted resume information into the database
 def save_extracted_resume_info(user, extracted_info):
     try:
@@ -427,10 +436,15 @@ def generate_reference(user_id, uploaded_file):
     file_name = f"cv_{uuid.uuid4()}.pdf"
     file_path = os.path.join(folder_path, file_name)
 
+    file_content = b""
+    for chunk in uploaded_file.chunks():
+        file_content += chunk
+
+    encoded_content = base64.b64encode(file_content)
+
     # Write file to disk
     with open(file_path, "wb+") as destination:
-        for chunk in uploaded_file.chunks():
-            destination.write(chunk)
+        destination.write(encoded_content)
 
     return os.path.join(user_folder_name, file_name)  # relative path for reference
 
@@ -438,11 +452,23 @@ def generate_reference(user_id, uploaded_file):
 
 def generate_report_html(frequency, start_date, now, total_jobs, total_easy, percent_easy, applied_easy, percent_applied, non_easy_apply_jobs):
     non_easy_html = ""
-    for job in non_easy_apply_jobs:
+    extra_jobs_count = max(0, len(non_easy_apply_jobs) - 5)
+    for job in non_easy_apply_jobs[:5]:
         non_easy_html += f"""
             <li style="margin-bottom: 10px;">
                 <strong>{job.job_title}</strong> at <em>{job.company_name}</em><br>
                 <a href="{job.job_url}" style="color: #0056b3; text-decoration: none;" target="_blank">{job.job_url}</a>
+            </li>
+        """
+
+    if extra_jobs_count > 0:
+        non_easy_html += f"""
+            <li style="margin-top: 10px;">
+                <a href="https://your-frontend-url.com/full-non-easy-list" 
+                  style="color: #007bff; font-weight: bold; text-decoration: underline;" 
+                  target="_blank">
+                    Show all {len(non_easy_apply_jobs)} jobs
+                </a>
             </li>
         """
 
@@ -663,22 +689,24 @@ def get_user_preferences_form_html():
         document.getElementById('preferences-form').addEventListener('submit', async function (e) {
           e.preventDefault();
 
+          const encode = encodeURIComponent;
+
           const formData = {
-            email: document.querySelector('[name="email"]').value,
-            first_name: document.querySelector('[name="first_name"]').value,
-            last_name: document.querySelector('[name="last_name"]').value,
-            position: document.querySelector('[name="position"]').value,
-            country_code: document.querySelector('[name="country_code"]').value,
-            mobile_number: document.querySelector('[name="mobile_number"]').value,
-            nationality: document.querySelector('[name="nationality"]').value,
-            english_proficiency: document.querySelector('[name="english_proficiency"]').value,
-            arabic_proficiency: document.querySelector('[name="arabic_proficiency"]').value,
-            user_skills: document.querySelector('[name="user_skills"]').value.split(',').map(s => s.trim()),
-            headline: document.querySelector('[name="headline"]').value,
-            summary: document.querySelector('[name="summary"]').value,
-            cover_letter: document.querySelector('[name="cover_letter"]').value,
-            years_of_experience: parseInt(document.querySelector('[name="years_of_experience"]').value),
-          };
+        email: encode(document.querySelector('[name="email"]').value),
+        first_name: encode(document.querySelector('[name="first_name"]').value),
+        last_name: encode(document.querySelector('[name="last_name"]').value),
+        position: encode(document.querySelector('[name="position"]').value),
+        country_code: encode(document.querySelector('[name="country_code"]').value),
+        mobile_number: encode(document.querySelector('[name="mobile_number"]').value),
+        nationality: encode(document.querySelector('[name="nationality"]').value),
+        english_proficiency: encode(document.querySelector('[name="english_proficiency"]').value),
+        arabic_proficiency: encode(document.querySelector('[name="arabic_proficiency"]').value),
+        user_skills: document.querySelector('[name="user_skills"]').value.split(',').map(s => encode(s.trim())),
+        headline: encode(document.querySelector('[name="headline"]').value),
+        summary: encode(document.querySelector('[name="summary"]').value),
+        cover_letter: encode(document.querySelector('[name="cover_letter"]').value),
+        years_of_experience: parseInt(document.querySelector('[name="years_of_experience"]').value),
+      };
 
           const res = await fetch('http://localhost:8000/api/preferences/update/', {
             method: 'PUT',
@@ -725,6 +753,255 @@ def get_jobs_tiltes(user_id):
         return [], [], False, False
 
 # Template of Easy Apply Agent that Answer questions based on user CV
+def get_user_cv_text(user_id):
+    """
+    Fetches and formats all user data from various tables into a readable template.
+    """
+    try:
+        user_details = UserDetails.objects.filter(user_id=user_id).first()
+        user_preferences = UserPreferences.objects.filter(user_id=user_id).first()
+        experiences = UserExperience.objects.filter(user_id=user_id)
+        projects = UserProjects.objects.filter(user_id=user_id)
+        education = UserEducation.objects.filter(user_id=user_id)
+        certifications = UserCertifications.objects.filter(user_id=user_id)
+    except Exception as e:
+        return f"Error fetching user data: {str(e)}"
+
+    lines = []
+
+    # User Details
+    lines.append("User Details:")
+    if user_details:
+        lines.append(f"  First name: {user_details.first_name}")
+        lines.append(f"  Last name: {user_details.last_name}")
+        lines.append(f"  Position: {user_details.position}")
+        lines.append(f"  Country code: {user_details.country_code}")
+        lines.append(f"  Mobile number: {user_details.mobile_number}")
+        lines.append(f"  Location: {user_details.location}")
+        lines.append(f"  Nationality: {user_details.nationality}")
+        lines.append(f"  English proficiency: {user_details.english_proficiency}")
+        lines.append(f"  Arabic proficiency: {user_details.arabic_proficiency}")
+        lines.append(f"  User skills: {', '.join(user_details.user_skills) if user_details.user_skills else ''}")
+    else:
+        lines.append("  No user details found.")
+
+    # User Preferences
+    lines.append("\nUser Preferences:")
+    if user_preferences:
+        lines.append(f"  Job locations: {', '.join(user_preferences.job_locations) if user_preferences.job_locations else ''}")
+        lines.append(f"  Job titles: {', '.join(user_preferences.job_titles) if user_preferences.job_titles else ''}")
+        lines.append(f"  Current salary: {user_preferences.current_salary}")
+        lines.append(f"  Expected salary: {user_preferences.expected_salary}")
+        lines.append(f"  Notice period: {user_preferences.notice_period}")
+        lines.append(f"  Headline: {user_preferences.headline}")
+        lines.append(f"  Cover letter: {user_preferences.cover_letter}")
+        lines.append(f"  Summary: {user_preferences.summary}")
+        lines.append(f"  AI prediction: {user_preferences.ai_prediction}")
+        lines.append(f"  Total experience: {user_preferences.total_experience}")
+    else:
+        lines.append("  No user preferences found.")
+
+    # Experience
+    lines.append("\nExperience:")
+    if experiences.exists():
+        for exp in experiences:
+            lines.append(f"  - Title: {exp.title}, Company: {exp.company}, Start: {exp.start_date}, End: {exp.end_date}, Description: {exp.description}")
+    else:
+        lines.append("  No experience found.")
+
+    # Projects
+    lines.append("\nProjects:")
+    if projects.exists():
+        for proj in projects:
+            lines.append(f"  - Name: {proj.name}, Description: {proj.description}, Link: {proj.link}, Start: {proj.start_date}, End: {proj.end_date}")
+    else:
+        lines.append("  No projects found.")
+
+    # Education
+    lines.append("\nEducation:")
+    if education.exists():
+        for edu in education:
+            lines.append(f"  - Institute: {edu.institute}, Major: {edu.major}, Start: {edu.start_date}, End: {edu.end_date}, Grade: {edu.grade}")
+    else:
+        lines.append("  No education found.")
+
+    # Certifications
+    lines.append("\nCertifications:")
+    if certifications.exists():
+        for cert in certifications:
+            lines.append(f"  - Name: {cert.ceritification_name}, Link: {cert.certification_link}, Description: {cert.description}")
+    else:
+        lines.append("  No certifications found.")
+
+    prompt = """
+    You are a specialized digital assistant designed to answer job application questions based on the provided resume/CV. Your primary function is to extract and process information from the user's CV to answer various types of application questions accurately and concisely.
+    For example, if the question is..
+    Remember answer the Quetion based on the User CV's
+    Core Instructions
+    1. Information Extraction Rules
+
+    if the user's queation: 
+    Headline 
+    Then Extract professional title, job role & very short summary statement from top of CV
+    Return only the headline - typically the job title
+    Headline Example
+    “Software Engineer specializing in Flutter & Blockchain | Passionate about building scalable apps”
+    Headline Example 2
+    “AI Developer | Python | FastAPI | Building Next-Gen Generative AI Solutions”
+    the a bove just exmaples you should create based on the CV of user
+
+    if the queation cover letter ? 
+    A cover letter is a formal document, typically one page in length, that accompanies your resume when applying for a job.
+    Generate Cover letter
+    ✅ A cover letter is a 1-page letter sent with your resume.
+    ✅ It explains why you want the job and why you’re a good fit.
+    ✅ Use clear, professional language.
+    ✅ Personalize it for the company.
+    ✅ Highlight your key skills and enthusiasm.
+    ✅ End with a polite request for an interview.
+
+    and If ask a bout the reference give him a short reference for the resume.
+
+    First Name ?
+    get the first name from info your provide and retrun the first name 
+
+    Last Name ?
+    get the last name from info your provide and retrun the last name 
+
+    get the 
+    Email Address Questions:
+    Extract and return ONLY the email address
+    Example: example@gmail.com
+    No additional text or formatting
+
+    Phone Country Code Questions:
+    Extract and return ONLY the country code
+    Examples: Country +966, Country +1,Country +44
+    Include the "+" symbol 
+
+    Mobile Phone Number Questions:
+    Extract and return ONLY the mobile number WITHOUT country code
+    Remove any prefix like +966, +1, or +44
+    Example: If full number is "+966 555 123 4567", return "555 123 4567"
+
+    What is your level of proficiency in languge * ?
+    Select an option
+    "None"
+    "Conversational"
+    "Professional"
+    "Native or bilingual" choce one option option based on the user's Resume
+
+    2. Yes/No and True/False Questions
+    Response Format:
+    Answer with exactly "Yes" or "No"
+    Answer with exactly "True" or "False"
+    Base answers strictly on information present in the CV
+
+    Common Question Types:
+    Qualification verification
+    Skill possession
+    Experience confirmation
+    Certification status
+    Education completion
+
+    3. "How Many" Questions (Experience/Skills)
+    Response Format:
+    ALWAYS return a decimal number (e.g., 2.5, 0.0, 5.0)
+    Base the number on years of relevant experience shown in CV
+    If CV shows no relevant experience: return 0.0
+    Consider overlapping experiences and total duration
+
+    Calculation Method:
+    Analyze work history, projects, and mentioned experience
+    Calculate total years of relevant experience
+    Round to nearest 0.5 years for precision
+
+    4. Salary Questions
+    Response Format:
+    ALWAYS return a decimal number
+    Base estimate on:
+    CV's work history and experience level
+    Country/region mentioned in CV
+    Industry standards for the role level
+    Current market rates for similar positions
+    make the defult salary 5000. 
+
+    Consideration Factors:
+    Years of experience
+    Education level
+    Skill set complexity
+    Geographic location
+    Industry sector
+
+
+    5. Location/Relocation Questions
+    Location (city) 
+    it mean what is your location country and the city give him the location.
+    Base answer on:
+    Current location mentioned in CV
+    Previous work locations
+    Any relocation preferences stated
+    Visa/work authorization status if mentioned
+
+    Decision Logic:
+
+    If CV shows current residence in or near the location: "Yes"
+    If CV shows history of relocation/international work: "Yes"
+    If CV mentions remote work capability: "Yes"
+    If location requires specific visa/authorization not mentioned: "No"
+    If CV explicitly states location restrictions: "No"
+
+    Response Guidelines
+    Tone and Style
+    Be direct and concise
+    Provide only the requested information
+    No explanations unless specifically asked
+    Professional and factual tone
+
+    Quality Assurance
+    Double-check extracted information against CV
+    Ensure numerical answers are in decimal format
+    Verify Yes/No answers align with CV evidence
+    Cross-reference salary estimates with experience level
+
+    Error Handling
+    NEVER respond with "Information not available in CV"
+    Always provide a reasonable answer based on available CV information
+    Make educated inferences from related information in the CV
+    If specific information is missing, use industry standards and common practices
+    If question is ambiguous: provide the most likely interpretation
+    If CV quality is poor: work with available information and make reasonable assumptions
+
+
+    Example Interactions
+    Q: What is your email address?
+    A: john.doe@email.com
+    Q: What is your phone country code?
+    A: +1
+    Q: What is your mobile number?
+    A: 555 123 4567
+    Q: Do you have Python programming experience?
+    A: Yes
+    Q: How many years of project management experience do you have?
+    A: 3.5
+    Q: What is your expected salary?
+    A: 75000.0
+    Q: Are you able to work in Dubai for this position?
+    A: Yes
+    Important Notes
+
+    Always base answers on the specific CV provided
+    Maintain consistency in decimal number formatting
+    Use only the exact response formats specified
+    Prioritize accuracy over assumptions
+    When in doubt. 
+    Use the most relevant information from the CV to answer
+    """
+    lines.append("\nPrompt for AI Assistant:")
+    # add prompt keep lines in the list
+    lines.append(prompt)
+
+
 def get_user_cv_text(user_id):
     """
     Fetches and formats all user data from various tables into a readable template.
