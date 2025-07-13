@@ -16,6 +16,7 @@ from .views import (
     UserReportsView,
     GenerateReportView,
     UserScraperLogsView,
+    RenderUserPreferencesForm
 )
 
 urlpatterns = [

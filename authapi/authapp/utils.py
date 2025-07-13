@@ -17,6 +17,7 @@ from django.template.loader import render_to_string
 from datetime import timedelta
 from .models import UserReports, UserJobs
 from datetime import datetime
+import requests
 
 import os
 import uuid
@@ -388,7 +389,7 @@ def extract_valid_json(response_text):
     except Exception as e:
         raise ValueError(f"Could not extract valid JSON from response: {e}\nResponse: {response_text}")
 
-def save_jobs_from_response(user_id, response , is_easy_apply ):
+def save_jobs_from_response(user_id, response, is_easy_apply=True):
     """
     Save jobs from the given response (list or dict) into the UserJobs table for the given user_id.
     """
@@ -1251,3 +1252,69 @@ def get_user_cv_text(user_id):
     lines.append(prompt)
 
     return "\n".join(lines)
+
+
+def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True):
+    location = jobs_locations[0] if jobs_locations else ''
+    title = job_titles[1] if job_titles else ''
+    if not job_titles or not location:
+        return None
+    
+    # Prepare API request
+    api_url = "https://linkedin-data-scraper-api1.p.rapidapi.com/jobs/search"
+    headers = {
+        'x-rapidapi-key': os.getenv('api_key'),
+        'x-rapidapi-host': "linkedin-data-scraper-api1.p.rapidapi.com"
+    }
+    results = [] 
+    params = {
+                "keywords": title,
+                "location": location,
+                "page_number": 1,
+                "easy_apply": easy_apply,
+                "under_10_applicants": "true"
+            }
+    try:
+            response = requests.get(api_url, headers=headers, params=params, timeout=10)
+            response.raise_for_status()
+            data = response.json()
+            results.append({
+                "title": title,
+                "jobs": data.get("jobs", data)  
+            })
+    except requests.exceptions.HTTPError as e:  
+        if e.response.status_code == 429:
+            results.append({
+                        "title": title,
+                        "error": "Rate limit exceeded. Please try again later."
+                    })
+        else:
+            results.append({
+                        "title": title,
+                        "error": str(e)
+                    })
+    return results
+
+def get_and_save_user_jobs(job_titles, jobs_locations, user):
+    #Call API for easy apply
+        results = get_jobs_for_user(job_titles=job_titles, jobs_locations=jobs_locations, easy_apply=True)
+        if results:
+            #Save Jobs in Database
+            success, msg = save_jobs_from_response(user, results, is_easy_apply=True)
+            if not success:
+                print("Could not save jobs in db for user: ", user.email)
+        else:
+            print("No EASY aPPLY jOBS FOOUND FOR USER: ", user.email, "The message returned is: ", msg)
+            print("Skipping Easy Apply Jobs")
+        
+        #Call API for easy apply
+        results_for_non_easy_apply = get_jobs_for_user(job_titles=job_titles, jobs_locations=jobs_locations, easy_apply=False)
+        if results_for_non_easy_apply:
+            #Save non Easy apply to database
+            non_easy_apply_success, msg_non_easy_apply = save_jobs_from_response(user, results_for_non_easy_apply, is_easy_apply=False)
+            if not non_easy_apply_success:
+                print("Could not save non Easy Apply jobs in db for user: ", user.email, "The message returned is: ", msg_non_easy_apply)
+        else:
+            print("No NON EASY aPPLY jOBS FOUND FOR USER: ", user.email)
+            print("Skipping Easy Apply Jobs")
+            
