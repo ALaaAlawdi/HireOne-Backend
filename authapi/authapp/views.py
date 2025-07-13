@@ -472,7 +472,7 @@ class JobSearchEasyApplyView(APIView):
         )
         print(results )
         # Save jobs to UserJobs model
-        success, msg = save_jobs_from_response(request.user, results, True)
+        success, msg = save_jobs_from_response(request.user, results, True )
         if not success:
             return build_response(message=msg, status=False, status_code=400, http_status_code=status.HTTP_400_BAD_REQUEST)
         
@@ -558,7 +558,8 @@ class JobNotEasyApplyView(APIView):
             http_status_code=status.HTTP_400_BAD_REQUEST
         )
         # Save jobs to UserJobs model
-        success, msg = save_jobs_from_response(request.user, results , False)
+        success, msg = save_jobs_from_response(request.user, results, False)
+
         if not success:
             return build_response(message=msg, status=False, status_code=400, http_status_code=status.HTTP_400_BAD_REQUEST)
         

@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -42,7 +43,9 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
     'corsheaders',
-    'authapp'
+    'authapp',
+    'django_celery_beat',
+    
 ]
 
 MIDDLEWARE = [
@@ -144,15 +147,29 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:5500",
 ]
 
-# Celery Automation Settings
-CELERY_BROKER_URL = 'redis://localhost:6379/0'
-CELERY_ACCEPT_CONTENT = ['json']
-CELERY_TASK_SERIALIZER = 'json'
-CELERY_BEAT_SCHEDULE = {
-    "apply_for_user_jobs_every_two_hours" : {
-        "task" : "authapp.tasks.run_single_scraper",
-        # "schedule" : crontab(minute=0, hour="7, 9, 11, 13, 15, 17")
-        "schedule" : crontab(minute="*/5")
-    }
-}
+CELERY_BROKER_URL = "redis://localhost:6379/0"
+CELERY_RESULT_BACKEND = "redis://localhost:6379/0"
 
+# Windows-specific Celery settings
+CELERY_WORKER_POOL = 'solo'  # Use solo pool instead of prefork for Windows
+CELERY_WORKER_CONCURRENCY = 1  # Limit to 1 worker process
+CELERY_TASK_ALWAYS_EAGER = False  # Keep async execution
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1  # Reduce prefetch for Windows
+
+# Additional Windows compatibility settings
+CELERY_WORKER_DISABLE_RATE_LIMITS = True
+CELERY_WORKER_MAX_TASKS_PER_CHILD = 1000
+
+CELERY_BEAT_SCHEDULE = {
+    "search_for_jobs_after_24_hours": {
+        "task": "authapp.tasks.run_job_search_for_all_users", 
+        # every 30 seconds 
+        'schedule': 30,
+        # "schedule": crontab(day_of_week="*", hour="0", minute="0"),
+    },
+    "apply_for_user_jobs_every_two_hours" : {
+          "task" : "authapp.tasks.run_single_scraper",
+          # "schedule" : crontab(minute=0, hour="7, 9, 11, 13, 15, 17")
+          "schedule" : crontab(minute="*/5")
+      }
+}
