@@ -16,6 +16,7 @@ from .views import (
     GenerateReportView,
     JobSearchEasyApplyView,
     JobNotEasyApplyView,
+    ChatbotAPIView,
 )
 
 urlpatterns = [
@@ -23,6 +24,7 @@ urlpatterns = [
     path("auth/login/", UserLoginView.as_view(), name="login"),
     path("accounts/", UserLinkedInAccountView.as_view(), name="user-linkedin-credentials"),
     path("resume/", UserResumeView.as_view(), name="user-resume"),
+    path('resume/extract/', ExtractAndSaveResumeView.as_view(), name='extract-cv'),
     path("preferences/", UserPreferencesView.as_view(), name="user-preferences"),
     path("preferences/update/", UpdateUserPrefrencesView.as_view(), name="update-user-preferences"),
     path("preferences/get-form/", RenderUserPreferencesForm.as_view(), name="update-user-preferences-form"),
@@ -31,8 +33,8 @@ urlpatterns = [
     path("user/generate-report/", GenerateReportView.as_view(), name="user-generate-report"),
     path("run-scraper/", RunScraperView.as_view(), name="run-scraper"),
     path("get-scraper-logs/", UserScraperLogsView.as_view(), name="scraper-logs"),
-    path('cv/extract/', ExtractAndSaveResumeView.as_view(), name='extract-cv'),
     path('reference/generate/', GenerateUserPreferencesView.as_view(), name='generate-reference'),
     path('jobs/easyapply/', JobSearchEasyApplyView.as_view(), name='research-easyapply-jobs'),
     path('jobs/noteasyapply/', JobNotEasyApplyView.as_view() , name='search-noteasyapply-jobs'),
+    path('chatbot/', ChatbotAPIView.as_view(), name="easy-apply-chatbot")
 ]

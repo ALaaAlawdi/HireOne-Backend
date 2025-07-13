@@ -11,6 +11,7 @@ import requests
 import dotenv
 import os 
 import json 
+import base64
 from .utils import (build_response, openai_chat , read_pdf ,build_prompt_resume_extraction , save_extracted_resume_info , generate_reference , 
                        build_prompt_user_preferences , extract_valid_json , save_jobs_from_response)
 from .models import UserFiles, UserPreferences
@@ -38,7 +39,7 @@ from .models import (
     UserReports,
     UserScraperLogs,
 )
-from .utils import build_response, generate_reference, generate_report_html, get_user_preferences_form_html
+from .utils import build_response, generate_reference, generate_report_html, get_user_preferences_form_html, get_user_cv_text
 
 
 class UserSignupView(APIView):
@@ -151,8 +152,8 @@ class UserLinkedInAccountView(APIView):
 
         try:
             account, _ = UserLinkedInAccountCredentials.objects.get_or_create(user_id=request.user)
-            account.linkedin_email = unquote(data['linkedin_email']) #save decoded email, encoded in frontend
-            account.linkedin_password = unquote(data['linkedin_password']) #save decoded password, encoded in frotnend
+            account.linkedin_email = base64.b64encode(unquote(data["linkedin_email"]).encode()).decode()
+            account.linkedin_password = base64.b64encode(unquote(data["linkedin_password"]).encode()).decode()
             account.save()
 
             return build_response(
@@ -180,8 +181,8 @@ class UserLinkedInAccountView(APIView):
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
         data = {
-            "linkedin_email": account.linkedin_email,
-            "linkedin_password": account.linkedin_password,
+            "linkedin_email": base64.b64decode(account.linkedin_email),
+            "linkedin_password": base64.b64decode(account.linkedin_password),
         }
 
         return build_response(
@@ -275,6 +276,7 @@ class UserResumeView(APIView):
         )
 
 class ExtractAndSaveResumeView(APIView):
+    authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
@@ -858,7 +860,7 @@ class UpdateUserPrefrencesView(APIView):
                 status_code=404,
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
-
+        
         details = UserDetails.objects.get(user_id=user)
         preferences = UserPreferences.objects.get(user_id=request.user)
         if not details or not preferences:
@@ -892,7 +894,43 @@ class UpdateUserPrefrencesView(APIView):
             response=data,
             http_status_code=status.HTTP_200_OK,
         )
+        
+class ChatbotAPIView(APIView):
+    permission_classes = [IsAuthenticated]
 
+    def post(self, request):
+        question = request.data.get("question")
+        user_id = request.data.get("user_id")
+
+        if not question or not user_id:
+            return build_response(
+                message="Question and user_id are required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Get user CV/profile text
+        user_cv_text = get_user_cv_text(user_id)
+
+        # Build the prompt
+        prompt = (
+            f"{user_cv_text}\n\n"
+            "Remember answer the Quetion based on the User CV's\n"
+            f"\n\nQuestion: {question}\n"
+            "Answer in JSON format with the key 'answer'.\n"
+            'Output as:  {"answer": { "string" }}'
+        )
+
+        # Get answer from OpenAI
+        try:
+            answer = openai_chat(prompt)
+            # validate the answer format
+            answer = extract_valid_json(answer)
+            return Response({"answer": answer})
+        except Exception as e:
+            return Response({"error": str(e)}, status=500)
+        
 
 class UserJobsView(APIView):
     authentication_classes = [TokenAuthentication]

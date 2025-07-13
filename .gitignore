@@ -1,5 +1,7 @@
 # Ignore user uploaded files
 user_1/
+user_2/
+resumes/
 
 # Ignore SQLite database
 db.sqlite3
