@@ -1,5 +1,7 @@
 # Ignore user uploaded files
 user_1/
+user_2/
+resumes/
 
 # Ignore SQLite database
 db.sqlite3
@@ -12,4 +14,7 @@ __pycache__
 venv/
 # Ignore local VSCode Settings
 .vscode
+
+# Ignore html file
+index.html
 .env

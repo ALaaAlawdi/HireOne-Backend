@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 
 
 class UserLinkedInAccountCredentials(models.Model):
-    user_id = models.ForeignKey(User, on_delete=models.CASCADE, blank=False)
+    user_id = models.OneToOneField(User, on_delete=models.CASCADE)
     linkedin_email = models.CharField(max_length=255)
     linkedin_password = models.CharField(max_length=255)
 
@@ -97,8 +97,15 @@ class ReportingFrequency(models.TextChoices):
     MONTHLY = 'monthly', 'Monthly'
 
 class UserReports(models.Model):
-    user_id = models.ForeignKey(User, on_delete=models.CASCADE)
+    user_id = models.OneToOneField(User, on_delete=models.CASCADE)
     reporting_frequency = models.CharField(max_length=255, choices=ReportingFrequency.choices)
     last_report = models.TextField(null=True, blank=True, default=None)
     delivered_on = models.DateTimeField(null=True, blank=True, default=None)
     is_pending = models.BooleanField(default=True)
+
+class UserScraperLogs(models.Model):
+    user_linkedin_account = models.ForeignKey(UserLinkedInAccountCredentials, on_delete=models.CASCADE)
+    scraper_logs = models.JSONField(null=True, blank=True, default=None)
+    number_of_retries = models.IntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(null=True, blank=True, default=None)

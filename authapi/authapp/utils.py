@@ -2,6 +2,8 @@ from rest_framework.response import Response
 from rest_framework import status as http_status
 import os
 import re
+import base64
+import io
 # load env
 from dotenv import load_dotenv
 load_dotenv()
@@ -37,42 +39,6 @@ def build_response(
     )
 
 
-# prompts 
-def build_prompt_title_jobs(summary: str,  experience: list , skills: list  ,  projects: list ) -> str: 
-    return f"""
-    You are an AI agent expert in writing job titles to search from linkedin or other platforms
-    You need to make sure that the job titles are related to users skills and summary 
-    If a user is an AI developer you should go with the AI based jobs according to his experience
-    If he is a Buisness Analyst you will write job titles for a Buisness Analyst
-    Now You have this all information to write the keywords for searching
-    Users Summary:
-
-    {summary}
-    Users Skills
-    {skills}
-    Now the total experience is to be calaculated by adding the total jobs user has accomplished
-    User Experience
-    {experience}
-    
-    You also have to keep the user projects in mind and write job titles to search accordingly
-    Here are some of users projects
-    {projects}
-
-    Now make sure you always provide with the 20 job titles according to user and keep it in mind that these will be used to search for the jobs directly from linkedin so make them user profile friendly IMPORTANT
-    output
-    
-    "type": "object",
-    "properties": 
-        "job_titles": 
-            "type": "array",
-            "items": 
-                "type": "string",
-                "description": "A potential job title relevant to the resume or candidate profile"
-    "required": ["job_titles"]
-
-    Respond ONLY with a valid JSON object matching this schema.
-    remove this from the response ```json\n```
-    """
 
 def build_prompt_resume_extraction(resume_text: str) -> str:
     return f"""
@@ -215,61 +181,24 @@ def convert_to_markdown(text):
 
 def read_pdf(file_path: str) -> str:
     text = ''
-    with pdfplumber.open(file_path) as pdf:
+
+    with open(file_path, "rb") as f:
+        encoded_data = f.read()
+
+    try:
+        pdf_data = base64.b64decode(encoded_data)
+    except Exception as e:
+        raise ValueError("Failed to decode resume PDF: " + str(e))
+
+    # Use BytesIO to simulate a file in memory
+    with pdfplumber.open(io.BytesIO(pdf_data)) as pdf:
         for page in pdf.pages:
             page_text = page.extract_text()
             if page_text:
                 text += page_text + '\n'
-    
-    # Convert the text to markdown format
+
     text = convert_to_markdown(text)
-
     return text.strip()
-
-def get_info_for_jobstiltes(user_id):
-    summary = ""
-    skills = []
-    experience = []
-    projects = []
-
-    try:
-        details = UserPreferences.objects.filter(user_id=user_id).first()
-        if details:
-            summary = details.summary or ""
-        details = UserDetails.objects.filter(user_id=user_id).first()
-        if details:
-            skills = details.user_skills or []
-        # Experience
-        experience_qs = UserExperience.objects.filter(user_id=user_id)
-        for exp in experience_qs:
-            experience.append({
-                "title": exp.title,
-                "company": exp.company,
-                "description": exp.description,
-                "start_date": str(exp.start_date) if exp.start_date else "",
-                "end_date": str(exp.end_date) if exp.end_date else "",
-            })
-
-        # Projects
-        projects_qs = UserProjects.objects.filter(user_id=user_id)
-        for proj in projects_qs:
-            projects.append({
-                "name": proj.name,
-                "description": proj.description,
-                "link": proj.link,
-                "start_date": proj.start_date,
-                "end_date": proj.end_date,
-            })
-
-    except Exception as e:
-        return None, f"Error fetching user profile data: {str(e)}"
-
-    return {
-        "summary": summary,
-        "skills": skills,
-        "experience": experience,
-        "projects": projects
-    }, None
 
 # Function to save extracted resume information into the database
 def save_extracted_resume_info(user, extracted_info):
@@ -428,7 +357,7 @@ def extract_valid_json(response_text):
     except Exception as e:
         raise ValueError(f"Could not extract valid JSON from response: {e}\nResponse: {response_text}")
 
-def save_jobs_from_response(user_id, response):
+def save_jobs_from_response(user_id, response , is_easy_apply ):
     """
     Save jobs from the given response (list or dict) into the UserJobs table for the given user_id.
     """
@@ -456,6 +385,8 @@ def save_jobs_from_response(user_id, response):
                 posted_at=job.get("posted_at", ""),
                 salary=job.get("salary") or "",
                 description=job.get("description", ""),
+                is_easy_apply=job.get("is_easy_apply", ""),
+                created_at = job.get("created_at" , ""),
                 status=True
             )
             jobs_saved += 1
@@ -474,21 +405,552 @@ def generate_reference(user_id, uploaded_file):
     file_name = f"cv_{uuid.uuid4()}.pdf"
     file_path = os.path.join(folder_path, file_name)
 
+    file_content = b""
+    for chunk in uploaded_file.chunks():
+        file_content += chunk
+
+    encoded_content = base64.b64encode(file_content)
+
     # Write file to disk
     with open(file_path, "wb+") as destination:
-        for chunk in uploaded_file.chunks():
-            destination.write(chunk)
+        destination.write(encoded_content)
 
     return os.path.join(user_folder_name, file_name)  # relative path for reference
 
-# get the job titles from the user preferences
-def get_jobs_tiltes(user_id):
-    if not user_id:
-        return None, "User ID is required"
-    # get the titles from the user perferences
-    user_preferences = UserPreferences.objects.filter(user_id=user_id).first()
-    if not user_preferences:
-        return None, "User preferences not found"
+# utils.py
 
-    return user_preferences.job_titles, None
+def generate_report_html(frequency, start_date, now, total_jobs, total_easy, percent_easy, applied_easy, percent_applied, non_easy_apply_jobs):
+    non_easy_html = ""
+    extra_jobs_count = max(0, len(non_easy_apply_jobs) - 5)
+    for job in non_easy_apply_jobs[:5]:
+        non_easy_html += f"""
+            <li style="margin-bottom: 10px;">
+                <strong>{job.job_title}</strong> at <em>{job.company_name}</em><br>
+                <a href="{job.job_url}" style="color: #0056b3; text-decoration: none;" target="_blank">{job.job_url}</a>
+            </li>
+        """
 
+    if extra_jobs_count > 0:
+        non_easy_html += f"""
+            <li style="margin-top: 10px;">
+                <a href="https://your-frontend-url.com/full-non-easy-list" 
+                  style="color: #007bff; font-weight: bold; text-decoration: underline;" 
+                  target="_blank">
+                    Show all {len(non_easy_apply_jobs)} jobs
+                </a>
+            </li>
+        """
+
+    return f"""
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Job Application Report</title>
+    </head>
+    <body style="margin: 0; padding: 0; background-color: #f2f4f8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+        <div style="max-width: 650px; margin: 40px auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);">
+            <div style="background-color: #0056b3; color: white; padding: 30px 20px;">
+                <h2 style="margin: 0; font-size: 22px; text-align: center;">📊 Job Application Report ({frequency.capitalize()})</h2>
+            </div>
+
+            <div style="padding: 30px 40px;">
+                <p style="font-size: 15px; color: #444; text-align: center; margin-bottom: 30px;">
+                    <strong>Time Range:</strong><br>
+                    <span style="color: #222;">{start_date.strftime('%Y-%m-%d %H:%M')}</span> to
+                    <span style="color: #222;">{now.strftime('%Y-%m-%d %H:%M')}</span>
+                </p>
+
+                <table style="width: 100%; border-collapse: collapse; font-size: 16px;">
+                    <thead>
+                        <tr style="background-color: #eef2f7;">
+                            <th style="text-align: left; padding: 12px; border-bottom: 2px solid #ccc;">Metric</th>
+                            <th style="text-align: right; padding: 12px; border-bottom: 2px solid #ccc;">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 12px; border-top: 1px solid #eee;">Total Jobs</td>
+                            <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;"><strong>{total_jobs}</strong></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border-top: 1px solid #eee;">Easy Apply Jobs</td>
+                            <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;">
+                                <strong>{total_easy}</strong> <span style="color: #888;"><strong>({percent_easy:.2f}%)</strong></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border-top: 1px solid #eee;">Applied Easy Apply Jobs</td>
+                            <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;">
+                                <strong>{applied_easy}</strong> <span style="color: #888;"><strong>({percent_applied:.2f}%)</strong></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="margin-top: 40px;">
+                    <h3 style="font-size: 18px; color: #0056b3; border-bottom: 1px solid #ccc; padding-bottom: 8px;">🚫 Non–Easy Apply Jobs</h3>
+                    <ul style="padding-left: 20px; font-size: 15px; color: #444;">
+                        {non_easy_html}
+                    </ul>
+                </div>
+            </div>
+
+            <div style="background-color: #f6f8fb; padding: 20px; text-align: center; font-size: 13px; color: #999;">
+                This report was generated automatically by <strong>HireOne</strong>.
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+
+def get_user_preferences_form_html():
+    return """
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8" />
+      <title>User Preferences Form</title>
+      <style>
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          background-color: #f2f4f8;
+          margin: 0;
+          padding: 0;
+        }
+        .container {
+          max-width: 750px;
+          margin: 40px auto;
+          background-color: #fff;
+          border-radius: 10px;
+          padding: 30px 40px;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+        }
+        h2 {
+          text-align: center;
+          color: #0056b3;
+          margin-bottom: 30px;
+        }
+        .form-row {
+          display: flex;
+          gap: 20px;
+          margin-bottom: 20px;
+        }
+        .form-group {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+        }
+        label {
+          margin-bottom: 5px;
+          font-weight: 600;
+          color: #333;
+        }
+        input, select, textarea {
+          padding: 10px;
+          border: 1px solid #ccc;
+          border-radius: 6px;
+          font-size: 14px;
+        }
+        textarea {
+          resize: vertical;
+          min-height: 80px;
+        }
+        .submit-btn {
+          margin-top: 30px;
+          display: block;
+          width: 100%;
+          padding: 12px;
+          background-color: #0056b3;
+          color: white;
+          font-weight: bold;
+          font-size: 16px;
+          border: none;
+          border-radius: 6px;
+          cursor: pointer;
+        }
+        .submit-btn:hover {
+          background-color: #00408f;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <h2>📄 User Preferences Form</h2>
+        <form id="preferences-form">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" name="email" required />
+            </div>
+            <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" name="first_name" required />
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" name="last_name" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Position</label>
+              <input type="text" name="position" required />
+            </div>
+            <div class="form-group">
+              <label>Country Code</label>
+              <input type="text" name="country_code" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <input type="text" name="mobile_number" required />
+            </div>
+            <div class="form-group">
+              <label>Nationality</label>
+              <input type="text" name="nationality" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>English Proficiency</label>
+              <input type="text" name="english_proficiency" required />
+            </div>
+            <div class="form-group">
+              <label>Arabic Proficiency</label>
+              <input type="text" name="arabic_proficiency" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>User Skills (comma-separated)</label>
+            <input type="text" name="user_skills" required />
+          </div>
+
+          <div class="form-group">
+            <label>Headline</label>
+            <input type="text" name="headline" required />
+          </div>
+
+          <div class="form-group">
+            <label>Summary</label>
+            <textarea name="summary" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Cover Letter</label>
+            <textarea name="cover_letter" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Total Years of Experience</label>
+            <input type="number" name="years_of_experience" required />
+          </div>
+
+          <button type="submit" class="submit-btn">Save Preferences</button>
+        </form>
+      </div>
+
+      <script>
+        document.getElementById('preferences-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+
+          const encode = encodeURIComponent;
+
+          const formData = {
+        email: encode(document.querySelector('[name="email"]').value),
+        first_name: encode(document.querySelector('[name="first_name"]').value),
+        last_name: encode(document.querySelector('[name="last_name"]').value),
+        position: encode(document.querySelector('[name="position"]').value),
+        country_code: encode(document.querySelector('[name="country_code"]').value),
+        mobile_number: encode(document.querySelector('[name="mobile_number"]').value),
+        nationality: encode(document.querySelector('[name="nationality"]').value),
+        english_proficiency: encode(document.querySelector('[name="english_proficiency"]').value),
+        arabic_proficiency: encode(document.querySelector('[name="arabic_proficiency"]').value),
+        user_skills: document.querySelector('[name="user_skills"]').value.split(',').map(s => encode(s.trim())),
+        headline: encode(document.querySelector('[name="headline"]').value),
+        summary: encode(document.querySelector('[name="summary"]').value),
+        cover_letter: encode(document.querySelector('[name="cover_letter"]').value),
+        years_of_experience: parseInt(document.querySelector('[name="years_of_experience"]').value),
+      };
+
+          const res = await fetch('http://localhost:8000/api/preferences/update/', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+          });
+
+          let result;
+          try {
+                result = await res.json();
+          } catch (e) {
+                const text = await res.text();
+                alert("Unexpected response:\n" + text);
+                return;
+            }
+
+           if (res.ok) {
+                alert("Preferences saved!");
+            } else {
+                alert("Error: " + JSON.stringify(result));
+            }
+        });
+      </script>
+    </body>
+    </html>
+    """
+
+def get_user_cv_text(user_id):
+    """
+    Fetches and formats all user data from various tables into a readable template.
+    """
+    try:
+        user_details = UserDetails.objects.filter(user_id=user_id).first()
+        user_preferences = UserPreferences.objects.filter(user_id=user_id).first()
+        experiences = UserExperience.objects.filter(user_id=user_id)
+        projects = UserProjects.objects.filter(user_id=user_id)
+        education = UserEducation.objects.filter(user_id=user_id)
+        certifications = UserCertifications.objects.filter(user_id=user_id)
+    except Exception as e:
+        return f"Error fetching user data: {str(e)}"
+
+    lines = []
+
+    # User Details
+    lines.append("User Details:")
+    if user_details:
+        lines.append(f"  First name: {user_details.first_name}")
+        lines.append(f"  Last name: {user_details.last_name}")
+        lines.append(f"  Position: {user_details.position}")
+        lines.append(f"  Country code: {user_details.country_code}")
+        lines.append(f"  Mobile number: {user_details.mobile_number}")
+        lines.append(f"  Location: {user_details.location}")
+        lines.append(f"  Nationality: {user_details.nationality}")
+        lines.append(f"  English proficiency: {user_details.english_proficiency}")
+        lines.append(f"  Arabic proficiency: {user_details.arabic_proficiency}")
+        lines.append(f"  User skills: {', '.join(user_details.user_skills) if user_details.user_skills else ''}")
+    else:
+        lines.append("  No user details found.")
+
+    # User Preferences
+    lines.append("\nUser Preferences:")
+    if user_preferences:
+        lines.append(f"  Job locations: {', '.join(user_preferences.job_locations) if user_preferences.job_locations else ''}")
+        lines.append(f"  Job titles: {', '.join(user_preferences.job_titles) if user_preferences.job_titles else ''}")
+        lines.append(f"  Current salary: {user_preferences.current_salary}")
+        lines.append(f"  Expected salary: {user_preferences.expected_salary}")
+        lines.append(f"  Notice period: {user_preferences.notice_period}")
+        lines.append(f"  Headline: {user_preferences.headline}")
+        lines.append(f"  Cover letter: {user_preferences.cover_letter}")
+        lines.append(f"  Summary: {user_preferences.summary}")
+        lines.append(f"  AI prediction: {user_preferences.ai_prediction}")
+        lines.append(f"  Total experience: {user_preferences.total_experience}")
+    else:
+        lines.append("  No user preferences found.")
+
+    # Experience
+    lines.append("\nExperience:")
+    if experiences.exists():
+        for exp in experiences:
+            lines.append(f"  - Title: {exp.title}, Company: {exp.company}, Start: {exp.start_date}, End: {exp.end_date}, Description: {exp.description}")
+    else:
+        lines.append("  No experience found.")
+
+    # Projects
+    lines.append("\nProjects:")
+    if projects.exists():
+        for proj in projects:
+            lines.append(f"  - Name: {proj.name}, Description: {proj.description}, Link: {proj.link}, Start: {proj.start_date}, End: {proj.end_date}")
+    else:
+        lines.append("  No projects found.")
+
+    # Education
+    lines.append("\nEducation:")
+    if education.exists():
+        for edu in education:
+            lines.append(f"  - Institute: {edu.institute}, Major: {edu.major}, Start: {edu.start_date}, End: {edu.end_date}, Grade: {edu.grade}")
+    else:
+        lines.append("  No education found.")
+
+    # Certifications
+    lines.append("\nCertifications:")
+    if certifications.exists():
+        for cert in certifications:
+            lines.append(f"  - Name: {cert.ceritification_name}, Link: {cert.certification_link}, Description: {cert.description}")
+    else:
+        lines.append("  No certifications found.")
+
+    prompt = """
+    You are a specialized digital assistant designed to answer job application questions based on the provided resume/CV. Your primary function is to extract and process information from the user's CV to answer various types of application questions accurately and concisely.
+    For example, if the question is..
+    Remember answer the Quetion based on the User CV's
+    Core Instructions
+    1. Information Extraction Rules
+
+    if the user's queation: 
+    Headline 
+    Then Extract professional title, job role & very short summary statement from top of CV
+    Return only the headline - typically the job title
+    Headline Example
+    “Software Engineer specializing in Flutter & Blockchain | Passionate about building scalable apps”
+    Headline Example 2
+    “AI Developer | Python | FastAPI | Building Next-Gen Generative AI Solutions”
+    the a bove just exmaples you should create based on the CV of user
+
+    if the queation cover letter ? 
+    A cover letter is a formal document, typically one page in length, that accompanies your resume when applying for a job.
+    Generate Cover letter
+    ✅ A cover letter is a 1-page letter sent with your resume.
+    ✅ It explains why you want the job and why you’re a good fit.
+    ✅ Use clear, professional language.
+    ✅ Personalize it for the company.
+    ✅ Highlight your key skills and enthusiasm.
+    ✅ End with a polite request for an interview.
+
+    and If ask a bout the reference give him a short reference for the resume.
+
+    First Name ?
+    get the first name from info your provide and retrun the first name 
+
+    Last Name ?
+    get the last name from info your provide and retrun the last name 
+
+    get the 
+    Email Address Questions:
+    Extract and return ONLY the email address
+    Example: example@gmail.com
+    No additional text or formatting
+
+    Phone Country Code Questions:
+    Extract and return ONLY the country code
+    Examples: Country +966, Country +1,Country +44
+    Include the "+" symbol 
+
+    Mobile Phone Number Questions:
+    Extract and return ONLY the mobile number WITHOUT country code
+    Remove any prefix like +966, +1, or +44
+    Example: If full number is "+966 555 123 4567", return "555 123 4567"
+
+    What is your level of proficiency in languge * ?
+    Select an option
+    "None"
+    "Conversational"
+    "Professional"
+    "Native or bilingual" choce one option option based on the user's Resume
+
+    2. Yes/No and True/False Questions
+    Response Format:
+    Answer with exactly "Yes" or "No"
+    Answer with exactly "True" or "False"
+    Base answers strictly on information present in the CV
+
+    Common Question Types:
+    Qualification verification
+    Skill possession
+    Experience confirmation
+    Certification status
+    Education completion
+
+    3. "How Many" Questions (Experience/Skills)
+    Response Format:
+    ALWAYS return a decimal number (e.g., 2.5, 0.0, 5.0)
+    Base the number on years of relevant experience shown in CV
+    If CV shows no relevant experience: return 0.0
+    Consider overlapping experiences and total duration
+
+    Calculation Method:
+    Analyze work history, projects, and mentioned experience
+    Calculate total years of relevant experience
+    Round to nearest 0.5 years for precision
+
+    4. Salary Questions
+    Response Format:
+    ALWAYS return a decimal number
+    Base estimate on:
+    CV's work history and experience level
+    Country/region mentioned in CV
+    Industry standards for the role level
+    Current market rates for similar positions
+    make the defult salary 5000. 
+
+    Consideration Factors:
+    Years of experience
+    Education level
+    Skill set complexity
+    Geographic location
+    Industry sector
+
+
+    5. Location/Relocation Questions
+    Location (city) 
+    it mean what is your location country and the city give him the location.
+    Base answer on:
+    Current location mentioned in CV
+    Previous work locations
+    Any relocation preferences stated
+    Visa/work authorization status if mentioned
+
+    Decision Logic:
+
+    If CV shows current residence in or near the location: "Yes"
+    If CV shows history of relocation/international work: "Yes"
+    If CV mentions remote work capability: "Yes"
+    If location requires specific visa/authorization not mentioned: "No"
+    If CV explicitly states location restrictions: "No"
+
+    Response Guidelines
+    Tone and Style
+    Be direct and concise
+    Provide only the requested information
+    No explanations unless specifically asked
+    Professional and factual tone
+
+    Quality Assurance
+    Double-check extracted information against CV
+    Ensure numerical answers are in decimal format
+    Verify Yes/No answers align with CV evidence
+    Cross-reference salary estimates with experience level
+
+    Error Handling
+    NEVER respond with "Information not available in CV"
+    Always provide a reasonable answer based on available CV information
+    Make educated inferences from related information in the CV
+    If specific information is missing, use industry standards and common practices
+    If question is ambiguous: provide the most likely interpretation
+    If CV quality is poor: work with available information and make reasonable assumptions
+
+
+    Example Interactions
+    Q: What is your email address?
+    A: john.doe@email.com
+    Q: What is your phone country code?
+    A: +1
+    Q: What is your mobile number?
+    A: 555 123 4567
+    Q: Do you have Python programming experience?
+    A: Yes
+    Q: How many years of project management experience do you have?
+    A: 3.5
+    Q: What is your expected salary?
+    A: 75000.0
+    Q: Are you able to work in Dubai for this position?
+    A: Yes
+    Important Notes
+
+    Always base answers on the specific CV provided
+    Maintain consistency in decimal number formatting
+    Use only the exact response formats specified
+    Prioritize accuracy over assumptions
+    When in doubt. 
+    Use the most relevant information from the CV to answer
+    """
+    lines.append("\nPrompt for AI Assistant:")
+    # add prompt keep lines in the list
+    lines.append(prompt)
+
+    return "\n".join(lines)
