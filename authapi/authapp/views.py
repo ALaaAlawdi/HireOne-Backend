@@ -128,9 +128,6 @@ class UserLoginView(APIView):
         )
 
 class UserLinkedInAccountView(APIView):
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
-
     def post(self, request):
         data = request.data
 
