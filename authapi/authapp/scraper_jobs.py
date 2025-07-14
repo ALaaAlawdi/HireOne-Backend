@@ -5,6 +5,7 @@ from django.utils import timezone
 
 def apply_for_user_jobs(user : User):
     if not user:
+        print(f"❌ No user object found for {user.pk}")
         return None
     flask_url = "http://127.0.0.1:5000/easy-apply"
     payload = {"user_id": user.pk}
@@ -12,6 +13,7 @@ def apply_for_user_jobs(user : User):
     try:
         linkedin_account = UserLinkedInAccountCredentials.objects.filter(user_id=user).first()
         if not linkedin_account:
+            print(f"❌ No LinkedIn account for {user.username}")
             return None
         log_entry = UserScraperLogs.objects.create(
             user_linkedin_account=linkedin_account,
@@ -23,7 +25,8 @@ def apply_for_user_jobs(user : User):
         for i in range(attempts):
             try:
                 no_error_flag = 0
-                response = requests.post(flask_url, json=payload, timeout=20)
+                print(f"👤 Starting job for user {user.username} Attempt #{i+1}...")
+                response = requests.post(flask_url, json=payload)
                 data = response.json()
                 if response.status_code == 200 and "results" in data:
                     for job in data["results"]:
@@ -39,6 +42,7 @@ def apply_for_user_jobs(user : User):
                             log_entry.updated_at = timezone.now()
                             log_entry.number_of_retries = attempts
                             log_entry.save()
+                            print(f"✅ Finished job for {user.username} in inner block")
                             return   
 
                 else:
@@ -50,6 +54,7 @@ def apply_for_user_jobs(user : User):
         log_entry.updated_at = timezone.now()
         log_entry.number_of_retries = attempts
         log_entry.save()
+        print(f"✅ Finished job for {user.username} in the outer block")
         return
 
     except Exception as e:
