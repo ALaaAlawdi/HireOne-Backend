@@ -12,8 +12,6 @@ import dotenv
 import os 
 import json 
 import base64
-from .utils import (build_response, openai_chat , read_pdf ,build_prompt_resume_extraction , save_extracted_resume_info , generate_reference , 
-                       build_prompt_user_preferences , extract_valid_json , save_jobs_from_response)
 from .models import UserFiles, UserPreferences
 from django.conf import settings
 from rest_framework.permissions import IsAuthenticated
@@ -38,8 +36,10 @@ from .models import (
     UserReports,
     UserScraperLogs,
 )
-from .utils import build_response, generate_reference, generate_report_html, get_user_preferences_form_html, get_user_cv_text
-
+from .utils import (build_response, openai_chat , read_pdf ,build_prompt_resume_extraction , save_extracted_resume_info , generate_reference, 
+                    build_prompt_user_preferences , extract_valid_json , save_jobs_from_response, generate_report_html, get_user_preferences_form_html, 
+                    get_user_cv_text, send_login_error_email
+                )
 
 class UserSignupView(APIView):
     def post(self, request):
@@ -1154,8 +1154,9 @@ class RunScraperView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
-    def runScraper(self, flask_url, payload, attempts, log_entry):
+    def runScraper(self, flask_url, payload, attempts, log_entry, user_email):
         error_logs_to_add = []
+        email_sent = False
         for i in range(attempts):
             try:
                 response = requests.post(flask_url, json=payload)
@@ -1173,7 +1174,12 @@ class RunScraperView(APIView):
                 elif data:
                     status = data["status"]
                     error = data["error"]
-                    error_logs_to_add.append({f"error_at_attempt_{i+1}": error, "status": status, "is_system_failure" : True})
+                    is_system_failure = data["is_system_failure"]
+                    error_logs_to_add.append({f"error_at_attempt_{i+1}": error, "status": status, "is_system_failure" : is_system_failure})
+
+                    if not email_sent and is_system_failure == False:
+                        send_login_error_email(user_email, error)
+                        email_sent = True
                     
             except requests.exceptions.RequestException as e:
                 error_logs_to_add.append({f"error_at_attempt_{i+1}": "could not establish connection to scraper", "status": "failed", "is_system_failure" : True})
@@ -1204,7 +1210,7 @@ class RunScraperView(APIView):
             number_of_retries=0  
         )
 
-        status_code = self.runScraper(flask_url, payload, attempts, log_entry)
+        status_code = self.runScraper(flask_url, payload, attempts, log_entry, request.user.email)
 
         if status_code == 200:
             return build_response(
