@@ -4,20 +4,6 @@ import requests
 from django.utils import timezone
 from .utils import send_login_error_email
 
-def format_error_logs_for_email(error_logs):
-    """
-    Convert the list of error log dicts into an HTML unordered list
-    """
-    if not error_logs:
-        return "No details available."
-
-    html = '<ul style="padding-left: 20px; font-size: 15px;">'
-    for entry in error_logs:
-        for key, value in entry.items():
-            html += f'<li><strong>{key}</strong>: {value}</li>'
-    html += '</ul>'
-    return html
-
 def apply_for_user_jobs(user : User):
     if not user:
         print(f"❌ No user object found for {user.pk}")
@@ -68,7 +54,7 @@ def apply_for_user_jobs(user : User):
                     is_system_failure = data["is_system_failure"]
                     error_logs.append({f"error_at_attempt_{i+1}": error, "status": status, "is_system_failure": is_system_failure})
 
-                    if not email_sent and is_system_failure == False:
+                    if not email_sent and is_system_failure is False:
                         send_login_error_email(user.email, error)
                         email_sent = True
 

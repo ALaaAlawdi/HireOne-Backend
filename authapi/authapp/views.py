@@ -12,6 +12,7 @@ import dotenv
 import os 
 import json 
 import base64
+import random
 from .models import UserFiles, UserPreferences
 from django.conf import settings
 from rest_framework.permissions import IsAuthenticated
@@ -38,7 +39,7 @@ from .models import (
 )
 from .utils import (build_response, openai_chat , read_pdf ,build_prompt_resume_extraction , save_extracted_resume_info , generate_reference, 
                     build_prompt_user_preferences , extract_valid_json , save_jobs_from_response, generate_report_html, get_user_preferences_form_html, 
-                    get_user_cv_text, send_login_error_email
+                    get_user_cv_text, send_login_error_email, get_clean_spys_proxies
                 )
 
 class UserSignupView(APIView):
@@ -1155,44 +1156,62 @@ class RunScraperView(APIView):
     permission_classes = [IsAuthenticated]
 
     def runScraper(self, flask_url, payload, attempts, log_entry, user_email):
-        error_logs_to_add = []
-        email_sent = False
+        error_logs = []
         for i in range(attempts):
             try:
-                response = requests.post(flask_url, json=payload)
-                data = response.json() if response else None
+                error_flag = 0
+                print(f"👤 Starting job for user Attempt #{i+1}...")
 
+                proxies = get_clean_spys_proxies()
+                proxy = random.choice(proxies)
+
+                if proxy:
+                    print(f"Using Proxy: {proxy}")
+                    response = requests.post(flask_url, json=payload, proxies={"http": proxy})
+                else:
+                    print("Error obtaining proxy, proceeding with default")
+                    response = requests.post(flask_url, json=payload)
+
+                data = response.json()
                 if response.status_code == 200 and data and "results" in data:
                     for job in data["results"]:
                         if "error" in job:
-                            error_logs_to_add.append({
-                                "job_id": job.get("job_id"),
-                                "job_title": job.get("job_title"),
-                                "status": job.get("status"),
-                                f"error_at_attempt_{i + 1}": job["error"],
+                            error_logs.append({
+                                f"error_at_attempt_{i+1}": job["error"],
+                                "job_title": job.get("job_title")
                             })
+                            error_flag += 1
+                    
+                    if error_flag == 0:
+                        log_entry.scraper_logs = error_logs
+                        log_entry.updated_at = timezone.now()
+                        log_entry.number_of_retries = attempts
+                        log_entry.save()
+                        print(f"✅ Finished job with no errors")
+                        return   
+
                 elif data:
                     status = data["status"]
                     error = data["error"]
                     is_system_failure = data["is_system_failure"]
-                    error_logs_to_add.append({f"error_at_attempt_{i+1}": error, "status": status, "is_system_failure" : is_system_failure})
+                    error_logs.append({f"error_at_attempt_{i+1}": error, "status": status, "is_system_failure": is_system_failure})
 
-                    if not email_sent and is_system_failure == False:
+                    if not email_sent and is_system_failure is False:
                         send_login_error_email(user_email, error)
                         email_sent = True
-                    
+
             except requests.exceptions.RequestException as e:
-                error_logs_to_add.append({f"error_at_attempt_{i+1}": "could not establish connection to scraper", "status": "failed", "is_system_failure" : True})
+                error_logs.append({f"error_at_attempt_{i+1}": "could not establish connection to scraper", "status": "failed", "is_system_failure" : True})
                 log_entry.updated_at = timezone.now()
                 log_entry.number_of_retries = i + 1
                 log_entry.save()
 
-        log_entry.scraper_logs = error_logs_to_add
+        log_entry.scraper_logs = error_logs
         log_entry.updated_at = timezone.now()
         log_entry.number_of_retries = i + 1
         log_entry.save()
 
-        return 200
+        return 500
         
     def post(self, request):
         flask_url = "http://127.0.0.1:5000/easy-apply"
@@ -1224,7 +1243,7 @@ class RunScraperView(APIView):
             message= "Scrapper error occured",
             status=False,
             status_code=status_code,
-            http_status_code=status.HTTP_200_OK,
+            http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
         
 class UserScraperLogsView(APIView):

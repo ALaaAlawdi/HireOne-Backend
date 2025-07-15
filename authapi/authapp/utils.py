@@ -1360,11 +1360,35 @@ def send_login_error_email(user_email, error_message):
     </body>
     </html>
     """
+    try:
+        email = EmailMessage(
+            subject=subject,
+            body=html_content,
+            to=[user_email],
+        )
+        email.content_subtype = "html"
+        email.send(fail_silently=False)
+    except Exception as e:
+        print(f"could not send email {e}")
 
-    email = EmailMessage(
-        subject=subject,
-        body=html_content,
-        to=[user_email],
-    )
-    email.content_subtype = "html"
-    email.send(fail_silently=True)
+def get_clean_spys_proxies():
+    url = "http://spys.me/proxy.txt"
+    headers = {"User-Agent": "Mozilla/5.0"}
+    try:
+        r = requests.get(url, headers=headers, timeout=10)
+        lines = r.text.splitlines()
+
+        # Pattern: IP:PORT (e.g., 103.101.93.133:8085)
+        proxy_pattern = re.compile(r'\d+\.\d+\.\d+\.\d+:\d+')
+        proxies = []
+
+        for line in lines:
+            match = proxy_pattern.search(line)
+            if match:
+                proxies.append(match.group())
+
+        return proxies
+
+    except Exception as e:
+        print(f"[!] Error getting spys.me proxies: {e}")
+        return []
