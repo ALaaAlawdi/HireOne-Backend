@@ -17,78 +17,82 @@ from celery.schedules import crontab
 BASE_DIR = Path(__file__).resolve().parent.parent
 from celery.schedules import crontab
 
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-&-xp*(oe&j($s+k70*+112-92(m-mgon+%bw4$wr8mb0&wou_('
+SECRET_KEY = "django-insecure-&-xp*(oe&j($s+k70*+112-92(m-mgon+%bw4$wr8mb0&wou_("
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'django_celery_beat',
-    'rest_framework',
-    'rest_framework.authtoken',
-    'corsheaders',
-    'authapp',
-    
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django_celery_beat",
+    "rest_framework",
+    "rest_framework.authtoken",
+    "corsheaders",
+    "authapp",
 ]
 
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = 'authapi.urls'
+ROOT_URLCONF = "authapi.urls"
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'authapi.wsgi.application'
+WSGI_APPLICATION = "authapi.wsgi.application"
 
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'postgres',
-        'USER': 'postgres.txwzqxvvrktprczlxxmu',
-        'PASSWORD': 'Alawdi1234##',
-        'HOST': 'aws-0-eu-north-1.pooler.supabase.com',  # or your IP
-        'PORT': '6543',   
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": "postgres",
+        "USER": "postgres.txwzqxvvrktprczlxxmu",
+        "PASSWORD": "Alawdi1234##",
+        "HOST": "aws-0-eu-north-1.pooler.supabase.com",  # or your IP
+        "PORT": "6543",
     }
 }
 
@@ -98,31 +102,31 @@ DATABASES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
 
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.TokenAuthentication',
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
     ],
 }
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = "UTC"
 
 USE_I18N = True
 
@@ -132,12 +136,12 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = "static/"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Cors Handling
 
@@ -150,7 +154,7 @@ CELERY_BROKER_URL = "redis://localhost:6379/0"
 CELERY_RESULT_BACKEND = "redis://localhost:6379/0"
 
 # Windows-specific Celery settings
-CELERY_WORKER_POOL = 'solo'  # Use solo pool instead of prefork for Windows
+CELERY_WORKER_POOL = "solo"  # Use solo pool instead of prefork for Windows
 CELERY_WORKER_CONCURRENCY = 1  # Limit to 1 worker process
 CELERY_TASK_ALWAYS_EAGER = False  # Keep async execution
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1  # Reduce prefetch for Windows
@@ -161,14 +165,24 @@ CELERY_WORKER_MAX_TASKS_PER_CHILD = 1000
 
 CELERY_BEAT_SCHEDULE = {
     "search_for_jobs_after_24_hours": {
-        "task": "authapp.tasks.run_job_search_for_all_users", 
+        "task": "authapp.tasks.run_job_search_for_all_users",
         # every 30 seconds
-        'schedule': 30,
+        "schedule": 30,
         "schedule": crontab(day_of_week="*", hour="0", minute="0"),
     },
-    "apply_for_user_jobs_every_two_hours" : {
-          "task" : "authapp.tasks.run_single_scraper",
-          # "schedule" : crontab(minute=0, hour="7, 9, 11, 13, 15, 17")
-          "schedule" : crontab(minute="*/5")
-      }
+    "apply_for_user_jobs_every_two_hours": {
+        "task": "authapp.tasks.run_single_scraper",
+        # "schedule" : crontab(minute=0, hour="7, 9, 11, 13, 15, 17")
+        "schedule": crontab(minute="*/5"),
+    },
 }
+
+
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
+GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_CALLBACK")
+GOOGLE_SCOPES = [
+    "openid",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/userinfo.profile",
+]
