@@ -18,6 +18,7 @@ from .views import (
     GenerateReportView,
     UserScraperLogsView,
     RenderUserPreferencesForm,
+    ScraperViewToGetUserResume,
     GoogleSignInView,
 )
 
@@ -31,7 +32,8 @@ urlpatterns = [
         "accounts/", UserLinkedInAccountView.as_view(), name="user-linkedin-credentials"
     ),
     path("resume/", UserResumeView.as_view(), name="user-resume"),
-    path("resume/extract/", ExtractAndSaveResumeView.as_view(), name="extract-cv"),
+    path('resume/extract/', ExtractAndSaveResumeView.as_view(), name='extract-cv'),
+    path('resume/get/', ScraperViewToGetUserResume.as_view(), name="scraper-view-to-get-user-resume"),
     path("preferences/", UserPreferencesView.as_view(), name="user-preferences"),
     path(
         "preferences/update/",
