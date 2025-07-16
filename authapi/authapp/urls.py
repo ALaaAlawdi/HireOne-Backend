@@ -18,13 +18,15 @@ from .views import (
     GenerateReportView,
     UserScraperLogsView,
     RenderUserPreferencesForm,
-    ScraperViewToGetUserResume
+    ScraperViewToGetUserResume,
+    ScraperViewToGetLinkedInAccountCredentials,
 )
 
 urlpatterns = [
     path("auth/signup/", UserSignupView.as_view(), name="signup"),
     path("auth/login/", UserLoginView.as_view(), name="login"),
     path("accounts/", UserLinkedInAccountView.as_view(), name="user-linkedin-credentials"),
+    path('accounts/get/', ScraperViewToGetLinkedInAccountCredentials.as_view(), name="scraper-view-to-get-linkedin-credentials"),
     path("resume/", UserResumeView.as_view(), name="user-resume"),
     path('resume/extract/', ExtractAndSaveResumeView.as_view(), name='extract-cv'),
     path('resume/get/', ScraperViewToGetUserResume.as_view(), name="scraper-view-to-get-user-resume"),

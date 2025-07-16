@@ -131,6 +131,9 @@ class UserLoginView(APIView):
         )
 
 class UserLinkedInAccountView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
     def post(self, request):
         data = request.data
 
@@ -150,11 +153,11 @@ class UserLinkedInAccountView(APIView):
             )
 
         try:
-            account, _ = UserLinkedInAccountCredentials.objects.get_or_create(user_id=request.user)
-            account.linkedin_email = base64.b64encode(unquote(data["linkedin_email"]).encode()).decode()
-            account.linkedin_password = base64.b64encode(unquote(data["linkedin_password"]).encode()).decode()
-            
-            if test_linkedin_credentials is True:
+
+            if test_linkedin_credentials(data["linkedin_email"], data["linkedin_password"]) is True:
+                account, _ = UserLinkedInAccountCredentials.objects.get_or_create(user_id=request.user)
+                account.linkedin_email = base64.b64encode(unquote(data["linkedin_email"]).encode()).decode()
+                account.linkedin_password = base64.b64encode(unquote(data["linkedin_password"]).encode()).decode()
                 account.is_authorized = True
                 account.save()
 
@@ -166,10 +169,9 @@ class UserLinkedInAccountView(APIView):
                 )
             else:
                 return build_response(
-                message="User Credentials are incorrect",
+                message="LinkedIn credentials incorrect or LinkedIn error",
                 status=False,
                 status_code=500,
-                response={"error": str(e)},
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
         
@@ -182,6 +184,30 @@ class UserLinkedInAccountView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
+    def get(self, request):
+
+        account = UserLinkedInAccountCredentials.objects.get(user_id=request.user)
+        if not account:
+            return build_response(
+                message="No LinkedIn credentials found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+        data = {
+            "linkedin_email": base64.b64decode(account.linkedin_email),
+            "linkedin_password": base64.b64decode(account.linkedin_password),
+        }
+
+        return build_response(
+            message="Credentials retrieved successfully",
+            status=True,
+            status_code=200,
+            response=data,
+            http_status_code=status.HTTP_200_OK,
+        )
+
+class ScraperViewToGetLinkedInAccountCredentials(APIView):
     def get(self, request):
         user_id = request.query_params.get('user_id')
 
@@ -666,18 +692,18 @@ class UserPreferencesView(APIView):
             )
 
         try:
-            UserPreferences.objects.create(
-                user_id=request.user,
-                job_locations=data.get("job_locations"),
-                job_titles=data.get("job_titles"),
-                current_salary=data.get("current_salary"),
-                expected_salary=data.get("expected_salary"),
-                notice_period=data.get("notice_period"),
-                ai_prediction=data.get("ai_prediction"),
-            )
+            UserPreferences.objects.update_or_create(
+            user_id=request.user,
+            defaults={
+                "job_locations": data.get("job_locations"),
+                "job_titles": data.get("job_titles"),
+                "current_salary": data.get("current_salary"),
+                "expected_salary": data.get("expected_salary"),
+                "notice_period": data.get("notice_period"),
+                "ai_prediction": data.get("ai_prediction"),
+            },)
 
             ai_prediction = data.get("ai_prediction")
-            print(ai_prediction)
             if ai_prediction is False:
                 email = EmailMessage(
                     subject="HireOne Details Form",
@@ -685,7 +711,7 @@ class UserPreferencesView(APIView):
                     to=[request.user.email],
                 )
                 email.content_subtype = "html"
-                email.se0nd(fail_silently=False)
+                email.send(fail_silently=False)
                 return build_response(
                     message="Sent User Email successfully",
                     status=True,
@@ -695,6 +721,12 @@ class UserPreferencesView(APIView):
             else:
                view_instance = ExtractAndSaveResumeView()
                view_instance.post(request) 
+               return build_response(
+                    message="Preferences successfully saved with AI prediction",
+                    status=True,
+                    status_code=201,
+                    http_status_code=status.HTTP_201_CREATED,
+                )
                 
         except Exception as e:
             return build_response(
@@ -705,16 +737,10 @@ class UserPreferencesView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        return build_response(
-            message="Preferences saved successfully",
-            status=True,
-            status_code=201,
-            http_status_code=status.HTTP_201_CREATED,
-        )
-
     def get(self, request):
-        preferences = UserPreferences.objects.get(user_id=request.user)
-        if not preferences:
+        try:
+            preferences = UserPreferences.objects.get(user_id=request.user)
+        except UserPreferences.DoesNotExist:
             return build_response(
                 message="Preferences not found",
                 status=False,
@@ -749,6 +775,7 @@ class RenderUserPreferencesForm(APIView):
         return HttpResponse(html)
 
 class UpdateUserPrefrencesView(APIView):
+    
     def put(self, request):
         data = request.data
         email = unquote(data.get("email"))
@@ -886,7 +913,8 @@ class UpdateUserPrefrencesView(APIView):
 
         # Also decode user_skills if needed
         if isinstance(data.get("user_skills"), list):
-            data["user_skills"] = [unquote(skill) for skill in data["user_skills"]]
+            # Decode each encoded skill string
+            data["user_skills"] = [unquote(skill) for skill in data["user_skills"] if skill.strip()]
 
         # Update UserDetails record
         details, _ = UserDetails.objects.get_or_create(user_id=user)
@@ -937,7 +965,7 @@ class UpdateUserPrefrencesView(APIView):
             )
         
         details = UserDetails.objects.get(user_id=user)
-        preferences = UserPreferences.objects.get(user_id=request.user)
+        preferences = UserPreferences.objects.get(user_id=user)
         if not details or not preferences:
             return build_response(
                 message="Form data not found",
@@ -1014,6 +1042,15 @@ class UserJobsView(APIView):
                 status=False,
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        
+        user = User.objects.get(id=request.data[0].get("user_id"))
+        if not user:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND
             )
 
         saved_jobs = []
@@ -1102,7 +1139,7 @@ class UserJobsView(APIView):
 
             try:
                 job = UserJobs.objects.create(
-                    user_id=item.get("user_id"),
+                    user_id=user,
                     job_title=item.get("job_title"),
                     company_name=item.get("company_name"),
                     company_url=item.get("company_url"),
@@ -1306,7 +1343,7 @@ class RunScraperView(APIView):
             )
 
         # Check for LinkedIn credentials
-        linkedin_account = user.userlinkedinaccountcredentials
+        linkedin_account = getattr(user, "userlinkedinaccountcredentials", None)
         if not linkedin_account or not linkedin_account.is_authorized:
             return build_response(
                 message="Invalid LinkedIn Credentials.",
@@ -1351,7 +1388,7 @@ class UserScraperLogsView(APIView):
                     status_code=404,
                     http_status_code=status.HTTP_404_NOT_FOUND
                 )
-            linkedin_account = user.userlinkedinaccountcredentials
+            linkedin_account = getattr(user, "userlinkedinaccountcredentials", None)
             if not linkedin_account:
                 return build_response(
                     message="User linkedin account credentials not foundd",

@@ -16,7 +16,7 @@ class UserFiles(models.Model):
 
 
 class UserPreferences(models.Model):
-    user_id = models.ForeignKey(User, on_delete=models.CASCADE)
+    user_id = models.OneToOneField(User, on_delete=models.CASCADE)
     job_locations = models.JSONField()
     job_titles = models.JSONField()
     current_salary = models.DecimalField(max_digits=12, decimal_places=2)
@@ -40,7 +40,7 @@ class UserDetails(models.Model):
     nationality = models.CharField(max_length=255, null=True, blank=True)
     english_proficiency = models.CharField(max_length=255, null=True, blank=True)
     arabic_proficiency = models.CharField(max_length=255, null=True, blank=True)
-    user_skills = models.JSONField()
+    user_skills = models.JSONField(null=True, blank=True)
 
 
 class UserExperience(models.Model):
