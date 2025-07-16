@@ -6,6 +6,7 @@ class UserLinkedInAccountCredentials(models.Model):
     user_id = models.OneToOneField(User, on_delete=models.CASCADE)
     linkedin_email = models.CharField(max_length=255)
     linkedin_password = models.CharField(max_length=255)
+    is_authorized = models.BooleanField(default=False)
 
 
 class UserFiles(models.Model):

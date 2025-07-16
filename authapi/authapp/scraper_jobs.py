@@ -30,6 +30,7 @@ def apply_for_user_jobs(user : User):
                 error_flag = 0
                 print(f"👤 Starting job for user {user.username} Attempt #{i+1}...")
                 response = requests.post(flask_url, json=payload)
+                
                 data = response.json()
                 if response.status_code == 200 and data and "results" in data:
                     for job in data["results"]:

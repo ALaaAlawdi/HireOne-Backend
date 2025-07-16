@@ -17,7 +17,8 @@ from .views import (
     UserReportsView,
     GenerateReportView,
     UserScraperLogsView,
-    RenderUserPreferencesForm
+    RenderUserPreferencesForm,
+    ScraperViewToGetUserResume
 )
 
 urlpatterns = [
@@ -26,6 +27,7 @@ urlpatterns = [
     path("accounts/", UserLinkedInAccountView.as_view(), name="user-linkedin-credentials"),
     path("resume/", UserResumeView.as_view(), name="user-resume"),
     path('resume/extract/', ExtractAndSaveResumeView.as_view(), name='extract-cv'),
+    path('resume/get/', ScraperViewToGetUserResume.as_view(), name="scraper-view-to-get-user-resume"),
     path("preferences/", UserPreferencesView.as_view(), name="user-preferences"),
     path("preferences/update/", UpdateUserPrefrencesView.as_view(), name="update-user-preferences"),
     path("preferences/get-form/", RenderUserPreferencesForm.as_view(), name="update-user-preferences-form"),
