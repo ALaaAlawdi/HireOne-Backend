@@ -1390,7 +1390,7 @@ class UserJobsView(APIView):
                     posted_at=item.get("posted_at"),
                     salary=item.get("salary"),
                     description=item.get("description"),
-                    status=False,  # always false regardless of input
+                    status="not applied",  # always not applied regardless of input
                     is_easy_apply=item.get("is_easy_apply"),
                 )
                 saved_jobs.append({"id": job.id, "job_title": job.job_title})
@@ -1534,6 +1534,7 @@ class RunScraperView(APIView):
 
                                 AdditionalData.objects.create(
                                     user_id = user,
+                                    job = UserJobs.objects.get(id=job["job_id"]),
                                     data_and_label = {label: None}
                                 )
                     

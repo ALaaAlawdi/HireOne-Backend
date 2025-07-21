@@ -76,6 +76,11 @@ class UserCertifications(models.Model):
     certification_link = models.CharField(max_length=255)
     description = models.TextField(null=True, blank=True)
 
+class JobStatus(models.TextChoices):
+    NOT_APPLIED = "not applied", "Not Applied"
+    PENDING = "pending", "Pending"
+    APPLIED = "applied", "Applied"
+    ERROR = "error", "Error"
 
 class UserJobs(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -88,7 +93,7 @@ class UserJobs(models.Model):
     posted_at = models.CharField(max_length=255)
     salary = models.CharField(max_length=255)
     description = models.TextField()
-    status = models.BooleanField(default=False)
+    status = models.CharField(max_length=20, choices=JobStatus.choices, default=JobStatus.NOT_APPLIED,)
     created_at = models.DateTimeField(auto_now_add=True)
     is_easy_apply = models.BooleanField()
 
@@ -113,4 +118,5 @@ class UserScraperLogs(models.Model):
 
 class AdditionalData(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE, blank=False)
+    job = models.ForeignKey(UserJobs, on_delete=models.CASCADE, default=None)
     data_and_label = models.JSONField()
