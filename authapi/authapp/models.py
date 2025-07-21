@@ -110,3 +110,7 @@ class UserScraperLogs(models.Model):
     number_of_retries = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(null=True, blank=True, default=None)
+
+class AdditionalData(models.Model):
+    user_id = models.ForeignKey(User, on_delete=models.CASCADE, blank=False)
+    data_and_label = models.JSONField()
