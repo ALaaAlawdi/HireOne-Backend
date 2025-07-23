@@ -19,6 +19,7 @@ from .views import (
     UserScraperLogsView,
     RenderUserPreferencesForm,
     ScraperViewToGetUserResume,
+    ScraperViewToGetLinkedInAccountCredentials,
     GoogleSignInView,
 )
 
@@ -28,9 +29,8 @@ urlpatterns = [
     path("google/callback/", GoogleSignInView.as_view(), name="google-callback"),
     path("auth/", UserSignupView.as_view(), name="signup"),
     path("auth/login/", UserLoginView.as_view(), name="login"),
-    path(
-        "accounts/", UserLinkedInAccountView.as_view(), name="user-linkedin-credentials"
-    ),
+    path("accounts/", UserLinkedInAccountView.as_view(), name="user-linkedin-credentials"),
+    path('accounts/get/', ScraperViewToGetLinkedInAccountCredentials.as_view(), name="scraper-view-to-get-linkedin-credentials"),
     path("resume/", UserResumeView.as_view(), name="user-resume"),
     path('resume/extract/', ExtractAndSaveResumeView.as_view(), name='extract-cv'),
     path('resume/get/', ScraperViewToGetUserResume.as_view(), name="scraper-view-to-get-user-resume"),
