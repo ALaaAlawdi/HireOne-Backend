@@ -18,13 +18,13 @@ from .views import (
     GenerateReportView,
     UserScraperLogsView,
     RenderUserPreferencesForm,
-    GoogleSignInView,
+    # GoogleSignInView,
 )
 
 urlpatterns = [
     path("auth/signup/", UserSignupView.as_view(), name="signup"),
-    path("google/signin/", GoogleSignInView.as_view(), name="google-signin"),
-    path("google/callback/", GoogleSignInView.as_view(), name="google-callback"),
+    # path("google/signin/", GoogleSignInView.as_view(), name="google-signin"),
+    # path("google/callback/", GoogleSignInView.as_view(), name="google-callback"),
     path("auth/", UserSignupView.as_view(), name="signup"),
     path("auth/login/", UserLoginView.as_view(), name="login"),
     path(

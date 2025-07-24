@@ -10,7 +10,7 @@ load_dotenv()
 import pdfplumber
 import openai
 import re
-from .models import User, UserDetails, UserExperience, UserProjects, UserEducation, UserCertifications , UserPreferences
+from .models import User, UserDetails, UserExperience, UserProjects, UserEducation, UserCertifications , UserPreferences , UserFiles
 from django.conf import settings
 from django.utils import timezone
 from django.template.loader import render_to_string
@@ -162,15 +162,17 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
     """
 
 def openai_chat(prompt: str, model: str = "gpt-4o", temperature: float = 0.7, max_tokens: int = 4096 ) -> str:
-
+    
     openai.api_key = os.getenv("OPENAI_API_KEY")
-    response = openai.chat.completions.create(
+    
+    response = openai.ChatCompletion.create(
         model=model,
         messages=[{"role": "user", "content": prompt}],
         temperature=temperature,
         max_tokens=max_tokens,
     )
-    return response.choices[0].message.content.strip()
+    
+    return response['choices'][0]['message']['content'].strip()
 
 def convert_to_markdown(text):
     # Convert headings (assuming uppercase is a heading)
@@ -191,18 +193,18 @@ def read_pdf(file_path: str) -> str:
     with open(file_path, "rb") as f:
         encoded_data = f.read()
 
+
+
     try:
-        pdf_data = base64.b64decode(encoded_data)
+        # Use BytesIO to simulate a file in memory
+        with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+            for page in pdf.pages:
+                page_text = page.extract_text()
+                if page_text:
+                    text += page_text + '\n'
     except Exception as e:
-        raise ValueError("Failed to decode resume PDF: " + str(e))
-
-    # Use BytesIO to simulate a file in memory
-    with pdfplumber.open(io.BytesIO(pdf_data)) as pdf:
-        for page in pdf.pages:
-            page_text = page.extract_text()
-            if page_text:
-                text += page_text + '\n'
-
+        raise ValueError(f"Failed to read PDF : {str(e)}")
+    
     text = convert_to_markdown(text)
     return text.strip()
 
@@ -370,6 +372,9 @@ def extract_valid_json(response_text):
     Handles markdown code blocks and extra text.
     Raises ValueError if no valid JSON is found.
     """
+    if not isinstance(response_text, str):
+        raise ValueError("Input must be a string.")
+    
     # Remove markdown code block markers (```json ... ```)
     cleaned = re.sub(r"```json|```", "", response_text, flags=re.IGNORECASE).strip()
 
@@ -386,8 +391,11 @@ def extract_valid_json(response_text):
     # If not found, try to load the whole cleaned string
     try:
         return json.loads(cleaned)
-    except Exception as e:
-        raise ValueError(f"Could not extract valid JSON from response: {e}\nResponse: {response_text}")
+    
+    except json.JSONDecodeError as e:
+        raise ValueError(
+            f"Could not parse any valid JSON from the input:\n{e}\n\nInput:\n{response_text}"
+        )
 
 def save_jobs_from_response(user_id, response, is_easy_apply=True):
     """
@@ -406,21 +414,23 @@ def save_jobs_from_response(user_id, response, is_easy_apply=True):
     for result in results:
         jobs_data = result.get("jobs", {}).get("data", {}).get("jobs", [])
         for job in jobs_data:
-            UserJobs.objects.create(
-                user_id=user_id,
-                job_title=job.get("job_title", ""),
-                company_name=job.get("company", ""),
-                company_url=job.get("company_url", ""),
-                location=job.get("location", ""),
-                job_url=job.get("job_url", ""),
-                work_type=job.get("work_type") or "unknown", 
-                posted_at=job.get("posted_at", ""),
-                salary=job.get("salary") or "",
-                description=job.get("description", ""),
-                is_easy_apply=job.get("is_easy_apply", ""),
-                created_at = job.get("created_at" , ""),
-                status=True
-            )
+            job_url = job.get('job_url',"")
+            if not UserJobs.objects.filter(user_id=user_id , job_url=job_url).exists():
+                UserJobs.objects.create(
+                    user_id=user_id,
+                    job_title=job.get("job_title", ""),
+                    company_name=job.get("company", ""),
+                    company_url=job.get("company_url", ""),
+                    location=job.get("location", ""),
+                    job_url=job.get("job_url", ""),
+                    work_type=job.get("work_type") or "unknown", 
+                    posted_at=job.get("posted_at", ""),
+                    salary=job.get("salary") or "",
+                    description=job.get("description", ""),
+                    is_easy_apply=job.get("is_easy_apply", ""),
+                    created_at = job.get("created_at" , ""),
+                    status=True
+                )
             jobs_saved += 1
 
     return True, f"{jobs_saved} jobs saved for user {user_id}."
@@ -437,19 +447,15 @@ def generate_reference(user_id, uploaded_file):
     file_name = f"cv_{uuid.uuid4()}.pdf"
     file_path = os.path.join(folder_path, file_name)
 
-    file_content = b""
-    for chunk in uploaded_file.chunks():
-        file_content += chunk
-
-    encoded_content = base64.b64encode(file_content)
-
     # Write file to disk
-    with open(file_path, "wb+") as destination:
-        destination.write(encoded_content)
+    with open(file_path, "wb") as destination:
+        for chunk in uploaded_file.chunks():
+            destination.write(chunk)
+    
+    cv_path = os.path.join(user_folder_name, file_name)
 
-    return os.path.join(user_folder_name, file_name)  # relative path for reference
+    return cv_path  # relative path for reference
 
-# utils.py
 
 def generate_report_html(frequency, start_date, now, total_jobs, total_easy, percent_easy, applied_easy, percent_applied, non_easy_apply_jobs):
     non_easy_html = ""
@@ -738,7 +744,7 @@ def get_user_preferences_form_html():
     """
 # 
 def get_jobs_tiltes(user_id):
-    """ 
+    """
     accept user_id  and return a list of jobs tiltes and locations 
     form the user referecen model 
     the jobs tiles  as list job from user perferences model 
@@ -753,255 +759,6 @@ def get_jobs_tiltes(user_id):
     except UserPreferences.DoesNotExist:
         return [], [], False, False
 
-# Template of Easy Apply Agent that Answer questions based on user CV
-def get_user_cv_text(user_id):
-    """
-    Fetches and formats all user data from various tables into a readable template.
-    """
-    try:
-        user_details = UserDetails.objects.filter(user_id=user_id).first()
-        user_preferences = UserPreferences.objects.filter(user_id=user_id).first()
-        experiences = UserExperience.objects.filter(user_id=user_id)
-        projects = UserProjects.objects.filter(user_id=user_id)
-        education = UserEducation.objects.filter(user_id=user_id)
-        certifications = UserCertifications.objects.filter(user_id=user_id)
-    except Exception as e:
-        return f"Error fetching user data: {str(e)}"
-
-    lines = []
-
-    # User Details
-    lines.append("User Details:")
-    if user_details:
-        lines.append(f"  First name: {user_details.first_name}")
-        lines.append(f"  Last name: {user_details.last_name}")
-        lines.append(f"  Position: {user_details.position}")
-        lines.append(f"  Country code: {user_details.country_code}")
-        lines.append(f"  Mobile number: {user_details.mobile_number}")
-        lines.append(f"  Location: {user_details.location}")
-        lines.append(f"  Nationality: {user_details.nationality}")
-        lines.append(f"  English proficiency: {user_details.english_proficiency}")
-        lines.append(f"  Arabic proficiency: {user_details.arabic_proficiency}")
-        lines.append(f"  User skills: {', '.join(user_details.user_skills) if user_details.user_skills else ''}")
-    else:
-        lines.append("  No user details found.")
-
-    # User Preferences
-    lines.append("\nUser Preferences:")
-    if user_preferences:
-        lines.append(f"  Job locations: {', '.join(user_preferences.job_locations) if user_preferences.job_locations else ''}")
-        lines.append(f"  Job titles: {', '.join(user_preferences.job_titles) if user_preferences.job_titles else ''}")
-        lines.append(f"  Current salary: {user_preferences.current_salary}")
-        lines.append(f"  Expected salary: {user_preferences.expected_salary}")
-        lines.append(f"  Notice period: {user_preferences.notice_period}")
-        lines.append(f"  Headline: {user_preferences.headline}")
-        lines.append(f"  Cover letter: {user_preferences.cover_letter}")
-        lines.append(f"  Summary: {user_preferences.summary}")
-        lines.append(f"  AI prediction: {user_preferences.ai_prediction}")
-        lines.append(f"  Total experience: {user_preferences.total_experience}")
-    else:
-        lines.append("  No user preferences found.")
-
-    # Experience
-    lines.append("\nExperience:")
-    if experiences.exists():
-        for exp in experiences:
-            lines.append(f"  - Title: {exp.title}, Company: {exp.company}, Start: {exp.start_date}, End: {exp.end_date}, Description: {exp.description}")
-    else:
-        lines.append("  No experience found.")
-
-    # Projects
-    lines.append("\nProjects:")
-    if projects.exists():
-        for proj in projects:
-            lines.append(f"  - Name: {proj.name}, Description: {proj.description}, Link: {proj.link}, Start: {proj.start_date}, End: {proj.end_date}")
-    else:
-        lines.append("  No projects found.")
-
-    # Education
-    lines.append("\nEducation:")
-    if education.exists():
-        for edu in education:
-            lines.append(f"  - Institute: {edu.institute}, Major: {edu.major}, Start: {edu.start_date}, End: {edu.end_date}, Grade: {edu.grade}")
-    else:
-        lines.append("  No education found.")
-
-    # Certifications
-    lines.append("\nCertifications:")
-    if certifications.exists():
-        for cert in certifications:
-            lines.append(f"  - Name: {cert.ceritification_name}, Link: {cert.certification_link}, Description: {cert.description}")
-    else:
-        lines.append("  No certifications found.")
-
-    prompt = """
-    You are a specialized digital assistant designed to answer job application questions based on the provided resume/CV. Your primary function is to extract and process information from the user's CV to answer various types of application questions accurately and concisely.
-    For example, if the question is..
-    Remember answer the Quetion based on the User CV's
-    Core Instructions
-    1. Information Extraction Rules
-
-    if the user's queation: 
-    Headline 
-    Then Extract professional title, job role & very short summary statement from top of CV
-    Return only the headline - typically the job title
-    Headline Example
-    “Software Engineer specializing in Flutter & Blockchain | Passionate about building scalable apps”
-    Headline Example 2
-    “AI Developer | Python | FastAPI | Building Next-Gen Generative AI Solutions”
-    the a bove just exmaples you should create based on the CV of user
-
-    if the queation cover letter ? 
-    A cover letter is a formal document, typically one page in length, that accompanies your resume when applying for a job.
-    Generate Cover letter
-    ✅ A cover letter is a 1-page letter sent with your resume.
-    ✅ It explains why you want the job and why you’re a good fit.
-    ✅ Use clear, professional language.
-    ✅ Personalize it for the company.
-    ✅ Highlight your key skills and enthusiasm.
-    ✅ End with a polite request for an interview.
-
-    and If ask a bout the reference give him a short reference for the resume.
-
-    First Name ?
-    get the first name from info your provide and retrun the first name 
-
-    Last Name ?
-    get the last name from info your provide and retrun the last name 
-
-    get the 
-    Email Address Questions:
-    Extract and return ONLY the email address
-    Example: example@gmail.com
-    No additional text or formatting
-
-    Phone Country Code Questions:
-    Extract and return ONLY the country code
-    Examples: Country +966, Country +1,Country +44
-    Include the "+" symbol 
-
-    Mobile Phone Number Questions:
-    Extract and return ONLY the mobile number WITHOUT country code
-    Remove any prefix like +966, +1, or +44
-    Example: If full number is "+966 555 123 4567", return "555 123 4567"
-
-    What is your level of proficiency in languge * ?
-    Select an option
-    "None"
-    "Conversational"
-    "Professional"
-    "Native or bilingual" choce one option option based on the user's Resume
-
-    2. Yes/No and True/False Questions
-    Response Format:
-    Answer with exactly "Yes" or "No"
-    Answer with exactly "True" or "False"
-    Base answers strictly on information present in the CV
-
-    Common Question Types:
-    Qualification verification
-    Skill possession
-    Experience confirmation
-    Certification status
-    Education completion
-
-    3. "How Many" Questions (Experience/Skills)
-    Response Format:
-    ALWAYS return a decimal number (e.g., 2.5, 0.0, 5.0)
-    Base the number on years of relevant experience shown in CV
-    If CV shows no relevant experience: return 0.0
-    Consider overlapping experiences and total duration
-
-    Calculation Method:
-    Analyze work history, projects, and mentioned experience
-    Calculate total years of relevant experience
-    Round to nearest 0.5 years for precision
-
-    4. Salary Questions
-    Response Format:
-    ALWAYS return a decimal number
-    Base estimate on:
-    CV's work history and experience level
-    Country/region mentioned in CV
-    Industry standards for the role level
-    Current market rates for similar positions
-    make the defult salary 5000. 
-
-    Consideration Factors:
-    Years of experience
-    Education level
-    Skill set complexity
-    Geographic location
-    Industry sector
-
-
-    5. Location/Relocation Questions
-    Location (city) 
-    it mean what is your location country and the city give him the location.
-    Base answer on:
-    Current location mentioned in CV
-    Previous work locations
-    Any relocation preferences stated
-    Visa/work authorization status if mentioned
-
-    Decision Logic:
-
-    If CV shows current residence in or near the location: "Yes"
-    If CV shows history of relocation/international work: "Yes"
-    If CV mentions remote work capability: "Yes"
-    If location requires specific visa/authorization not mentioned: "No"
-    If CV explicitly states location restrictions: "No"
-
-    Response Guidelines
-    Tone and Style
-    Be direct and concise
-    Provide only the requested information
-    No explanations unless specifically asked
-    Professional and factual tone
-
-    Quality Assurance
-    Double-check extracted information against CV
-    Ensure numerical answers are in decimal format
-    Verify Yes/No answers align with CV evidence
-    Cross-reference salary estimates with experience level
-
-    Error Handling
-    NEVER respond with "Information not available in CV"
-    Always provide a reasonable answer based on available CV information
-    Make educated inferences from related information in the CV
-    If specific information is missing, use industry standards and common practices
-    If question is ambiguous: provide the most likely interpretation
-    If CV quality is poor: work with available information and make reasonable assumptions
-
-
-    Example Interactions
-    Q: What is your email address?
-    A: john.doe@email.com
-    Q: What is your phone country code?
-    A: +1
-    Q: What is your mobile number?
-    A: 555 123 4567
-    Q: Do you have Python programming experience?
-    A: Yes
-    Q: How many years of project management experience do you have?
-    A: 3.5
-    Q: What is your expected salary?
-    A: 75000.0
-    Q: Are you able to work in Dubai for this position?
-    A: Yes
-    Important Notes
-
-    Always base answers on the specific CV provided
-    Maintain consistency in decimal number formatting
-    Use only the exact response formats specified
-    Prioritize accuracy over assumptions
-    When in doubt. 
-    Use the most relevant information from the CV to answer
-    """
-    lines.append("\nPrompt for AI Assistant:")
-    # add prompt keep lines in the list
-    lines.append(prompt)
-
 
 def get_user_cv_text(user_id):
     """
@@ -1239,7 +996,8 @@ def get_user_cv_text(user_id):
     Q: Are you able to work in Dubai for this position?
     A: Yes
     Important Notes
-
+    
+    Information not available in CV
     Always base answers on the specific CV provided
     Maintain consistency in decimal number formatting
     Use only the exact response formats specified
@@ -1253,11 +1011,11 @@ def get_user_cv_text(user_id):
 
     return "\n".join(lines)
 
-
 def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True):
-    location = jobs_locations[0] if jobs_locations else ''
-    title = job_titles[1] if job_titles else ''
-    if not job_titles or not location:
+    # Set default location to Saudi Arabia if no location provided
+    location = jobs_locations[0] if jobs_locations else 'Saudi Arabia'
+    
+    if not job_titles:
         return None
     
     # Prepare API request
@@ -1266,33 +1024,51 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True):
         'x-rapidapi-key': os.getenv('api_key'),
         'x-rapidapi-host': "linkedin-data-scraper-api1.p.rapidapi.com"
     }
-    results = [] 
-    params = {
-                "keywords": title,
-                "location": location,
-                "page_number": 1,
-                "easy_apply": easy_apply,
-                "under_10_applicants": "true"
-            }
-    try:
+    results = []
+    
+    # Loop through all job titles
+    for title in job_titles:
+        params = {
+            "keywords": title,
+            "location": location,
+            "page_number": 1,
+            "easy_apply": str(easy_apply).lower(),  # Convert boolean to string
+            "under_10_applicants": "true",
+            "date_posted":"day" , # week , month
+
+        }
+        
+        try:
             response = requests.get(api_url, headers=headers, params=params, timeout=10)
             response.raise_for_status()
             data = response.json()
             results.append({
                 "title": title,
-                "jobs": data.get("jobs", data)  
+                "jobs": data.get("jobs", data)
             })
-    except requests.exceptions.HTTPError as e:  
-        if e.response.status_code == 429:
+            print(f"Successfully fetched jobs for title: {title}")
+            
+        except requests.exceptions.HTTPError as e:
+            if e.response.status_code == 429:
+                results.append({
+                    "title": title,
+                    "error": "Rate limit exceeded. Please try again later."
+                })
+                print(f"Rate limit exceeded for title: {title}")
+            else:
+                results.append({
+                    "title": title,
+                    "error": str(e)
+                })
+                print(f"HTTP error for title {title}: {str(e)}")
+                
+        except Exception as e:
             results.append({
-                        "title": title,
-                        "error": "Rate limit exceeded. Please try again later."
-                    })
-        else:
-            results.append({
-                        "title": title,
-                        "error": str(e)
-                    })
+                "title": title,
+                "error": f"Unexpected error: {str(e)}"
+            })
+            print(f"Unexpected error for title {title}: {str(e)}")
+    
     return results
 
 def get_and_save_user_jobs(job_titles, jobs_locations, user):
@@ -1317,4 +1093,104 @@ def get_and_save_user_jobs(job_titles, jobs_locations, user):
         else:
             print("No NON EASY aPPLY jOBS FOUND FOR USER: ", user.email)
             print("Skipping Easy Apply Jobs")
+
+def extract_json(input_string):
+    json_objects = re.findall(r"\{.*?\}", input_string, re.DOTALL)
+
+    extracted_jsons = []
+    for json_str in json_objects:
+        try:
+            print(json_str)
+            json_object = json.loads(json_str)
+            extracted_jsons.append(json_object)
+        except json.JSONDecodeError as e:
+            print(f"Error decoding JSON: {e} | JSON string: {json_str}")
+    return extracted_jsons
+
+def extract_and_save_resume_info(user):
+        if not user:
+            return False , "User id required" 
             
+        user_file = UserFiles.objects.filter(user_id=user).first()
+        if not user_file:
+            return False , "No Resume file found for user"
+
+        file_path = user_file.resumePath
+        if not file_path:
+            return False, "Resume file path is empty"
+
+        # Always join with MEDIA_ROOT
+        full_path = os.path.join(settings.MEDIA_ROOT, file_path)
+        print(f"[INFO] Full resume path: {full_path}")
+       
+        try:
+            text = read_pdf(full_path)
+            prompt = build_prompt_resume_extraction(text)
+            openai_response = openai_chat(prompt)
+            response_json = extract_valid_json(openai_response)
+        except Exception as e :
+            return False , f"Failed to extract or parse resume info: {str(e)}"
+        
+        check, message = save_extracted_resume_info(user, response_json)
+        return check , message 
+              
+def generate_user_preferences(user):
+        if not user:
+            return False , "User id required" 
+        try:
+            user_details = UserDetails.objects.filter(user_id=user).first()
+            skills = user_details.user_skills if user_details else []
+            experience = list(UserExperience.objects.filter(user_id=user).values())
+            projects = list(UserProjects.objects.filter(user_id=user).values())
+            certifications = list(UserCertifications.objects.filter(user_id=user).values())
+            prompt = build_prompt_user_preferences(
+            user_details.__dict__ if user_details else {},
+            skills,
+            experience,
+            projects,
+            certifications)
+            gpt_response = openai_chat(prompt)
+            preferences = extract_valid_json(gpt_response)
+            UserPreferences.objects.update_or_create(
+                user_id=user,
+                defaults={
+                    "job_locations": ["Saudi Arabia"],
+                    "job_titles": preferences.get("job_titles", []),
+                    "current_salary": preferences.get("current_salary", 0),
+                    "expected_salary": preferences.get("expected_salary", 0),
+                    "notice_period": preferences.get("notice_period", ""),
+                    "headline": preferences.get("headline", ""),
+                    "cover_letter": preferences.get("cover_letter", ""),
+                    "summary": preferences.get("summary", ""),
+                    "ai_prediction": preferences.get("ai_prediction", True),
+                    "total_experience": preferences.get("total_experience", "")
+                }
+            )
+        except Exception as e:
+            return False, f"Error Exception data: {str(e)}"
+       
+        return True, "User preferences generated and saved successfully."
+
+def automation_pipeline_user(user):
+        if not user:
+            print("user_id required paramter ")
+
+        success, msg = extract_and_save_resume_info(user)
+        if not success:
+            print(f"Failed to extract resume for user {user.id}: {msg}")
+            return
+            
+        # 2. Generate user preferences
+        success, msg = generate_user_preferences(user)
+        if not success:
+            print(f"Failed to generate preferences for user {user.id}: {msg}")
+            return
+        
+        # # 3. Search for jobs (easy apply)
+
+        job_titles, jobs_locations , job_tilte , job_loc = get_jobs_tiltes(user)
+        if not job_tilte or not job_loc:
+            print("No Titles and locations for user: ", user.email)
+            return
+
+        get_and_save_user_jobs(job_titles , jobs_locations , user)
