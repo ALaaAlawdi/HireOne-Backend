@@ -2,6 +2,7 @@
 user_1/
 user_2/
 resumes/
+user
 
 # Ignore SQLite database
 db.sqlite3
@@ -17,4 +18,5 @@ venv/
 *.pdf
 # Ignore html file
 index.html
+email.html
 .env

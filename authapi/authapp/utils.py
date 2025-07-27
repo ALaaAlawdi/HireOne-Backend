@@ -14,6 +14,8 @@ from .models import User, UserDetails, UserExperience, UserProjects, UserEducati
 from django.conf import settings
 from django.utils import timezone
 from django.template.loader import render_to_string
+from django.core.mail import EmailMessage
+from django.template.loader import render_to_string
 from datetime import timedelta
 from .models import UserReports, UserJobs
 from datetime import datetime
@@ -41,7 +43,11 @@ def build_response(
         status=http_status_code,
     )
 
+def safe_b64encode(text: str) -> str:
+    return base64.b64encode(text.encode()).decode()
 
+def safe_b64decode(encoded: str) -> str:
+    return base64.b64decode(encoded).decode()
 
 def build_prompt_resume_extraction(resume_text: str) -> str:
     return f"""
@@ -237,67 +243,73 @@ def format_to_yyyy_mm_dd(date_str):
 def save_extracted_resume_info(user, extracted_info):
     try:
 
-      # Save UserDetails (update or create)
-      UserDetails.objects.update_or_create(
-          user_id=user,
-          defaults={
-              "first_name": extracted_info.get("first_name", ""),
-              "last_name": extracted_info.get("last_name", ""),
-              "position": extracted_info.get("Job_title", ""),
-              "location": extracted_info.get("location", ""),
-              "mobile_number": extracted_info.get("telephone", ""),
-              "user_skills": extracted_info.get("Skills", []),
-              "country_code": extracted_info.get("country_code", ""),
-              "nationality": extracted_info.get("nationality", ""),
-              "english_proficiency": extracted_info.get("english_proficiency", ""),
-              "arabic_proficiency": extracted_info.get("arabic_proficiency", ""),
+        # Save UserDetails (update or create)
+        try:
+            user_preferences = UserPreferences.objects.get(user_id=user)
+        except User.DoesNotExist:
+            return False, "Cannot save user resume information, user preferences not yet filled"
+        
+        if user_preferences.ai_prediction is True:
+            UserDetails.objects.update_or_create(
+            user_id=user,
+            defaults={
+                "first_name": safe_b64encode(extracted_info.get("first_name", "")),
+                "last_name": safe_b64encode(extracted_info.get("last_name", "")),
+                "position": safe_b64encode(extracted_info.get("Job_title", "")),
+                "location": safe_b64encode(extracted_info.get("location", "")),
+                "mobile_number": safe_b64encode(extracted_info.get("telephone", "")),
+                "user_skills": safe_b64encode(json.dumps(extracted_info.get("Skills", []))),
+                "country_code": safe_b64encode(extracted_info.get("country_code", "")),
+                "nationality": safe_b64encode(extracted_info.get("nationality", "")),
+                "english_proficiency": safe_b64encode(extracted_info.get("english_proficiency", "")),
+                "arabic_proficiency": safe_b64encode(extracted_info.get("arabic_proficiency", "")),
+            }
+            )
 
-          }
-      )
-
-      # Save Experiences
-      for exp in extracted_info.get("Experience", []):    
-          UserExperience.objects.update_or_create(
+        # Save Experiences
+        for exp in extracted_info.get("Experience", []):    
+            UserExperience.objects.update_or_create(
               user_id=user,
               title=exp.get("title", ""),
               company=exp.get("company", ""),
               description=exp.get("description", ""),
               start_date=format_to_yyyy_mm_dd(exp.get("start_date", None)) ,
               end_date=format_to_yyyy_mm_dd(exp.get("end_date", None))
-          )
+            )
 
-      # Save Projects
-      for proj in extracted_info.get("Projects", []):
+        # Save Projects
+        for proj in extracted_info.get("Projects", []):
           # convert start_date and end_date to YYYY-MM-DD format
-          UserProjects.objects.update_or_create(
+            UserProjects.objects.update_or_create(
               user_id=user,
               name=proj.get("name", ""),
               description=proj.get("description", ""),
               link=proj.get("link", ""),
               start_date=format_to_yyyy_mm_dd(proj.get("start_date", "")),
               end_date=format_to_yyyy_mm_dd(proj.get("end_date", ""))
-          )
+            )
 
       # Save Education
-      for edu in extracted_info.get("Education", []):
-          UserEducation.objects.update_or_create(
+        for edu in extracted_info.get("Education", []):
+            UserEducation.objects.update_or_create(
               user_id=user,
               institute=edu.get("instituteName", ""),
               major=edu.get("description", ""),
               start_date=format_to_yyyy_mm_dd(edu.get("startDate", "")),
               end_date=format_to_yyyy_mm_dd(edu.get("endDate", "")),
               grade=edu.get("grade", "")
-          )
+            )
 
-      # Save Certifications
-      for cert in extracted_info.get("Certifications", []):
-          UserCertifications.objects.update_or_create(
+        # Save Certifications
+        for cert in extracted_info.get("Certifications", []):
+            UserCertifications.objects.update_or_create(
               user_id=user,
               ceritification_name=cert.get("name", ""),
               certification_link=cert.get("url", ""),
               description=cert.get("description", "")
-          )
-      return True, "Resume information saved successfully."
+            )
+        
+        return True, "Resume information saved successfully."
     
     except User.DoesNotExist:
         return False, "User not found."
@@ -310,7 +322,16 @@ def build_prompt_user_preferences(user_details, skills ,  experience , projects,
     Here is the user's information:
 
     User Details:
-    {user_details}
+    {safe_b64decode(user_details.first_name)}
+    {safe_b64decode(user_details.last_name)}
+    {safe_b64decode(user_details.position)}
+    {safe_b64decode(user_details.country_code)}
+    {safe_b64decode(user_details.mobile_number)}
+    {safe_b64decode(user_details.location)}
+    {safe_b64decode(user_details.nationality)}
+    {safe_b64decode(user_details.english_proficiency)}
+    {safe_b64decode(user_details.arabic_proficiency)}
+    {json.loads(base64.b64decode(user_details.user_skills).decode())}
 
     Skills:
     {skills}
@@ -457,7 +478,7 @@ def generate_reference(user_id, uploaded_file):
     return cv_path  # relative path for reference
 
 
-def generate_report_html(frequency, start_date, now, total_jobs, total_easy, percent_easy, applied_easy, percent_applied, non_easy_apply_jobs):
+def generate_report_html(frequency, start_date, now, total_jobs, applied_easy, non_easy_apply_jobs):
     non_easy_html = ""
     extra_jobs_count = max(0, len(non_easy_apply_jobs) - 5)
     for job in non_easy_apply_jobs[:5]:
@@ -469,14 +490,15 @@ def generate_report_html(frequency, start_date, now, total_jobs, total_easy, per
         """
 
     if extra_jobs_count > 0:
+        non_easy_html += "</ul>"  # close the list early
         non_easy_html += f"""
-            <li style="margin-top: 10px;">
-                <a href="https://your-frontend-url.com/full-non-easy-list" 
-                  style="color: #007bff; font-weight: bold; text-decoration: underline;" 
-                  target="_blank">
-                    Show all {len(non_easy_apply_jobs)} jobs
+            <div style="text-align: left; margin-top: 20px;">
+                <a href="https://your-frontend-url.com/full-non-easy-list"
+                style="display: inline-block; padding: 8px 16px; background-color: #e0e0e0; border-radius: 20px; color: #0056b3; font-weight: bold; text-decoration: none;"
+                target="_blank">
+                    Show more
                 </a>
-            </li>
+            </div>
         """
 
     return f"""
@@ -493,9 +515,9 @@ def generate_report_html(frequency, start_date, now, total_jobs, total_easy, per
 
             <div style="padding: 30px 40px;">
                 <p style="font-size: 15px; color: #444; text-align: center; margin-bottom: 30px;">
-                    <strong>Time Range:</strong><br>
-                    <span style="color: #222;">{start_date.strftime('%Y-%m-%d %H:%M')}</span> to
-                    <span style="color: #222;">{now.strftime('%Y-%m-%d %H:%M')}</span>
+                    <strong>Reporting Period:</strong><br>
+                    <span style="color: #222;">{start_date.strftime('%Y-%m-%d')}</span> to
+                    <span style="color: #222;">{now.strftime('%Y-%m-%d')}</span>
                 </p>
 
                 <table style="width: 100%; border-collapse: collapse; font-size: 16px;">
@@ -507,19 +529,13 @@ def generate_report_html(frequency, start_date, now, total_jobs, total_easy, per
                     </thead>
                     <tbody>
                         <tr>
-                            <td style="padding: 12px; border-top: 1px solid #eee;">Total Jobs</td>
+                            <td style="padding: 12px; border-top: 1px solid #eee;">Total Matched Jobs</td>
                             <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;"><strong>{total_jobs}</strong></td>
                         </tr>
                         <tr>
-                            <td style="padding: 12px; border-top: 1px solid #eee;">Easy Apply Jobs</td>
+                            <td style="padding: 12px; border-top: 1px solid #eee;">Applied Jobs</td>
                             <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;">
-                                <strong>{total_easy}</strong> <span style="color: #888;"><strong>({percent_easy:.2f}%)</strong></span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 12px; border-top: 1px solid #eee;">Applied Easy Apply Jobs</td>
-                            <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;">
-                                <strong>{applied_easy}</strong> <span style="color: #888;"><strong>({percent_applied:.2f}%)</strong></span>
+                                <strong>{applied_easy}</strong> <span style="color: #888;"></span>
                             </td>
                         </tr>
                     </tbody>
@@ -536,6 +552,35 @@ def generate_report_html(frequency, start_date, now, total_jobs, total_easy, per
             <div style="background-color: #f6f8fb; padding: 20px; text-align: center; font-size: 13px; color: #999;">
                 This report was generated automatically by <strong>HireOne</strong>.
             </div>
+        </div>
+    </body>
+    </html>
+    """
+
+def generate_manual_preferences_email(user_first_name=None):
+    greeting = f"Hi {user_first_name}," if user_first_name else "Hi there,"
+
+    return f"""
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Complete Your Preferences</title>
+    </head>
+    <body style="background-color: #f4f6f8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 0; margin: 0;">
+        <div style="max-width: 600px; margin: 40px auto; background-color: #ffffff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);">
+            <h2 style="color: #0056b3; margin-top: 0;">🚀 Complete Your Preferences</h2>
+            <p style="font-size: 16px; color: #333;">{greeting}</p>
+            <p style="font-size: 15px; color: #444;">
+                We noticed that your preferences couldn’t be generated automatically. No worries! You can fill them out yourself using the secure form below.
+            </p>
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="http://127.0.0.1:8000/api/preferences/get-form/" 
+                   style="display: inline-block; background-color: #0056b3; color: white; text-decoration: none; font-size: 16px; padding: 12px 24px; border-radius: 6px;">
+                    Fill Out Preferences Form
+                </a>
+            </div>
+            <p style="font-size: 14px; color: #777;">Thank you for helping us tailor the job search experience for you.</p>
+            <p style="font-size: 14px; color: #555; margin-top: 40px;">– The HireOne Team</p>
         </div>
     </body>
     </html>
@@ -571,7 +616,7 @@ def get_user_preferences_form_html():
         .form-row {
           display: flex;
           gap: 20px;
-          margin-bottom: 20px;
+          margin-bottom: 10px;
         }
         .form-group {
           flex: 1;
@@ -585,6 +630,7 @@ def get_user_preferences_form_html():
         }
         input, select, textarea {
           padding: 10px;
+          margin-bottom: 10px;
           border: 1px solid #ccc;
           border-radius: 6px;
           font-size: 14px;
@@ -615,11 +661,11 @@ def get_user_preferences_form_html():
       <div class="container">
         <h2>📄 User Preferences Form</h2>
         <form id="preferences-form">
-            <div class="form-group">
-              <label>Email</label>
-              <input type="email" name="email" required />
-            </div>
-            <div class="form-row">
+          <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" required />
+          </div>
+          <div class="form-row">
             <div class="form-group">
               <label>First Name</label>
               <input type="text" name="first_name" required />
@@ -629,29 +675,36 @@ def get_user_preferences_form_html():
               <input type="text" name="last_name" required />
             </div>
           </div>
-
           <div class="form-row">
             <div class="form-group">
-              <label>Position</label>
-              <input type="text" name="position" required />
-            </div>
-            <div class="form-group">
-              <label>Country Code</label>
-              <input type="text" name="country_code" required />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label>Mobile Number</label>
-              <input type="text" name="mobile_number" required />
+              <label>Location</label>
+              <input type="text" name="location" required />
             </div>
             <div class="form-group">
               <label>Nationality</label>
               <input type="text" name="nationality" required />
             </div>
           </div>
-
+          <div class="form-row">
+            <div class="form-group">
+              <label> Job Position</label>
+              <input type="text" name="position" required />
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" name="location" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Country Code</label>
+              <input type="text" name="country_code" required />
+            </div>
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <input type="text" name="mobile_number" required />
+            </div>
+          </div>
           <div class="form-row">
             <div class="form-group">
               <label>English Proficiency</label>
@@ -662,87 +715,78 @@ def get_user_preferences_form_html():
               <input type="text" name="arabic_proficiency" />
             </div>
           </div>
-
           <div class="form-group">
             <label>User Skills (comma-separated)</label>
             <input type="text" name="user_skills" required />
           </div>
-
           <div class="form-group">
             <label>Headline</label>
             <input type="text" name="headline" required />
           </div>
-
           <div class="form-group">
             <label>Summary</label>
             <textarea name="summary" required></textarea>
           </div>
-
           <div class="form-group">
             <label>Cover Letter</label>
             <textarea name="cover_letter" required></textarea>
           </div>
-
           <div class="form-group">
             <label>Total Years of Experience</label>
             <input type="number" name="years_of_experience" required />
           </div>
-
-          <button type="submit" class="submit-btn">Save Preferences</button>
+          <button type="submit" id="submit-button" class="submit-btn">Save Preferences</button>
         </form>
       </div>
-
       <script>
-        document.getElementById('preferences-form').addEventListener('submit', async function (e) {
-          e.preventDefault();
+        const submitBtn = document.getElementById("submit-button");
 
-          const encode = encodeURIComponent;
+        submitBtn.addEventListener("click", function (event) {
+            event.preventDefault();
 
-          const formData = {
-        email: encode(document.querySelector('[name="email"]').value),
-        first_name: encode(document.querySelector('[name="first_name"]').value),
-        last_name: encode(document.querySelector('[name="last_name"]').value),
-        position: encode(document.querySelector('[name="position"]').value),
-        country_code: encode(document.querySelector('[name="country_code"]').value),
-        mobile_number: encode(document.querySelector('[name="mobile_number"]').value),
-        nationality: encode(document.querySelector('[name="nationality"]').value),
-        english_proficiency: encode(document.querySelector('[name="english_proficiency"]').value),
-        arabic_proficiency: encode(document.querySelector('[name="arabic_proficiency"]').value),
-        user_skills: document.querySelector('[name="user_skills"]').value.split(',').map(s => encode(s.trim())),
-        headline: encode(document.querySelector('[name="headline"]').value),
-        summary: encode(document.querySelector('[name="summary"]').value),
-        cover_letter: encode(document.querySelector('[name="cover_letter"]').value),
-        years_of_experience: parseInt(document.querySelector('[name="years_of_experience"]').value),
-      };
+            const formData = {
+                email: encodeURIComponent(document.querySelector('[name="email"]').value),
+                first_name: encodeURIComponent(document.querySelector('[name="first_name"]').value),
+                last_name: encodeURIComponent(document.querySelector('[name="last_name"]').value),
+                position: encodeURIComponent(document.querySelector('[name="position"]').value),
+                location: encodeURIComponent(document.querySelector('[name="location"]').value),
+                country_code: encodeURIComponent(document.querySelector('[name="country_code"]').value),
+                mobile_number: encodeURIComponent(document.querySelector('[name="mobile_number"]').value),
+                nationality: encodeURIComponent(document.querySelector('[name="nationality"]').value),
+                english_proficiency: encodeURIComponent(document.querySelector('[name="english_proficiency"]').value),
+                arabic_proficiency: encodeURIComponent(document.querySelector('[name="arabic_proficiency"]').value),
+                user_skills: encodeURIComponent(document.querySelector('[name="user_skills"]').value),
+                headline: encodeURIComponent(document.querySelector('[name="headline"]').value),
+                summary: encodeURIComponent(document.querySelector('[name="summary"]').value),
+                cover_letter: encodeURIComponent(document.querySelector('[name="cover_letter"]').value),
+                years_of_experience: encodeURIComponent(document.querySelector('[name="years_of_experience"]').value),
+            };
 
-          const res = await fetch('http://localhost:8000/api/preferences/update/', {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(formData)
-          });
-
-          let result;
-          try {
-                result = await res.json();
-          } catch (e) {
-                const text = await res.text();
-                alert("Unexpected response:\n" + text);
-                return;
-            }
-
-           if (res.ok) {
-                alert("Preferences saved!");
-            } else {
-                alert("Error: " + JSON.stringify(result));
-            }
+            fetch("http://127.0.0.1:8000/api/preferences/update/", {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert("Preferences saved successfully!");
+                } else {
+                    alert("Failed to save preferences.");
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("An error occurred.");
+            });
         });
       </script>
     </body>
     </html>
     """
-# 
+
+
 def get_jobs_tiltes(user_id):
     """
     accept user_id  and return a list of jobs tiltes and locations 
@@ -759,7 +803,6 @@ def get_jobs_tiltes(user_id):
     except UserPreferences.DoesNotExist:
         return [], [], False, False
 
-
 def get_user_cv_text(user_id):
     """
     Fetches and formats all user data from various tables into a readable template.
@@ -775,20 +818,26 @@ def get_user_cv_text(user_id):
         return f"Error fetching user data: {str(e)}"
 
     lines = []
-
+    
     # User Details
     lines.append("User Details:")
     if user_details:
-        lines.append(f"  First name: {user_details.first_name}")
-        lines.append(f"  Last name: {user_details.last_name}")
-        lines.append(f"  Position: {user_details.position}")
-        lines.append(f"  Country code: {user_details.country_code}")
-        lines.append(f"  Mobile number: {user_details.mobile_number}")
-        lines.append(f"  Location: {user_details.location}")
-        lines.append(f"  Nationality: {user_details.nationality}")
-        lines.append(f"  English proficiency: {user_details.english_proficiency}")
-        lines.append(f"  Arabic proficiency: {user_details.arabic_proficiency}")
-        lines.append(f"  User skills: {', '.join(user_details.user_skills) if user_details.user_skills else ''}")
+        lines.append(f"  First name: {safe_b64decode(user_details.first_name)}")
+        lines.append(f"  Last name: {safe_b64decode(user_details.last_name)}")
+        lines.append(f"  Position: {safe_b64decode(user_details.position)}")
+        lines.append(f"  Location: {safe_b64decode(user_details.location)}")
+        lines.append(f"  Country code: {safe_b64decode(user_details.country_code)}")
+        lines.append(f"  Mobile number: {safe_b64decode(user_details.mobile_number)}")
+        lines.append(f"  Location: {safe_b64decode(user_details.location)}")
+        lines.append(f"  Nationality: {safe_b64decode(user_details.nationality)}")
+        lines.append(f"  English proficiency: {safe_b64decode(user_details.english_proficiency)}")
+        lines.append(f"  Arabic proficiency: {safe_b64decode(user_details.arabic_proficiency)}")
+        try:
+            decoded_skills = json.loads(base64.b64decode(user_details.user_skills).decode())
+        except Exception:
+            decoded_skills = []
+
+        lines.append(f"  User skills: {', '.join(decoded_skills)}")
     else:
         lines.append("  No user details found.")
 
@@ -1194,3 +1243,54 @@ def automation_pipeline_user(user):
             return
 
         get_and_save_user_jobs(job_titles , jobs_locations , user)
+def send_login_error_email(user_email, error_message):
+    """
+    Sends an HTML email to the user notifying them of a login failure error.
+    """
+    subject = "🚫 Login Failed - LinkedIn Scraper"
+    html_content = f"""
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <title>Login Error Notification</title>
+    </head>
+    <body style="background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0;">
+      <div style="max-width: 650px; margin: 40px auto; background-color: #ffffff; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); overflow: hidden;">
+        <div style="background-color: #b71c1c; padding: 30px; color: white; text-align: center;">
+          <h2 style="margin: 0;">⚠️ Login Error Detected</h2>
+        </div>
+        <div style="padding: 30px 40px;">
+          <p style="font-size: 16px; color: #333;">
+            Hello,
+          </p>
+          <p style="font-size: 16px; color: #333;">
+            We encountered an issue while attempting to log in to your LinkedIn account:
+          </p>
+          <div style="margin: 20px 0; padding: 15px 20px; background-color: #ffecec; color: #a94442; border-left: 5px solid #d9534f; font-size: 15px; line-height: 1.6;">
+            {error_message}
+          </div>
+          <p style="font-size: 15px; color: #555;">
+            This error prevents us from continuing your job scraping process. Please log in manually to resolve any security or authentication prompts (e.g. captcha, 2FA), and then try again.
+          </p>
+          <p style="font-size: 15px; color: #555; margin-top: 25px;">
+            If you need help, feel free to reply to this email.
+          </p>
+        </div>
+        <div style="background-color: #f0f2f5; text-align: center; padding: 20px; font-size: 13px; color: #999;">
+          This is an automated message from <strong>HireOne</strong> – your job search assistant.
+        </div>
+      </div>
+    </body>
+    </html>
+    """
+    try:
+        email = EmailMessage(
+            subject=subject,
+            body=html_content,
+            to=[user_email],
+            from_email='support@igniteai.ai'
+        )
+        email.content_subtype = "html"
+        email.send(fail_silently=False)
+    except Exception as e:
+        print(f"could not send email {e}")
