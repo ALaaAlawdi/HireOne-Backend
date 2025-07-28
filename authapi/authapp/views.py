@@ -13,7 +13,7 @@ import os
 import json 
 import base64
 from .utils import (build_response, openai_chat , read_pdf ,build_prompt_resume_extraction , save_extracted_resume_info , generate_reference , 
-                       build_prompt_user_preferences , extract_valid_json , save_jobs_from_response , get_user_cv_text, generate_report_html, get_user_preferences_form_html, get_jobs_tiltes ,  extract_and_save_resume_info, generate_user_preferences , automation_pipeline_user , get_jobs_for_user)
+                       build_prompt_user_preferences , extract_valid_json , save_jobs_from_response , get_user_cv_text, generate_report_html, get_user_preferences_form_html, get_jobs_tiltes ,  extract_and_save_resume_info, generate_user_preferences , automation_pipeline_user , get_jobs_for_user , get_and_save_user_jobs)
 from .models import UserFiles, UserPreferences
 from django.conf import settings
 import os 
@@ -237,7 +237,7 @@ class UserResumeView(APIView):
                         uploaded_file.name if uploaded_file.name else request.user.name
                     ),
                 )
-                threading.Thread(target=automation_pipeline_user, args=(request.user,)).start()
+            threading.Thread(target=automation_pipeline_user, args=(request.user,)).start()
 
         except Exception as e:
             return build_response(
@@ -320,27 +320,22 @@ class JobSearchEasyApplyView(APIView):
     def post(self, request):
         # Get job titles from UserPreferences
         job_titles, jobs_locations , job_tilte , job_loc = get_jobs_tiltes(request.user)
-        
-        results = get_jobs_for_user(request.user, job_titles, jobs_locations, True)
-        
-        if not isinstance(results, list) or not results:
+
+        if not job_tilte or not job_loc:
+            print("Missiing Requiremnt for jobs title or job location")
             return build_response(
-            message="No jobs found or invalid response from job search.",
-            status=False,
-            status_code=400,
-            http_status_code=status.HTTP_400_BAD_REQUEST
-        )
-        
-        # Save jobs to UserJobs model
-        success, msg = save_jobs_from_response(request.user, results, True )
-        if not success:
-            return build_response(message=msg, status=False, status_code=400, http_status_code=status.HTTP_400_BAD_REQUEST)
-        
+                message="The user have no job title or job location",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST
+            )
+
+        get_and_save_user_jobs(job_titles=job_titles , jobs_locations=jobs_locations ,user=request.user )
+        # threading.Thread(target=get_and_save_user_jobs,  args=(job_titles, jobs_locations,request.user )).start()
         return build_response(
             message="Job search completed",
             status=True,
             status_code=200,
-            response={"results": results},
             http_status_code=status.HTTP_200_OK
         )
 
