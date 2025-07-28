@@ -12,13 +12,28 @@ import dotenv
 import os 
 import json 
 import base64
-from .utils import (build_response, openai_chat , read_pdf ,build_prompt_resume_extraction , save_extracted_resume_info , generate_reference , 
-                       build_prompt_user_preferences , extract_valid_json , save_jobs_from_response , get_user_cv_text, generate_report_html, get_user_preferences_form_html, get_jobs_tiltes ,  extract_and_save_resume_info, generate_user_preferences , automation_pipeline_user , get_jobs_for_user , get_and_save_user_jobs)
+from .utils import (build_response, openai_chat , generate_reference , 
+                   extract_valid_json , save_jobs_from_response , get_user_cv_text, generate_report_html, 
+                   get_user_preferences_form_html, get_jobs_tiltes ,  extract_and_save_resume_info, generate_user_preferences , automation_pipeline_user , get_jobs_for_user , get_and_save_user_jobs, safe_b64encode, safe_b64decode ,  save_jobs_from_response, generate_report_html, get_user_preferences_form_html, 
+                    get_user_cv_text, send_login_error_email, generate_manual_preferences_email)
+
 from .models import UserFiles, UserPreferences
+import re
 from django.conf import settings
-import os 
+from django.core.mail import EmailMessage
 from rest_framework.permissions import IsAuthenticated
-from .models import UserFiles, User , UserPreferences , UserDetails ,  UserExperience, UserFiles ,  UserCertifications ,  UserJobs,   UserProjects
+from .models import (
+    UserFiles,
+    User,
+    UserPreferences,
+    UserDetails,
+    UserExperience,
+    UserFiles,
+    UserCertifications,
+    UserJobs,
+    UserProjects,
+    AdditionalData,
+)
 
 # Load environment variables
 dotenv.load_dotenv()
@@ -39,7 +54,139 @@ from .models import (
     UserReports,
     UserScraperLogs,
 )
+
 import threading
+
+from .verify_linkedin_credentials import test_linkedin_credentials
+from google_auth_oauthlib.flow import Flow
+from google.oauth2 import id_token
+from google.auth.transport import requests as google_requests
+
+GOOGLE_SCOPES = settings.GOOGLE_SCOPES
+
+
+class GoogleSignInView(APIView):
+    def post(self, request):
+        flow = Flow.from_client_config(
+            {
+                "web": {
+                    "client_id": settings.GOOGLE_CLIENT_ID,
+                    "client_secret": settings.GOOGLE_CLIENT_SECRET,
+                    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                    "token_uri": "https://oauth2.googleapis.com/token",
+                }
+            },
+            scopes=GOOGLE_SCOPES,
+            redirect_uri=settings.GOOGLE_REDIRECT_URI,
+        )
+
+        try:
+            auth_url, state = flow.authorization_url(
+                access_type="offline",
+                include_granted_scopes="true",
+                prompt="select_account",
+            )
+        except Exception as e:
+            print(e)
+            return build_response(
+                message="Failed to generate authorization URL",
+                status=False,
+                status_code=500,
+                response={"error": str(e)},
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        if not auth_url or not state:
+            return build_response(
+                message="Authorization URL or state not generated",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        request.session["oauth_state"] = state
+        return build_response(
+            message="Google SignIn Process",
+            status=True,
+            status_code=200,
+            response={"auth_url": auth_url},
+            http_status_code=status.HTTP_200_OK,
+        )
+
+    def get(self, request):
+        state = request.session.get("oauth_state")
+        code = request.GET.get("code", None)
+        if not code:
+            return build_response(
+                message="Missing OAuth code.",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not state:
+            return build_response(
+                message="Missing OAuth state.",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        flow = Flow.from_client_config(
+            {
+                "web": {
+                    "client_id": settings.GOOGLE_CLIENT_ID,
+                    "client_secret": settings.GOOGLE_CLIENT_SECRET,
+                    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                    "token_uri": "https://oauth2.googleapis.com/token",
+                }
+            },
+            scopes=GOOGLE_SCOPES,
+            state=state,
+            redirect_uri=settings.GOOGLE_REDIRECT_URI,
+        )
+
+        # Exchange the code for tokens
+        flow.fetch_token(code=code)
+
+        # The ID token is in flow.credentials.id_token
+        try:
+            idinfo = id_token.verify_oauth2_token(
+                flow.credentials.id_token,
+                google_requests.Request(),
+                settings.GOOGLE_CLIENT_ID,
+            )
+        except ValueError as e:
+            return build_response(
+                message="Invalid ID token.",
+                status=False,
+                status_code=400,
+                response={"error": str(e)},
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Extract profile info
+        email = idinfo["email"]
+        first_name = idinfo.get("given_name", "")
+        last_name = idinfo.get("family_name", "")
+
+        # Find or create user
+        user, created = User.objects.get_or_create(
+            email=email,
+            defaults={
+                "username": email,
+                "first_name": first_name,
+                "last_name": last_name,
+            },
+        )
+
+        token, _ = Token.objects.get_or_create(user=user)
+
+        return build_response(
+            message="Signup successful",
+            status=True,
+            status_code=201,
+            response={"token": token.key},
+            http_status_code=status.HTTP_201_CREATED,
+        )
+
 
 class UserSignupView(APIView):
     def post(self, request):
@@ -149,17 +296,27 @@ class UserLinkedInAccountView(APIView):
             )
 
         try:
-            account, _ = UserLinkedInAccountCredentials.objects.get_or_create(user_id=request.user)
-            account.linkedin_email = base64.b64encode(unquote(data["linkedin_email"]).encode()).decode()
-            account.linkedin_password = base64.b64encode(unquote(data["linkedin_password"]).encode()).decode()
-            account.save()
+            if test_linkedin_credentials(data["linkedin_email"], data["linkedin_password"]) is True:
+                account, _ = UserLinkedInAccountCredentials.objects.get_or_create(user_id=request.user)
+                account.linkedin_email = safe_b64encode(unquote(data["linkedin_email"]))
+                account.linkedin_password = safe_b64encode(unquote(data["linkedin_password"]))
+                account.is_authorized = True
+                account.save()
 
-            return build_response(
+                return build_response(
                 message="LinkedIn credentials saved successfully",
                 status=True,
                 status_code=201,
                 http_status_code=status.HTTP_201_CREATED,
+                )
+            else:
+                return build_response(
+                message="LinkedIn credentials incorrect or LinkedIn error",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+        
         except Exception as e:
             return build_response(
                 message="Failed to save credentials",
@@ -170,7 +327,77 @@ class UserLinkedInAccountView(APIView):
             )
 
     def get(self, request):
+
         account = UserLinkedInAccountCredentials.objects.get(user_id=request.user)
+        if not account:
+            return build_response(
+                message="No LinkedIn credentials found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+        data = {
+            "linkedin_email": safe_b64decode(account.linkedin_email),
+            "linkedin_password": safe_b64decode(account.linkedin_password),
+        }
+
+        return build_response(
+            message="Credentials retrieved successfully",
+            status=True,
+            status_code=200,
+            response=data,
+            http_status_code=status.HTTP_200_OK,
+        )
+
+class ScraperViewToGetLinkedInAccountCredentials(APIView):
+    def get(self, request):
+        user_id = request.query_params.get('user_id')
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+        
+        account = UserLinkedInAccountCredentials.objects.get(user_id=user)
+        if not account:
+            return build_response(
+                message="No LinkedIn credentials found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+        data = {
+            "linkedin_email": base64.b64decode(account.linkedin_email).decode(),
+            "linkedin_password": base64.b64decode(account.linkedin_password).decode(),
+        }
+
+        return build_response(
+            message="Credentials retrieved successfully",
+            status=True,
+            status_code=200,
+            response=data,
+            http_status_code=status.HTTP_200_OK,
+        )
+
+class ScraperViewToGetLinkedInAccountCredentials(APIView):
+    def get(self, request):
+        user_id = request.query_params.get("user_id")
+
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        account = UserLinkedInAccountCredentials.objects.get(user_id=user)
         if not account:
             return build_response(
                 message="No LinkedIn credentials found",
@@ -273,6 +500,36 @@ class UserResumeView(APIView):
             response={"resume_name": cv.resumeName, "resume_reference": cv.resumePath},
             http_status_code=status.HTTP_200_OK,
         )
+    
+class ScraperViewToGetUserResume(APIView):
+    def get(self, request):
+        user_id = request.query_params.get('user_id')
+
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+        cv = UserFiles.objects.filter(user_id=user).first()
+        if not cv:
+            return build_response(
+                message="No resume found for this user",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        return build_response(
+            message="Resume retrieved successfully",
+            status=True,
+            status_code=200,
+            response={"resume_name": cv.resumeName, "resume_reference": cv.resumePath},
+            http_status_code=status.HTTP_200_OK,
+        )
 
 class ExtractAndSaveResumeView(APIView):
     authentication_classes = [TokenAuthentication]
@@ -295,6 +552,7 @@ class ExtractAndSaveResumeView(APIView):
             )
     
 class GenerateUserPreferencesView(APIView):
+    authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
@@ -464,15 +722,41 @@ class UserPreferencesView(APIView):
             )
 
         try:
-            UserPreferences.objects.create(
-                user_id=request.user,
-                job_locations=data.get("job_locations"),
-                job_titles=data.get("job_titles"),
-                current_salary=data.get("current_salary"),
-                expected_salary=data.get("expected_salary"),
-                notice_period=data.get("notice_period"),
-                ai_prediction=data.get("ai_prediction"),
-            )
+            UserPreferences.objects.update_or_create(
+            user_id=request.user,
+            defaults={
+                "job_locations": data.get("job_locations"),
+                "job_titles": data.get("job_titles"),
+                "current_salary": data.get("current_salary"),
+                "expected_salary": data.get("expected_salary"),
+                "notice_period": data.get("notice_period"),
+                "ai_prediction": data.get("ai_prediction"),
+            },)
+
+            ai_prediction = data.get("ai_prediction")
+            if ai_prediction is False:
+                email = EmailMessage(
+                    subject="HireOne Details Form",
+                    body=generate_manual_preferences_email(),
+                    to=[request.user.email],
+                    from_email='support@igniteai.ai'
+                )
+                email.content_subtype = "html"
+                email.send(fail_silently=False)
+                return build_response(
+                    message="Sent User Email successfully",
+                    status=True,
+                    status_code=201,
+                    http_status_code=status.HTTP_201_CREATED,
+                )
+            else:
+               return build_response(
+                    message="Preferences successfully saved with AI prediction",
+                    status=True,
+                    status_code=201,
+                    http_status_code=status.HTTP_201_CREATED,
+                )
+                
         except Exception as e:
             return build_response(
                 message="Failed to save preferences",
@@ -482,16 +766,10 @@ class UserPreferencesView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        return build_response(
-            message="Preferences saved successfully",
-            status=True,
-            status_code=201,
-            http_status_code=status.HTTP_201_CREATED,
-        )
-
     def get(self, request):
-        preferences = UserPreferences.objects.get(user_id=request.user)
-        if not preferences:
+        try:
+            preferences = UserPreferences.objects.get(user_id=request.user)
+        except UserPreferences.DoesNotExist:
             return build_response(
                 message="Preferences not found",
                 status=False,
@@ -526,6 +804,7 @@ class RenderUserPreferencesForm(APIView):
         return HttpResponse(html)
 
 class UpdateUserPrefrencesView(APIView):
+    
     def put(self, request):
         data = request.data
         email = unquote(data.get("email"))
@@ -585,6 +864,13 @@ class UpdateUserPrefrencesView(APIView):
         if not data.get("position"):
             return build_response(
                 message="Position is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if not data.get("location"):
+            return build_response(
+                message="location is required",
                 status=False,
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST,
@@ -654,28 +940,47 @@ class UpdateUserPrefrencesView(APIView):
             )
         
         decode_fields = [
-            "first_name", "last_name", "position", "country_code", "mobile_number",
-            "nationality", "english_proficiency", "arabic_proficiency", "headline", "summary", "cover_letter"
+            "first_name",
+            "last_name",
+            "position",
+            "location",
+            "country_code",
+            "mobile_number",
+            "nationality",
+            "english_proficiency",
+            "arabic_proficiency",
+            "headline",
+            "summary",
+            "cover_letter",
         ]
         for field in decode_fields:
             if data.get(field):
                 data[field] = unquote(data[field])
 
-        # Also decode user_skills if needed
-        if isinstance(data.get("user_skills"), list):
-            data["user_skills"] = [unquote(skill) for skill in data["user_skills"]]
+        # user skills decode handling
+        user_skills_raw = data.get("user_skills", "")
+        if isinstance(user_skills_raw, str):
+            # If it's a single string, split on comma and unquote each
+            user_skills = [unquote(skill).strip() for skill in user_skills_raw.split(",") if skill.strip()]
+        elif isinstance(user_skills_raw, list):
+            # If it's already a list, just unquote each
+            user_skills = [unquote(skill).strip() for skill in user_skills_raw if skill.strip()]
+        else:
+            user_skills = []
+
 
         # Update UserDetails record
         details, _ = UserDetails.objects.get_or_create(user_id=user)
-        details.first_name = data.get("first_name")
-        details.last_name = data.get("last_name")
-        details.position = data.get("position")
-        details.country_code = data.get("country_code")
-        details.mobile_number = data.get("mobile_number")
-        details.nationality = data.get("nationality")
-        details.english_proficiency = data.get("english_proficiency")
-        details.arabic_proficiency = data.get("arabic_proficiency")
-        details.user_skills = data.get("user_skills")
+        details.first_name = safe_b64encode(data.get("first_name"))
+        details.last_name = safe_b64encode(data.get("last_name"))
+        details.position = safe_b64encode(data.get("position"))
+        details.location = safe_b64decode(data.get("location"))
+        details.country_code = safe_b64encode(data.get("country_code"))
+        details.mobile_number = safe_b64encode(data.get("mobile_number"))
+        details.nationality = safe_b64encode(data.get("nationality"))
+        details.english_proficiency = safe_b64encode(data.get("english_proficiency"))
+        details.arabic_proficiency = safe_b64encode(data.get("arabic_proficiency"))
+        details.user_skills = safe_b64encode(json.dumps(user_skills))
         details.save()
 
         # Update relevant preferences
@@ -714,7 +1019,7 @@ class UpdateUserPrefrencesView(APIView):
             )
         
         details = UserDetails.objects.get(user_id=user)
-        preferences = UserPreferences.objects.get(user_id=request.user)
+        preferences = UserPreferences.objects.get(user_id=user)
         if not details or not preferences:
             return build_response(
                 message="Form data not found",
@@ -724,19 +1029,20 @@ class UpdateUserPrefrencesView(APIView):
             )
 
         data = {
-            "first_name": details.first_name,
-            "last_name": details.last_name,
-            "position": details.position,
-            "country_code": details.country_code,
-            "mobile_number": details.mobile_number,
-            "nationality": details.nationality,
-            "english_proficiency": details.english_proficiency,
-            "arabic_proficiency": details.arabic_proficiency,
-            "user_skills": details.user_skills,
+            "first_name": safe_b64decode(details.first_name),
+            "last_name": safe_b64decode(details.last_name),
+            "position": safe_b64decode(details.position),
+            "location": safe_b64decode(details.location),
+            "country_code": safe_b64decode(details.country_code),
+            "mobile_number": safe_b64decode(details.mobile_number),
+            "nationality": safe_b64decode(details.nationality),
+            "english_proficiency": safe_b64decode(details.english_proficiency),
+            "arabic_proficiency": safe_b64decode(details.arabic_proficiency),
+            "user_skills": json.loads(safe_b64decode(details.user_skills)),
             "headline": preferences.headline,
             "summary": preferences.summary,
             "cover_letter": preferences.cover_letter,
-            "total_experience:": preferences.total_experience,
+            "total_experience": preferences.total_experience
         }
 
         return build_response(
@@ -809,6 +1115,16 @@ class UserJobsView(APIView):
                 status=False,
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            user = User.objects.get(id=request.data[0].get("user_id"))
+        except User.DoesNotExist:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
             )
 
         saved_jobs = []
@@ -887,10 +1203,17 @@ class UserJobsView(APIView):
                     status_code=400,
                     http_status_code=status.HTTP_400_BAD_REQUEST,
                 )
+            if not item.get("user_id"):
+                return build_response(
+                    message=f"user_id is required (item {title})",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
 
             try:
                 job = UserJobs.objects.create(
-                    user_id=request.user,
+                    user_id=user,
                     job_title=item.get("job_title"),
                     company_name=item.get("company_name"),
                     company_url=item.get("company_url"),
@@ -900,7 +1223,7 @@ class UserJobsView(APIView):
                     posted_at=item.get("posted_at"),
                     salary=item.get("salary"),
                     description=item.get("description"),
-                    status=False,  # always false regardless of input
+                    status="not applied",  # always not applied regardless of input
                     is_easy_apply=item.get("is_easy_apply"),
                 )
                 saved_jobs.append({"id":job.id, "job_title": job.job_title})
@@ -922,8 +1245,19 @@ class UserJobsView(APIView):
         )
     
     def get(self, request):
-        jobs = UserJobs.objects.filter(user_id=request.user).order_by("-id")
-        
+        user_id = request.query_params.get("user_id")
+
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        jobs = UserJobs.objects.filter(user_id=user).order_by("-id")
         if not jobs:
             return build_response(
                 message="List of jobs not found",
@@ -964,6 +1298,17 @@ class UserJobsView(APIView):
         data = request.data
         job_id = data.get("job_id")
         new_status = data.get("status")
+        user_id = data.get("user_id")
+
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
 
         if job_id is None or new_status is None:
             return build_response(
@@ -992,60 +1337,114 @@ class UserJobsView(APIView):
         )
     
 class RunScraperView(APIView):
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
 
-    def runScraper(self, flask_url, payload, attempts, log_entry):
-        error_logs_to_add = []
+    def runScraper(self, flask_url, payload, attempts, log_entry, user: User):
+        error_logs = []
+        email_sent = True
+
         for i in range(attempts):
             try:
+                error_flag = 0
+                print(f"👤 Starting job for user Attempt #{i+1}...")
                 response = requests.post(flask_url, json=payload)
-                data = response.json() if response else None
-
+                
+                data = response.json()
                 if response.status_code == 200 and data and "results" in data:
                     for job in data["results"]:
                         if "error" in job:
-                            error_logs_to_add.append({
-                                "job_id": job.get("job_id"),
-                                "job_title": job.get("job_title"),
-                                "status": job.get("status"),
-                                f"error_at_attempt_{i + 1}": job["error"],
+                            error_logs.append({
+                                f"error_at_attempt_{i+1}": job["error"],
+                                "job_title": job.get("job_title")
                             })
+                            error_flag += 1
+
+                            if "not available" in job["error"]:
+                                match = re.search(r"API error for '(.+?)':", job["error"])
+                                label = match.group(1) if match else "unknown_label"
+
+                                AdditionalData.objects.create(
+                                    user_id = user,
+                                    job = UserJobs.objects.get(id=job["job_id"]),
+                                    data_and_label = {label: None}
+                                )
+                    
+                    if error_flag == 0:
+                        log_entry.scraper_logs = error_logs
+                        log_entry.updated_at = timezone.now()
+                        log_entry.number_of_retries = attempts
+                        log_entry.save()
+                        print(f"✅ Finished job with no errors")
+                        return   
+
                 elif data:
                     status = data["status"]
                     error = data["error"]
-                    error_logs_to_add.append({f"error_at_attempt_{i+1}": error, "status": status, "is_system_failure" : True})
-                    
+                    is_system_failure = data["is_system_failure"]
+                    error_logs.append({f"error_at_attempt_{i+1}": error, "status": status, "is_system_failure": is_system_failure})
+
+                    if not email_sent and is_system_failure is False:
+                        send_login_error_email(user.email, error)
+                        email_sent = True
+
             except requests.exceptions.RequestException as e:
-                error_logs_to_add.append({f"error_at_attempt_{i+1}": "could not establish connection to scraper", "status": "failed", "is_system_failure" : True})
+                error_logs.append({f"error_at_attempt_{i+1}": "could not establish connection to scraper", "status": "failed", "is_system_failure" : True})
                 log_entry.updated_at = timezone.now()
                 log_entry.number_of_retries = i + 1
                 log_entry.save()
 
-        log_entry.scraper_logs = error_logs_to_add
+        log_entry.scraper_logs = error_logs
         log_entry.updated_at = timezone.now()
         log_entry.number_of_retries = i + 1
         log_entry.save()
 
-        return 200
+        return 500
         
     def post(self, request):
         flask_url = "http://127.0.0.1:5000/easy-apply"
-        attempts = 3
+        attempts = 1
 
-        payload = {
-            "token": request.auth.key,  
-            "user_id": request.user.id
+        user_id = request.data.get("user_id")
+        payload = { 
+            "user_id": user_id
         }
 
-        # Create initial empty log entry
-        linkedin_account = request.user.userlinkedinaccountcredentials
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+        
+         # Check for UserDetails existence
+        if not UserDetails.objects.filter(user_id=user).exists():
+            return build_response(
+                message="UserDetails not found. Please complete your details.",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND
+            )
+
+        # Check for LinkedIn credentials
+        linkedin_account = getattr(user, "userlinkedinaccountcredentials", None)
+        if not linkedin_account or not linkedin_account.is_authorized:
+            return build_response(
+                message="Invalid LinkedIn Credentials.",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND
+            )
+
+        # Create Initial Empty Log Entry
         log_entry = UserScraperLogs.objects.create(
             user_linkedin_account=linkedin_account,
             scraper_logs=[],  # Start with empty list
             number_of_retries=0  
         )
-        status_code = self.runScraper(flask_url, payload, attempts, log_entry)
+
+        status_code = self.runScraper(flask_url, payload, attempts, log_entry,user)
 
         if status_code == 200:
             return build_response(
@@ -1059,19 +1458,33 @@ class RunScraperView(APIView):
             message= "Scrapper error occured",
             status=False,
             status_code=status_code,
-            http_status_code=status.HTTP_200_OK,
+            http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
         
 class UserScraperLogsView(APIView):
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
-
     def get(self, request):
         try:
-            user = request.user
-            linked_account = user.userlinkedinaccountcredentials
+            user_id = request.query_params.get('user_id')
+            try:
+                user = User.objects.get(id=user_id)
+            except User.DoesNotExist:
+                return build_response(
+                    message="User not found",
+                    status=False,
+                    status_code=404,
+                    http_status_code=status.HTTP_404_NOT_FOUND,
+                )
+            
+            linkedin_account = getattr(user, "userlinkedinaccountcredentials", None)
+            if not linkedin_account:
+                return build_response(
+                    message="User linkedin account credentials not foundd",
+                    status=False,
+                    status_code=404,
+                    http_status_code=status.HTTP_404_NOT_FOUND
+                )
 
-            log_entry = UserScraperLogs.objects.filter(user_linkedin_account=linked_account).latest('created_at')
+            log_entry = UserScraperLogs.objects.filter(user_linkedin_account=linkedin_account).latest('created_at')
 
             return build_response(
                 message="Scraper log retrieved successfully",
@@ -1097,8 +1510,9 @@ class UserReportsView(APIView):
     def get(self, request):
         user_id = request.query_params.get('user_id')
 
-        user = User.objects.get(id=user_id)
-        if not user:
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
             return build_response(
                 message="User not found",
                 status=False,
@@ -1143,9 +1557,10 @@ class UserReportsView(APIView):
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST
             )
-        
-        user = User.objects.get(id=user_id)
-        if not user:
+
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
             return build_response(
                 message="User not found",
                 status=False,
@@ -1182,7 +1597,17 @@ class GenerateReportView(APIView):
         user_id = request.query_params.get('user_id')
 
         try:
-            report_settings = UserReports.objects.get(user_id=user_id)
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            report_settings = UserReports.objects.get(user_id=user)
         except UserReports.DoesNotExist:
             return HttpResponse("<h2>No report settings found for this user.</h2>")
 
@@ -1198,23 +1623,20 @@ class GenerateReportView(APIView):
         else:
             return HttpResponse("<h2>Invalid reporting frequency.</h2>")
 
-        jobs = UserJobs.objects.filter(user_id=request.user, created_at__gte=start_date)
+        jobs = UserJobs.objects.filter(user_id=user, created_at__gte=start_date)
         total_jobs = jobs.count()
 
         easy_apply_jobs = jobs.filter(is_easy_apply=True)
-        total_easy = easy_apply_jobs.count()
         applied_easy = easy_apply_jobs.filter(status=True).count()
-    
         non_easy_apply_jobs = jobs.filter(is_easy_apply=False)
 
-        percent_easy = (total_easy / total_jobs * 100) if total_jobs else 0
-        percent_applied = (applied_easy / total_easy * 100) if total_easy else 0
-
         html = generate_report_html(
-            frequency, start_date, now,
-            total_jobs, total_easy, percent_easy,
-            applied_easy, percent_applied,
-            non_easy_apply_jobs
+            frequency,
+            start_date,
+            now,
+            total_jobs,
+            applied_easy,
+            non_easy_apply_jobs,
         )
 
         return HttpResponse(html)

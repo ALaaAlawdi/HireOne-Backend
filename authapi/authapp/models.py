@@ -6,6 +6,7 @@ class UserLinkedInAccountCredentials(models.Model):
     user_id = models.OneToOneField(User, on_delete=models.CASCADE)
     linkedin_email = models.CharField(max_length=255)
     linkedin_password = models.CharField(max_length=255)
+    is_authorized = models.BooleanField(default=False)
 
 
 class UserFiles(models.Model):
@@ -15,7 +16,7 @@ class UserFiles(models.Model):
 
 
 class UserPreferences(models.Model):
-    user_id = models.ForeignKey(User, on_delete=models.CASCADE)
+    user_id = models.OneToOneField(User, on_delete=models.CASCADE)
     job_locations = models.JSONField()
     job_titles = models.JSONField()
     current_salary = models.DecimalField(max_digits=12, decimal_places=2)
@@ -39,7 +40,7 @@ class UserDetails(models.Model):
     nationality = models.CharField(max_length=255, null=True, blank=True)
     english_proficiency = models.CharField(max_length=255, null=True, blank=True)
     arabic_proficiency = models.CharField(max_length=255, null=True, blank=True)
-    user_skills = models.JSONField()
+    user_skills = models.JSONField(null=True, blank=True)
 
 
 class UserExperience(models.Model):
@@ -75,6 +76,11 @@ class UserCertifications(models.Model):
     certification_link = models.CharField(max_length=255)
     description = models.TextField(null=True, blank=True)
 
+class JobStatus(models.TextChoices):
+    NOT_APPLIED = "not applied", "Not Applied"
+    PENDING = "pending", "Pending"
+    APPLIED = "applied", "Applied"
+    ERROR = "error", "Error"
 
 class UserJobs(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -87,7 +93,7 @@ class UserJobs(models.Model):
     posted_at = models.CharField(max_length=255)
     salary = models.CharField(max_length=255)
     description = models.TextField()
-    status = models.BooleanField(default=False)
+    status = models.CharField(max_length=20, choices=JobStatus.choices, default=JobStatus.NOT_APPLIED,)
     created_at = models.DateTimeField(auto_now_add=True)
     is_easy_apply = models.BooleanField()
 
@@ -109,3 +115,8 @@ class UserScraperLogs(models.Model):
     number_of_retries = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(null=True, blank=True, default=None)
+
+class AdditionalData(models.Model):
+    user_id = models.ForeignKey(User, on_delete=models.CASCADE, blank=False)
+    job = models.ForeignKey(UserJobs, on_delete=models.CASCADE, default=None)
+    data_and_label = models.JSONField()
