@@ -1,5 +1,6 @@
 from playwright.sync_api import sync_playwright
 
+
 def test_linkedin_credentials(email, password):
     with sync_playwright() as p:
         try:
@@ -17,18 +18,23 @@ def test_linkedin_credentials(email, password):
                 count = alerts.count()
                 for i in range(count):
                     text = alerts.nth(i).inner_text().strip().lower()
-                    if "wrong email or password" in text or "enter a valid username" in text:
+                    if (
+                        "wrong email or password" in text
+                        or "enter a valid username" in text
+                    ):
                         print("❌ Login unsuccessful. User credentials are incorrect")
                         return False
             except TimeoutError:
                 pass
 
-            page.wait_for_selector("h3.profile-card-name.text-heading-large", timeout=20000)
+            page.wait_for_selector(
+                "h3.profile-card-name.text-heading-large", timeout=300000
+            )
             print("✅ Login successful. User credentials are correct")
             return True
         except TimeoutError as e:
-                print(f"⚠️ Error when verifying user linkedin credentials, {e}")
-                return False
+            print(f"⚠️ Error when verifying user linkedin credentials, {e}")
+            return False
         except Exception as e:
-                print(f"⚠️ Error when verifying user linkedin credentials, {e}")
-                return False
+            print(f"⚠️ Error when verifying user linkedin credentials, {e}")
+            return False
