@@ -1,44 +1,39 @@
 from django.urls import path
-from .views import (
-    UserSignupView,
-    UserLoginView,
-    UserPreferencesView,
-    RenderUserPreferencesForm,
-    UpdateUserPrefrencesView,
-    UserJobsView,
-    UserLinkedInAccountView,
-    UserResumeView,
-    ChatbotAPIView,
-    ExtractAndSaveResumeView,
-    GenerateUserPreferencesView,
-    JobSearchEasyApplyView,
-    JobNotEasyApplyView,
-    RunScraperView,
-    UserReportsView,
-    GenerateReportView,
-    UserScraperLogsView,
-    RenderUserPreferencesForm,
-    ScraperViewToGetUserResume,
-    ScraperViewToGetLinkedInAccountCredentials,
-    GoogleSignInView,
-)
+from .views import *
 
 urlpatterns = [
     path("auth/signup/", UserSignupView.as_view(), name="signup"),
     path("google/signin/", GoogleSignInView.as_view(), name="google-signin"),
     path("google/callback/", GoogleSignInView.as_view(), name="google-callback"),
-    path("auth/", UserSignupView.as_view(), name="signup"),
-    path("auth/login/", UserLoginView.as_view(), name="login"),
-    path("accounts/", UserLinkedInAccountView.as_view(), name="user-linkedin-credentials"),
-    path('accounts/get/', ScraperViewToGetLinkedInAccountCredentials.as_view(), name="scraper-view-to-get-linkedin-credentials"),
+    path("signup/", UserSignupView.as_view(), name="signup"),
+    path("login/", UserLoginView.as_view(), name="login"),
+    path("change_password/", ChangePasswordView.as_view(), name="change_password"),
+    path(
+        "accounts/", UserLinkedInAccountView.as_view(), name="user-linkedin-credentials"
+    ),
+    path(
+        "accounts/get/",
+        ScraperViewToGetLinkedInAccountCredentials.as_view(),
+        name="scraper-view-to-get-linkedin-credentials",
+    ),
     path("resume/", UserResumeView.as_view(), name="user-resume"),
-    path('resume/extract/', ExtractAndSaveResumeView.as_view(), name='extract-cv'),
-    path('resume/get/', ScraperViewToGetUserResume.as_view(), name="scraper-view-to-get-user-resume"),
+    path("resume/extract/", ExtractAndSaveResumeView.as_view(), name="extract-cv"),
+    path(
+        "resume/get/",
+        ScraperViewToGetUserResume.as_view(),
+        name="scraper-view-to-get-user-resume",
+    ),
     path("preferences/", UserPreferencesView.as_view(), name="user-preferences"),
+    path("details/", UpdateUserDetailsView.as_view(), name="user_details"),
     path(
         "preferences/update/",
         UpdateUserPrefrencesView.as_view(),
         name="update-user-preferences",
+    ),
+    path(
+        "update_preferences/",
+        UpdateUserPrefrencesFromWebView.as_view(),
+        name="update_preferences",
     ),
     path(
         "preferences/get-form/",

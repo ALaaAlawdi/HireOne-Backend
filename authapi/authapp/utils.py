@@ -4,13 +4,24 @@ import os
 import re
 import base64
 import io
+
 # load env
 from dotenv import load_dotenv
+
 load_dotenv()
 import pdfplumber
 import openai
 import re
-from .models import User, UserDetails, UserExperience, UserProjects, UserEducation, UserCertifications , UserPreferences , UserFiles
+from .models import (
+    User,
+    UserDetails,
+    UserExperience,
+    UserProjects,
+    UserEducation,
+    UserCertifications,
+    UserPreferences,
+    UserFiles,
+)
 from django.conf import settings
 from django.utils import timezone
 from django.template.loader import render_to_string
@@ -24,8 +35,9 @@ import time
 from typing import Any
 import os
 import uuid
-import json 
+import json
 from .models import User, UserJobs
+
 
 def build_response(
     message="No message found",
@@ -44,11 +56,24 @@ def build_response(
         status=http_status_code,
     )
 
+
 def safe_b64encode(text: str) -> str:
     return base64.b64encode(text.encode()).decode()
 
+
+import base64
+import binascii
+
+
 def safe_b64decode(encoded: str) -> str:
-    return base64.b64decode(encoded).decode()
+    try:
+        print(encoded)
+        ascii_encoded = encoded.encode("ascii")
+        print(ascii_encoded)
+        return base64.b64decode(ascii_encoded).decode("utf-8")
+    except (binascii.Error, UnicodeEncodeError, UnicodeDecodeError, ValueError):
+        return encoded
+
 
 def build_prompt_resume_extraction(resume_text: str) -> str:
     return f"""
@@ -168,39 +193,42 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
 
     """
 
-def openai_chat(prompt: str, model: str = "gpt-4o", temperature: float = 0.7, max_tokens: int = 4096 ) -> str:
-    
+
+def openai_chat(
+    prompt: str, model: str = "gpt-4o", temperature: float = 0.7, max_tokens: int = 4096
+) -> str:
+
     openai.api_key = os.getenv("OPENAI_API_KEY")
-    
+
     response = openai.ChatCompletion.create(
         model=model,
         messages=[{"role": "user", "content": prompt}],
         temperature=temperature,
         max_tokens=max_tokens,
     )
-    
-    return response['choices'][0]['message']['content'].strip()
+
+    return response["choices"][0]["message"]["content"].strip()
+
 
 def convert_to_markdown(text):
     # Convert headings (assuming uppercase is a heading)
-    text = re.sub(r'^([A-Z][A-Z ]+)$', r'## \1', text, flags=re.MULTILINE)
+    text = re.sub(r"^([A-Z][A-Z ]+)$", r"## \1", text, flags=re.MULTILINE)
 
     # Convert bullet points or numbered lists
-    text = re.sub(r'^\s*[-•*]\s+', r'- ', text, flags=re.MULTILINE)
-    text = re.sub(r'^\s*\d+\.\s+', r'1. ', text, flags=re.MULTILINE)
+    text = re.sub(r"^\s*[-•*]\s+", r"- ", text, flags=re.MULTILINE)
+    text = re.sub(r"^\s*\d+\.\s+", r"1. ", text, flags=re.MULTILINE)
 
     # Add bold (any capitalized words will be turned into bold, refine as needed)
-    text = re.sub(r'\b([A-Z][A-Z]+)\b', r'**\1**', text)
+    text = re.sub(r"\b([A-Z][A-Z]+)\b", r"**\1**", text)
 
     return text
 
+
 def read_pdf(file_path: str) -> str:
-    text = ''
+    text = ""
 
     with open(file_path, "rb") as f:
         encoded_data = f.read()
-
-
 
     try:
         # Use BytesIO to simulate a file in memory
@@ -208,12 +236,13 @@ def read_pdf(file_path: str) -> str:
             for page in pdf.pages:
                 page_text = page.extract_text()
                 if page_text:
-                    text += page_text + '\n'
+                    text += page_text + "\n"
     except Exception as e:
         raise ValueError(f"Failed to read PDF : {str(e)}")
-    
+
     text = convert_to_markdown(text)
     return text.strip()
+
 
 # Convert date string to YYYY-MM-DD format
 def format_to_yyyy_mm_dd(date_str):
@@ -240,6 +269,8 @@ def format_to_yyyy_mm_dd(date_str):
             continue
 
     return None
+
+
 # Function to save extracted resume information into the database
 def save_extracted_resume_info(user, extracted_info):
     try:
@@ -248,76 +279,94 @@ def save_extracted_resume_info(user, extracted_info):
         try:
             user_preferences = UserPreferences.objects.get(user_id=user)
         except User.DoesNotExist:
-            return False, "Cannot save user resume information, user preferences not yet filled"
-        
+            return (
+                False,
+                "Cannot save user resume information, user preferences not yet filled",
+            )
+
         if user_preferences.ai_prediction is True:
             UserDetails.objects.update_or_create(
-            user_id=user,
-            defaults={
-                "first_name": safe_b64encode(extracted_info.get("first_name", "")),
-                "last_name": safe_b64encode(extracted_info.get("last_name", "")),
-                "position": safe_b64encode(extracted_info.get("Job_title", "")),
-                "location": safe_b64encode(extracted_info.get("location", "")),
-                "mobile_number": safe_b64encode(extracted_info.get("telephone", "")),
-                "user_skills": safe_b64encode(json.dumps(extracted_info.get("Skills", []))),
-                "country_code": safe_b64encode(extracted_info.get("country_code", "")),
-                "nationality": safe_b64encode(extracted_info.get("nationality", "")),
-                "english_proficiency": safe_b64encode(extracted_info.get("english_proficiency", "")),
-                "arabic_proficiency": safe_b64encode(extracted_info.get("arabic_proficiency", "")),
-            }
+                user_id=user,
+                defaults={
+                    "first_name": safe_b64encode(extracted_info.get("first_name", "")),
+                    "last_name": safe_b64encode(extracted_info.get("last_name", "")),
+                    "position": safe_b64encode(extracted_info.get("Job_title", "")),
+                    "location": safe_b64encode(extracted_info.get("location", "")),
+                    "mobile_number": safe_b64encode(
+                        extracted_info.get("telephone", "")
+                    ),
+                    "user_skills": safe_b64encode(
+                        json.dumps(extracted_info.get("Skills", []))
+                    ),
+                    "country_code": safe_b64encode(
+                        extracted_info.get("country_code", "")
+                    ),
+                    "nationality": safe_b64encode(
+                        extracted_info.get("nationality", "")
+                    ),
+                    "english_proficiency": safe_b64encode(
+                        extracted_info.get("english_proficiency", "")
+                    ),
+                    "arabic_proficiency": safe_b64encode(
+                        extracted_info.get("arabic_proficiency", "")
+                    ),
+                },
             )
 
         # Save Experiences
-        for exp in extracted_info.get("Experience", []):    
+        for exp in extracted_info.get("Experience", []):
             UserExperience.objects.update_or_create(
-              user_id=user,
-              title=exp.get("title", ""),
-              company=exp.get("company", ""),
-              description=exp.get("description", ""),
-              start_date=format_to_yyyy_mm_dd(exp.get("start_date", None)) ,
-              end_date=format_to_yyyy_mm_dd(exp.get("end_date", None))
+                user_id=user,
+                title=exp.get("title", ""),
+                company=exp.get("company", ""),
+                description=exp.get("description", ""),
+                start_date=format_to_yyyy_mm_dd(exp.get("start_date", None)),
+                end_date=format_to_yyyy_mm_dd(exp.get("end_date", None)),
             )
 
         # Save Projects
         for proj in extracted_info.get("Projects", []):
-          # convert start_date and end_date to YYYY-MM-DD format
+            # convert start_date and end_date to YYYY-MM-DD format
             UserProjects.objects.update_or_create(
-              user_id=user,
-              name=proj.get("name", ""),
-              description=proj.get("description", ""),
-              link=proj.get("link", ""),
-              start_date=format_to_yyyy_mm_dd(proj.get("start_date", "")),
-              end_date=format_to_yyyy_mm_dd(proj.get("end_date", ""))
+                user_id=user,
+                name=proj.get("name", ""),
+                description=proj.get("description", ""),
+                link=proj.get("link", ""),
+                start_date=format_to_yyyy_mm_dd(proj.get("start_date", "")),
+                end_date=format_to_yyyy_mm_dd(proj.get("end_date", "")),
             )
 
-      # Save Education
+        # Save Education
         for edu in extracted_info.get("Education", []):
             UserEducation.objects.update_or_create(
-              user_id=user,
-              institute=edu.get("instituteName", ""),
-              major=edu.get("description", ""),
-              start_date=format_to_yyyy_mm_dd(edu.get("startDate", "")),
-              end_date=format_to_yyyy_mm_dd(edu.get("endDate", "")),
-              grade=edu.get("grade", "")
+                user_id=user,
+                institute=edu.get("instituteName", ""),
+                major=edu.get("description", ""),
+                start_date=format_to_yyyy_mm_dd(edu.get("startDate", "")),
+                end_date=format_to_yyyy_mm_dd(edu.get("endDate", "")),
+                grade=edu.get("grade", ""),
             )
 
         # Save Certifications
         for cert in extracted_info.get("Certifications", []):
             UserCertifications.objects.update_or_create(
-              user_id=user,
-              ceritification_name=cert.get("name", ""),
-              certification_link=cert.get("url", ""),
-              description=cert.get("description", "")
+                user_id=user,
+                ceritification_name=cert.get("name", ""),
+                certification_link=cert.get("url", ""),
+                description=cert.get("description", ""),
             )
-        
+
         return True, "Resume information saved successfully."
-    
+
     except User.DoesNotExist:
         return False, "User not found."
     except Exception as e:
         return False, f"An error occurred: {str(e)}"
 
-def build_prompt_user_preferences(user_details, skills ,  experience , projects, certifications): 
+
+def build_prompt_user_preferences(
+    user_details, skills, experience, projects, certifications
+):
     return f"""
     You are an AI assistant tasked with generating job preferences for a user based on their profile.
     Here is the user's information:
@@ -387,11 +436,6 @@ def build_prompt_user_preferences(user_details, skills ,  experience , projects,
 
     Respond ONLY with a valid JSON object matching this schema.
     """
-
-import json
-import re
-from typing import Any
-
 def extract_valid_json(response_text: str) -> Any:
     if not isinstance(response_text, str):
         return None  # Changed to return None for non-string inputs
@@ -416,6 +460,7 @@ def extract_valid_json(response_text: str) -> Any:
 
     # If nothing worked, return None instead of raising
     return None
+
 
 
 def save_jobs_from_response(user_id, response, is_easy_apply=True):
@@ -480,13 +525,15 @@ def generate_reference(user_id, uploaded_file):
     with open(file_path, "wb") as destination:
         for chunk in uploaded_file.chunks():
             destination.write(chunk)
-    
+
     cv_path = os.path.join(user_folder_name, file_name)
 
     return cv_path  # relative path for reference
 
 
-def generate_report_html(frequency, start_date, now, total_jobs, applied_easy, non_easy_apply_jobs):
+def generate_report_html(
+    frequency, start_date, now, total_jobs, applied_easy, non_easy_apply_jobs
+):
     non_easy_html = ""
     extra_jobs_count = max(0, len(non_easy_apply_jobs) - 5)
     for job in non_easy_apply_jobs[:5]:
@@ -565,6 +612,7 @@ def generate_report_html(frequency, start_date, now, total_jobs, applied_easy, n
     </html>
     """
 
+
 def generate_manual_preferences_email(user_first_name=None):
     greeting = f"Hi {user_first_name}," if user_first_name else "Hi there,"
 
@@ -593,6 +641,7 @@ def generate_manual_preferences_email(user_first_name=None):
     </body>
     </html>
     """
+
 
 def get_user_preferences_form_html():
     return """
@@ -797,9 +846,9 @@ def get_user_preferences_form_html():
 
 def get_jobs_tiltes(user_id):
     """
-    accept user_id  and return a list of jobs tiltes and locations 
-    form the user referecen model 
-    the jobs tiles  as list job from user perferences model 
+    accept user_id  and return a list of jobs tiltes and locations
+    form the user referecen model
+    the jobs tiles  as list job from user perferences model
     """
     try:
         user_preferences = UserPreferences.objects.get(user_id=user_id)
@@ -810,6 +859,7 @@ def get_jobs_tiltes(user_id):
         return job_titles, job_locations, has_jobs, has_locations
     except UserPreferences.DoesNotExist:
         return [], [], False, False
+
 
 def get_user_cv_text(user_id):
     """
@@ -826,7 +876,7 @@ def get_user_cv_text(user_id):
         return f"Error fetching user data: {str(e)}"
 
     lines = []
-    
+
     # User Details
     lines.append("User Details:")
     if user_details:
@@ -838,10 +888,16 @@ def get_user_cv_text(user_id):
         lines.append(f"  Mobile number: {safe_b64decode(user_details.mobile_number)}")
         lines.append(f"  Location: {safe_b64decode(user_details.location)}")
         lines.append(f"  Nationality: {safe_b64decode(user_details.nationality)}")
-        lines.append(f"  English proficiency: {safe_b64decode(user_details.english_proficiency)}")
-        lines.append(f"  Arabic proficiency: {safe_b64decode(user_details.arabic_proficiency)}")
+        lines.append(
+            f"  English proficiency: {safe_b64decode(user_details.english_proficiency)}"
+        )
+        lines.append(
+            f"  Arabic proficiency: {safe_b64decode(user_details.arabic_proficiency)}"
+        )
         try:
-            decoded_skills = json.loads(base64.b64decode(user_details.user_skills).decode())
+            decoded_skills = json.loads(
+                base64.b64decode(user_details.user_skills).decode()
+            )
         except Exception:
             decoded_skills = []
 
@@ -852,8 +908,12 @@ def get_user_cv_text(user_id):
     # User Preferences
     lines.append("\nUser Preferences:")
     if user_preferences:
-        lines.append(f"  Job locations: {', '.join(user_preferences.job_locations) if user_preferences.job_locations else ''}")
-        lines.append(f"  Job titles: {', '.join(user_preferences.job_titles) if user_preferences.job_titles else ''}")
+        lines.append(
+            f"  Job locations: {', '.join(user_preferences.job_locations) if user_preferences.job_locations else ''}"
+        )
+        lines.append(
+            f"  Job titles: {', '.join(user_preferences.job_titles) if user_preferences.job_titles else ''}"
+        )
         lines.append(f"  Current salary: {user_preferences.current_salary}")
         lines.append(f"  Expected salary: {user_preferences.expected_salary}")
         lines.append(f"  Notice period: {user_preferences.notice_period}")
@@ -869,7 +929,9 @@ def get_user_cv_text(user_id):
     lines.append("\nExperience:")
     if experiences.exists():
         for exp in experiences:
-            lines.append(f"  - Title: {exp.title}, Company: {exp.company}, Start: {exp.start_date}, End: {exp.end_date}, Description: {exp.description}")
+            lines.append(
+                f"  - Title: {exp.title}, Company: {exp.company}, Start: {exp.start_date}, End: {exp.end_date}, Description: {exp.description}"
+            )
     else:
         lines.append("  No experience found.")
 
@@ -877,7 +939,9 @@ def get_user_cv_text(user_id):
     lines.append("\nProjects:")
     if projects.exists():
         for proj in projects:
-            lines.append(f"  - Name: {proj.name}, Description: {proj.description}, Link: {proj.link}, Start: {proj.start_date}, End: {proj.end_date}")
+            lines.append(
+                f"  - Name: {proj.name}, Description: {proj.description}, Link: {proj.link}, Start: {proj.start_date}, End: {proj.end_date}"
+            )
     else:
         lines.append("  No projects found.")
 
@@ -885,7 +949,9 @@ def get_user_cv_text(user_id):
     lines.append("\nEducation:")
     if education.exists():
         for edu in education:
-            lines.append(f"  - Institute: {edu.institute}, Major: {edu.major}, Start: {edu.start_date}, End: {edu.end_date}, Grade: {edu.grade}")
+            lines.append(
+                f"  - Institute: {edu.institute}, Major: {edu.major}, Start: {edu.start_date}, End: {edu.end_date}, Grade: {edu.grade}"
+            )
     else:
         lines.append("  No education found.")
 
@@ -893,7 +959,9 @@ def get_user_cv_text(user_id):
     lines.append("\nCertifications:")
     if certifications.exists():
         for cert in certifications:
-            lines.append(f"  - Name: {cert.ceritification_name}, Link: {cert.certification_link}, Description: {cert.description}")
+            lines.append(
+                f"  - Name: {cert.ceritification_name}, Link: {cert.certification_link}, Description: {cert.description}"
+            )
     else:
         lines.append("  No certifications found.")
 
@@ -1071,11 +1139,11 @@ def get_user_cv_text(user_id):
 
 def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True):
     # Set default location to Saudi Arabia if no location provided
-    location = jobs_locations[0] if jobs_locations else 'Saudi Arabia'
-    
+    location = jobs_locations[0] if jobs_locations else "Saudi Arabia"
+
     if not job_titles:
         return None
-    
+
     # Prepare API request
     api_url = "https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search"
     headers = {
@@ -1095,7 +1163,7 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True):
             "under_10_applicants": "true",
             "date_posted": "day",
         }
-        
+
         try:
             response = requests.get(api_url, headers=headers, params=params, timeout=10)
             response.raise_for_status()
@@ -1115,6 +1183,7 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True):
             print(f"Unexpected error for title {title}: {str(e)}")
     
     return results if results else None
+
 
 
 def get_and_save_user_jobs(job_titles, jobs_locations, user):
@@ -1140,6 +1209,7 @@ def get_and_save_user_jobs(job_titles, jobs_locations, user):
         else:
             print("No NON EASY aPPLY jOBS FOUND FOR USER: ", user.email)
             print("Skipping Easy Apply Jobs")
+
 
 def extract_json(input_string):
     json_objects = re.findall(r"\{.*?\}", input_string, re.DOTALL)
@@ -1201,15 +1271,15 @@ def extract_and_save_resume_info(user):
         return check , message 
               
 def generate_user_preferences(user):
-        if not user:
-            return False , "User id required" 
-        try:
-            user_details = UserDetails.objects.filter(user_id=user).first()
-            skills = user_details.user_skills if user_details else []
-            experience = list(UserExperience.objects.filter(user_id=user).values())
-            projects = list(UserProjects.objects.filter(user_id=user).values())
-            certifications = list(UserCertifications.objects.filter(user_id=user).values())
-            prompt = build_prompt_user_preferences(
+    if not user:
+        return False, "User id required"
+    try:
+        user_details = UserDetails.objects.filter(user_id=user).first()
+        skills = user_details.user_skills if user_details else []
+        experience = list(UserExperience.objects.filter(user_id=user).values())
+        projects = list(UserProjects.objects.filter(user_id=user).values())
+        certifications = list(UserCertifications.objects.filter(user_id=user).values())
+        prompt = build_prompt_user_preferences(
             user_details.__dict__ if user_details else {},
             skills,
             experience,
@@ -1238,31 +1308,33 @@ def generate_user_preferences(user):
         except Exception as e:
             return False, f"Error Exception data: {str(e)}"
        
-        return True, "User preferences generated and saved successfully."
+        return True, "User preferences generated and saved successfully.
 
 def automation_pipeline_user(user):
-        if not user:
-            print("user_id required paramter ")
+    if not user:
+        print("user_id required paramter ")
 
-        success, msg = extract_and_save_resume_info(user)
-        if not success:
-            print(f"Failed to extract resume for user {user.id}: {msg}")
-            return
-            
-        # 2. Generate user preferences
-        success, msg = generate_user_preferences(user)
-        if not success:
-            print(f"Failed to generate preferences for user {user.id}: {msg}")
-            return
-        
-        # # 3. Search for jobs (easy apply)
+    success, msg = extract_and_save_resume_info(user)
+    if not success:
+        print(f"Failed to extract resume for user {user.id}: {msg}")
+        return
 
-        job_titles, jobs_locations , job_tilte , job_loc = get_jobs_tiltes(user)
-        if not job_tilte or not job_loc:
-            print("No Titles and locations for user: ", user.email)
-            return
+    # 2. Generate user preferences
+    success, msg = generate_user_preferences(user)
+    if not success:
+        print(f"Failed to generate preferences for user {user.id}: {msg}")
+        return
 
-        get_and_save_user_jobs(job_titles , jobs_locations , user)
+    # # 3. Search for jobs (easy apply)
+
+    job_titles, jobs_locations, job_tilte, job_loc = get_jobs_tiltes(user)
+    if not job_tilte or not job_loc:
+        print("No Titles and locations for user: ", user.email)
+        return
+
+    get_and_save_user_jobs(job_titles, jobs_locations, user)
+
+
 def send_login_error_email(user_email, error_message):
     """
     Sends an HTML email to the user notifying them of a login failure error.
@@ -1308,9 +1380,24 @@ def send_login_error_email(user_email, error_message):
             subject=subject,
             body=html_content,
             to=[user_email],
-            from_email='support@igniteai.ai'
+            from_email="support@igniteai.ai",
         )
         email.content_subtype = "html"
         email.send(fail_silently=False)
     except Exception as e:
         print(f"could not send email {e}")
+
+
+def decode_url_encoded_data(encoded_data):
+    try:
+        from urllib.parse import unquote_plus
+        import base64
+
+        if "%" not in encoded_data and "+" not in encoded_data:
+            return encoded_data
+
+        decoded_text = unquote_plus(encoded_data)
+        return base64.b64encode(decoded_text.encode()).decode()
+    except Exception as e:
+        print(f"Error decoding URL-encoded data: {e}")
+        return None
