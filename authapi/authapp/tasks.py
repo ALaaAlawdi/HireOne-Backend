@@ -22,4 +22,4 @@ def run_job_search_for_all_users():
 
         # Apply For user Jobs In Thread
         Thread(target=get_and_save_user_jobs, args=(job_titles, jobs_locations, user)).start()
-        time.sleep(30) 
+        time.sleep(30)

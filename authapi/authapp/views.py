@@ -13,6 +13,12 @@ import dotenv
 import os
 import json
 import base64
+from .utils import (build_response, openai_chat , generate_reference , 
+                   extract_valid_json , save_jobs_from_response , get_user_cv_text, generate_report_html, 
+                   get_user_preferences_form_html, get_jobs_tiltes ,  extract_and_save_resume_info, generate_user_preferences , automation_pipeline_user , get_jobs_for_user , get_and_save_user_jobs, safe_b64encode, safe_b64decode ,  save_jobs_from_response, generate_report_html, get_user_preferences_form_html, 
+                    get_user_cv_text, send_login_error_email, generate_manual_preferences_email)
+
+from .models import UserFiles, UserPreferences
 import re
 from django.conf import settings
 from django.core.mail import EmailMessage
@@ -693,34 +699,23 @@ class GenerateUserPreferencesView(APIView):
 class JobSearchEasyApplyView(APIView):
     def post(self, request):
         # Get job titles from UserPreferences
-        job_titles, jobs_locations, job_tilte, job_loc = get_jobs_tiltes(request.user)
+        job_titles, jobs_locations , job_tilte , job_loc = get_jobs_tiltes(request.user)
 
-        results = get_jobs_for_user(request.user, job_titles, jobs_locations, True)
-
-        if not isinstance(results, list) or not results:
+        if not job_tilte or not job_loc:
+            print("Missiing Requiremnt for jobs title or job location")
             return build_response(
-                message="No jobs found or invalid response from job search.",
+                message="The user have no job title or job location",
                 status=False,
                 status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST,
+                http_status_code=status.HTTP_400_BAD_REQUEST
             )
 
-        # Save jobs to UserJobs model
-        success, msg = save_jobs_from_response(request.user, results, True)
-        if not success:
-            return build_response(
-                message=msg,
-                status=False,
-                status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST,
-            )
-
+        get_and_save_user_jobs(job_titles=job_titles , jobs_locations=jobs_locations ,user=request.user )
         return build_response(
             message="Job search completed",
             status=True,
             status_code=200,
-            response={"results": results},
-            http_status_code=status.HTTP_200_OK,
+            http_status_code=status.HTTP_200_OK
         )
 
 
