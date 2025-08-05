@@ -86,7 +86,6 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
     email : string email 
     telephone : string telephone
     city : string city
-    location : string location
     birthdate : string
     For linkedin_link and website_links, extract only the raw URLs (e.g., https://www.linkedin.com/in/johndoe ,https://johndoe.com). Do not include the words LinkedIn,website, or Kaggle in the extracted values.
     Job_title
@@ -103,7 +102,7 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
     All Education - Degrees, courses, bootcamps, online certifications, workshops
     All Projects - Personal projects, academic projects, work projects, open source contributions
     All Certifications - Professional certifications, licenses, badges, credentials
-    All Languages - Programming languages and spoken languages with proficiency levels.
+    All Languages - Programming languages
 
     <Resume_start>:
     {resume_text}
@@ -136,7 +135,6 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
       "email": "string",
       "telephone": "string",
       "city": "string",
-      "location": "string",
       "birthdate": "string",
       "linkedin_link": "string",
       "website_link": "string",
@@ -145,9 +143,6 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
       "Gender": "string",
       "Marital_status": "string",
       "Job_title": "string",
-      "english_proficiency": "string",
-      "arabic_proficiency": "string",
-
       "Skills": [
         "string"
       ],
@@ -283,25 +278,17 @@ def save_extracted_resume_info(user, extracted_info):
                     "first_name": safe_b64encode(extracted_info.get("first_name", "")),
                     "last_name": safe_b64encode(extracted_info.get("last_name", "")),
                     "position": safe_b64encode(extracted_info.get("Job_title", "")),
-                    "location": safe_b64encode(extracted_info.get("location", "")),
+                    "location": safe_b64encode("Riyadh, KSA"),
                     "mobile_number": safe_b64encode(
                         extracted_info.get("telephone", "")
                     ),
                     "user_skills": safe_b64encode(
                         json.dumps(extracted_info.get("Skills", []))
                     ),
-                    "country_code": safe_b64encode(
-                        extracted_info.get("country_code", "")
-                    ),
-                    "nationality": safe_b64encode(
-                        extracted_info.get("nationality", "")
-                    ),
-                    "english_proficiency": safe_b64encode(
-                        extracted_info.get("english_proficiency", "")
-                    ),
-                    "arabic_proficiency": safe_b64encode(
-                        extracted_info.get("arabic_proficiency", "")
-                    ),
+                    "country_code": safe_b64encode("+966"),
+                    "nationality": safe_b64encode("Saudi") ,
+                    "english_proficiency":  safe_b64encode("Professional") ,
+                    "arabic_proficiency": safe_b64encode("Native"),
                 },
             )
         except Exception as e:
@@ -1277,11 +1264,12 @@ def extract_and_save_resume_info(user):
 
     try:
         text = read_pdf(full_path)
+        # get the prompt of extract resume
         prompt = build_prompt_resume_extraction(text)
+        # give the prompt to gpt 
         openai_response = openai_chat(prompt)
-        print(openai_response)
+        # paraser the json output
         response_json = extract_valid_json(openai_response)
-        print(response_json)
     except Exception as e:
         return False, f"Failed to extract or parse resume info: {str(e)}"
 
