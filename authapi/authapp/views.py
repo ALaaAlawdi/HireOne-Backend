@@ -13,10 +13,30 @@ import dotenv
 import os
 import json
 import base64
-from .utils import (build_response, openai_chat , generate_reference , 
-                   extract_valid_json , save_jobs_from_response , get_user_cv_text, generate_report_html, 
-                   get_user_preferences_form_html, get_jobs_tiltes ,  extract_and_save_resume_info, generate_user_preferences , automation_pipeline_user , get_jobs_for_user , get_and_save_user_jobs, safe_b64encode, safe_b64decode ,  save_jobs_from_response, generate_report_html, get_user_preferences_form_html, 
-                    get_user_cv_text, send_login_error_email, generate_manual_preferences_email)
+from .utils import (
+    build_response,
+    openai_chat,
+    generate_reference,
+    extract_valid_json,
+    save_jobs_from_response,
+    get_user_cv_text,
+    generate_report_html,
+    get_user_preferences_form_html,
+    get_jobs_tiltes,
+    extract_and_save_resume_info,
+    generate_user_preferences,
+    automation_pipeline_user,
+    get_jobs_for_user,
+    get_and_save_user_jobs,
+    safe_b64encode,
+    safe_b64decode,
+    save_jobs_from_response,
+    generate_report_html,
+    get_user_preferences_form_html,
+    get_user_cv_text,
+    send_login_error_email,
+    generate_manual_preferences_email,
+)
 
 from .models import UserFiles, UserPreferences
 import re
@@ -86,6 +106,7 @@ from .verify_linkedin_credentials import test_linkedin_credentials
 from google_auth_oauthlib.flow import Flow
 from google.oauth2 import id_token
 from google.auth.transport import requests as google_requests
+import time
 
 GOOGLE_SCOPES = settings.GOOGLE_SCOPES
 
@@ -161,6 +182,8 @@ class GoogleSignInView(APIView):
                 f"http://localhost:5173/login?success=false@reason=oauth-callback-missing-state"
             )
 
+        time.sleep(5)
+
         flow = Flow.from_client_config(
             {
                 "web": {
@@ -179,23 +202,24 @@ class GoogleSignInView(APIView):
         flow.fetch_token(code=code)
 
         # The ID token is in flow.credentials.id_token
-        try:
-            idinfo = id_token.verify_oauth2_token(
-                flow.credentials.id_token,
-                google_requests.Request(),
-                settings.GOOGLE_CLIENT_ID,
-            )
-        except ValueError as e:
-            # return build_response(
-            #     message="Invalid ID token.",
-            #     status=False,
-            #     status_code=400,
-            #     response={"error": str(e)},
-            #     http_status_code=status.HTTP_400_BAD_REQUEST,
-            # )
-            return redirect(
-                f"http://localhost:5173/login?success=false@reason={str(e)}"
-            )
+        max_retries = 3
+        retry_delay = 2
+
+        for attempt in range(max_retries):
+            try:
+                idinfo = id_token.verify_oauth2_token(
+                    flow.credentials.id_token,
+                    google_requests.Request(),
+                    settings.GOOGLE_CLIENT_ID,
+                )
+                break  # success
+            except ValueError as e:
+                if attempt < max_retries - 1:
+                    time.sleep(retry_delay)
+                else:
+                    return redirect(
+                        f"http://localhost:5173/login?success=false@reason={str(e)}"
+                    )
 
         # Extract profile info
         email = idinfo["email"]
@@ -699,7 +723,7 @@ class GenerateUserPreferencesView(APIView):
 class JobSearchEasyApplyView(APIView):
     def post(self, request):
         # Get job titles from UserPreferences
-        job_titles, jobs_locations , job_tilte , job_loc = get_jobs_tiltes(request.user)
+        job_titles, jobs_locations, job_tilte, job_loc = get_jobs_tiltes(request.user)
 
         if not job_tilte or not job_loc:
             print("Missiing Requiremnt for jobs title or job location")
@@ -707,15 +731,17 @@ class JobSearchEasyApplyView(APIView):
                 message="The user have no job title or job location",
                 status=False,
                 status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST
+                http_status_code=status.HTTP_400_BAD_REQUEST,
             )
 
-        get_and_save_user_jobs(job_titles=job_titles , jobs_locations=jobs_locations ,user=request.user )
+        get_and_save_user_jobs(
+            job_titles=job_titles, jobs_locations=jobs_locations, user=request.user
+        )
         return build_response(
             message="Job search completed",
             status=True,
             status_code=200,
-            http_status_code=status.HTTP_200_OK
+            http_status_code=status.HTTP_200_OK,
         )
 
 
@@ -1300,7 +1326,7 @@ class UpdateUserPrefrencesFromWebView(APIView):
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
 
-        preferences = UserPreferences.objects.get(user_id=user)
+        preferences = UserPreferences.objects.filter(user_id=user).first()
         if not preferences:
             return build_response(
                 message="Form data not found",

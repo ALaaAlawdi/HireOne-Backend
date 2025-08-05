@@ -277,14 +277,6 @@ def save_extracted_resume_info(user, extracted_info):
 
         # Save UserDetails (update or create)
         try:
-            user_preferences = UserPreferences.objects.get(user_id=user)
-        except User.DoesNotExist:
-            return (
-                False,
-                "Cannot save user resume information, user preferences not yet filled",
-            )
-
-        if user_preferences.ai_prediction is True:
             UserDetails.objects.update_or_create(
                 user_id=user,
                 defaults={
@@ -312,6 +304,8 @@ def save_extracted_resume_info(user, extracted_info):
                     ),
                 },
             )
+        except Exception as e:
+            print(f"Failed to save UserDetails: {e}")
 
         # Save Experiences
         for exp in extracted_info.get("Experience", []):
@@ -372,16 +366,16 @@ def build_prompt_user_preferences(
     Here is the user's information:
 
     User Details:
-    {safe_b64decode(user_details.first_name)}
-    {safe_b64decode(user_details.last_name)}
-    {safe_b64decode(user_details.position)}
-    {safe_b64decode(user_details.country_code)}
-    {safe_b64decode(user_details.mobile_number)}
-    {safe_b64decode(user_details.location)}
-    {safe_b64decode(user_details.nationality)}
-    {safe_b64decode(user_details.english_proficiency)}
-    {safe_b64decode(user_details.arabic_proficiency)}
-    {json.loads(base64.b64decode(user_details.user_skills).decode())}
+    {safe_b64decode(user_details.first_name if user_details.first_name else "")}
+    {safe_b64decode(user_details.last_name if user_details.last_name else "")}
+    {safe_b64decode(user_details.position if user_details.position else "")}
+    {safe_b64decode(user_details.country_code if user_details.country_code else "")}
+    {safe_b64decode(user_details.mobile_number if user_details.mobile_number else "")}
+    {safe_b64decode(user_details.location if user_details.location else "")}
+    {safe_b64decode(user_details.nationality if user_details.nationality else "")}
+    {safe_b64decode(user_details.english_proficiency if user_details.english_proficiency else "")}
+    {safe_b64decode(user_details.arabic_proficiency if user_details.arabic_proficiency else "")}
+    {json.loads(base64.b64decode(skills).decode())}
 
     Skills:
     {skills}
@@ -436,13 +430,17 @@ def build_prompt_user_preferences(
 
     Respond ONLY with a valid JSON object matching this schema.
     """
+
+
 def extract_valid_json(response_text: str) -> Any:
     if not isinstance(response_text, str):
         return None  # Changed to return None for non-string inputs
 
     # Remove markdown code block markers
     if "```" in response_text:
-        response_text = re.sub(r"```json|```", "", response_text, flags=re.IGNORECASE).strip()
+        response_text = re.sub(
+            r"```json|```", "", response_text, flags=re.IGNORECASE
+        ).strip()
 
     # Try full parse first
     try:
@@ -451,7 +449,7 @@ def extract_valid_json(response_text: str) -> Any:
         pass
 
     # Find all potential JSON objects (non-greedy)
-    json_candidates = re.findall(r'\{.*?\}', response_text, flags=re.DOTALL)
+    json_candidates = re.findall(r"\{.*?\}", response_text, flags=re.DOTALL)
     for candidate in json_candidates:
         try:
             return json.loads(candidate)
@@ -460,7 +458,6 @@ def extract_valid_json(response_text: str) -> Any:
 
     # If nothing worked, return None instead of raising
     return None
-
 
 
 def save_jobs_from_response(user_id, response, is_easy_apply=True):
@@ -479,33 +476,37 @@ def save_jobs_from_response(user_id, response, is_easy_apply=True):
     for result in results:
         jobs_data = result.get("jobs", {}).get("data", {}).get("jobs", [])
         for job in jobs_data:
-            job_url = job.get('job_url',"")
+            job_url = job.get("job_url", "")
 
             if not job_url:
                 continue
-            
+
             if UserJobs.objects.filter(user_id=user_id, job_url=job_url).exists():
                 continue  # skip duplicates
 
             try:
-                UserJobs.objects.create(
+                user_jobs = UserJobs.objects.create(
                     user_id=user_id,
                     job_title=job.get("job_title", ""),
                     company_name=job.get("company", ""),
                     company_url=job.get("company_url", ""),
                     location=job.get("location", ""),
                     job_url=job_url,
-                    work_type=job.get("work_type") or "unknown", 
+                    work_type=job.get("work_type") or "unknown",
                     posted_at=job.get("posted_at", ""),
                     salary=job.get("salary") or "",
                     description=job.get("description", ""),
-                    is_easy_apply=job.get("is_easy_apply", is_easy_apply ),
-                    created_at = job.get("created_at" , ""),
-                    status="pending"
+                    is_easy_apply=job.get("is_easy_apply", is_easy_apply),
+                    created_at=job.get("created_at", ""),
                 )
+                if user_jobs.is_easy_apply is False:
+                    user_jobs.status = "direct apply"
+                else:
+                    user_jobs.status = "pending"
+                user_jobs.save()
                 jobs_saved += 1
             except Exception as e:
-             print(f"Failed to save job {job_url}: {e}")
+                print(f"Failed to save job {job_url}: {e}")
 
     return True, f"{jobs_saved} jobs saved for user {user_id}."
 
@@ -1137,7 +1138,7 @@ def get_user_cv_text(user_id):
     return "\n".join(lines)
 
 
-def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True):
+def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True, first_time=False):
     # Set default location to Saudi Arabia if no location provided
     location = jobs_locations[0] if jobs_locations else "Saudi Arabia"
 
@@ -1147,11 +1148,15 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True):
     # Prepare API request
     api_url = "https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search"
     headers = {
-        'x-rapidapi-key': os.getenv('api_key'),
-        'x-rapidapi-host': "linkedin-jobs-data-api.p.rapidapi.com"
+        "x-rapidapi-key": os.getenv("api_key"),
+        "x-rapidapi-host": "linkedin-jobs-data-api.p.rapidapi.com",
     }
-    
+
     results = []
+    if first_time:
+        date_posted = "week"
+    else:
+        date_posted = "day"
 
     # Loop through all job titles
     for title in job_titles:
@@ -1161,7 +1166,7 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True):
             "page_number": 1,
             "easy_apply": easy_apply,
             "under_10_applicants": "true",
-            "date_posted": "day",
+            "date_posted": date_posted,
         }
 
         try:
@@ -1171,44 +1176,55 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True):
             jobs = data.get("jobs", data)
 
             if jobs:
-                results.append({
-                    "title": title,
-                    "jobs": jobs
-                })
+                results.append({"title": title, "jobs": jobs})
 
             print(f"Successfully fetched jobs for title: {title}")
         except requests.exceptions.HTTPError as e:
             print(f"HTTP error for title {title}: {str(e)}")
         except Exception as e:
             print(f"Unexpected error for title {title}: {str(e)}")
-    
+
     return results if results else None
 
 
-
 def get_and_save_user_jobs(job_titles, jobs_locations, user):
-    #Call API for easy apply
-        results = get_jobs_for_user(job_titles=job_titles, jobs_locations=jobs_locations, easy_apply="true")
-        print(results)
-        if results:
-            #Save Jobs in Database
-            success, msg = save_jobs_from_response(user, results, is_easy_apply="true")
-            if not success:
-                print("Could not save jobs in db for user: ", user.email)
-        else:
-            print("No EASY aPPLY jOBS FOOUND FOR USER: ", user.email, "The message returned is: No Jobs")
-            print("Skipping Easy Apply Jobs")
-        
-        #Call API for easy apply
-        results_for_non_easy_apply = get_jobs_for_user(job_titles=job_titles, jobs_locations=jobs_locations, easy_apply="false")
-        if results_for_non_easy_apply:
-            #Save non Easy apply to database
-            non_easy_apply_success, msg_non_easy_apply = save_jobs_from_response(user, results_for_non_easy_apply, is_easy_apply="false")
-            if not non_easy_apply_success:
-                print("Could not save non Easy Apply jobs in db for user: ", user.email, "The message returned is: ", msg_non_easy_apply)
-        else:
-            print("No NON EASY aPPLY jOBS FOUND FOR USER: ", user.email)
-            print("Skipping Easy Apply Jobs")
+    # Call API for easy apply
+    results = get_jobs_for_user(
+        job_titles=job_titles, jobs_locations=jobs_locations, easy_apply="true"
+    )
+    print(results)
+    if results:
+        # Save Jobs in Database
+        success, msg = save_jobs_from_response(user, results, is_easy_apply="true")
+        if not success:
+            print("Could not save jobs in db for user: ", user.email)
+    else:
+        print(
+            "No EASY aPPLY jOBS FOOUND FOR USER: ",
+            user.email,
+            "The message returned is: No Jobs",
+        )
+        print("Skipping Easy Apply Jobs")
+
+    # Call API for easy apply
+    results_for_non_easy_apply = get_jobs_for_user(
+        job_titles=job_titles, jobs_locations=jobs_locations, easy_apply="false"
+    )
+    if results_for_non_easy_apply:
+        # Save non Easy apply to database
+        non_easy_apply_success, msg_non_easy_apply = save_jobs_from_response(
+            user, results_for_non_easy_apply, is_easy_apply="false"
+        )
+        if not non_easy_apply_success:
+            print(
+                "Could not save non Easy Apply jobs in db for user: ",
+                user.email,
+                "The message returned is: ",
+                msg_non_easy_apply,
+            )
+    else:
+        print("No NON EASY aPPLY jOBS FOUND FOR USER: ", user.email)
+        print("Skipping Easy Apply Jobs")
 
 
 def extract_json(input_string):
@@ -1224,10 +1240,11 @@ def extract_json(input_string):
             print(f"Error decoding JSON: {e} | JSON string: {json_str}")
     return extracted_jsons
 
+
 def extract_single_json(input_string):
     cleaned = re.sub(r"```json|```", "", input_string, flags=re.IGNORECASE).strip()
     match = re.search(r"\{.*?\}", cleaned, re.DOTALL)
-    
+
     try:
         if match:
             json_string = match.group()
@@ -1241,35 +1258,40 @@ def extract_single_json(input_string):
         print(f"Error decoding JSON: {e} | JSON string: {json_string}")
         return None
 
+
 def extract_and_save_resume_info(user):
-        if not user:
-            return False , "User id required" 
-            
-        user_file = UserFiles.objects.filter(user_id=user).first()
-        if not user_file:
-            return False , "No Resume file found for user"
+    if not user:
+        return False, "User id required"
 
-        file_path = user_file.resumePath
-        if not file_path:
-            return False, "Resume file path is empty"
+    user_file = UserFiles.objects.filter(user_id=user).first()
+    if not user_file:
+        return False, "No Resume file found for user"
 
-        # Always join with MEDIA_ROOT
-        full_path = os.path.join(settings.MEDIA_ROOT, file_path)
-        print(f"[INFO] Full resume path: {full_path}")
-       
-        try:
-            text = read_pdf(full_path)
-            prompt = build_prompt_resume_extraction(text)
-            openai_response = openai_chat(prompt)
+    file_path = user_file.resumePath
+    if not file_path:
+        return False, "Resume file path is empty"
 
-            response_json = extract_valid_json(openai_response)
-        except Exception as e :
-            return False , f"Failed to extract or parse resume info: {str(e)}"
-        if not response_json:
-            return False , "Failed to extract json"
-        check, message = save_extracted_resume_info(user, response_json)
-        return check , message 
-              
+    # Always join with MEDIA_ROOT
+    full_path = os.path.join(settings.MEDIA_ROOT, file_path)
+    print(f"[INFO] Full resume path: {full_path}")
+
+    try:
+        text = read_pdf(full_path)
+        prompt = build_prompt_resume_extraction(text)
+        openai_response = openai_chat(prompt)
+        print(openai_response)
+        response_json = extract_valid_json(openai_response)
+        print(response_json)
+    except Exception as e:
+        return False, f"Failed to extract or parse resume info: {str(e)}"
+
+    if not response_json:
+        return False, "Failed to extract json"
+
+    check, message = save_extracted_resume_info(user, response_json)
+    return check, message
+
+
 def generate_user_preferences(user):
     if not user:
         return False, "User id required"
@@ -1280,35 +1302,37 @@ def generate_user_preferences(user):
         projects = list(UserProjects.objects.filter(user_id=user).values())
         certifications = list(UserCertifications.objects.filter(user_id=user).values())
         prompt = build_prompt_user_preferences(
-            user_details.__dict__ if user_details else {},
+            user_details if user_details else {},
             skills,
             experience,
             projects,
-            certifications)
-            gpt_response = openai_chat(prompt)
-            preferences = extract_valid_json(gpt_response)
-            if not preferences:
-                return False , "Failed to extract Json from response"
-            
-            UserPreferences.objects.update_or_create(
-                user_id=user,
-                defaults={
-                    "job_locations": ["Saudi Arabia"],
-                    "job_titles": preferences.get("job_titles", []),
-                    "current_salary": preferences.get("current_salary", 0),
-                    "expected_salary": preferences.get("expected_salary", 0),
-                    "notice_period": preferences.get("notice_period", ""),
-                    "headline": preferences.get("headline", ""),
-                    "cover_letter": preferences.get("cover_letter", ""),
-                    "summary": preferences.get("summary", ""),
-                    "ai_prediction": preferences.get("ai_prediction", True),
-                    "total_experience": preferences.get("total_experience", "")
-                }
-            )
-        except Exception as e:
-            return False, f"Error Exception data: {str(e)}"
-       
-        return True, "User preferences generated and saved successfully.
+            certifications,
+        )
+        gpt_response = openai_chat(prompt)
+        preferences = extract_valid_json(gpt_response)
+        if not preferences:
+            return False, "Failed to extract Json from response"
+
+        UserPreferences.objects.update_or_create(
+            user_id=user,
+            defaults={
+                "job_locations": ["Saudi Arabia"],
+                "job_titles": preferences.get("job_titles", []),
+                "current_salary": preferences.get("current_salary", 0),
+                "expected_salary": preferences.get("expected_salary", 0),
+                "notice_period": preferences.get("notice_period", ""),
+                "headline": preferences.get("headline", ""),
+                "cover_letter": preferences.get("cover_letter", ""),
+                "summary": preferences.get("summary", ""),
+                "ai_prediction": preferences.get("ai_prediction", True),
+                "total_experience": preferences.get("total_experience", ""),
+            },
+        )
+    except Exception as e:
+        return False, f"Error Exception data: {str(e)}"
+
+    return True, "User preferences generated and saved successfully."
+
 
 def automation_pipeline_user(user):
     if not user:
