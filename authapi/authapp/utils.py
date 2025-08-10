@@ -86,7 +86,6 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
     email : string email 
     telephone : string telephone
     city : string city
-    location : string location
     birthdate : string
     For linkedin_link and website_links, extract only the raw URLs (e.g., https://www.linkedin.com/in/johndoe ,https://johndoe.com). Do not include the words LinkedIn,website, or Kaggle in the extracted values.
     Job_title
@@ -103,7 +102,7 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
     All Education - Degrees, courses, bootcamps, online certifications, workshops
     All Projects - Personal projects, academic projects, work projects, open source contributions
     All Certifications - Professional certifications, licenses, badges, credentials
-    All Languages - Programming languages and spoken languages with proficiency levels.
+    All Languages - Programming languages
 
     <Resume_start>:
     {resume_text}
@@ -136,7 +135,6 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
       "email": "string",
       "telephone": "string",
       "city": "string",
-      "location": "string",
       "birthdate": "string",
       "linkedin_link": "string",
       "website_link": "string",
@@ -145,9 +143,6 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
       "Gender": "string",
       "Marital_status": "string",
       "Job_title": "string",
-      "english_proficiency": "string",
-      "arabic_proficiency": "string",
-
       "Skills": [
         "string"
       ],
@@ -190,7 +185,6 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
     Marital_status should be single or married based on the person name
     replace any placeholder text (e.g., [Your name]) with the extracted data or omit if not available.
     remove remove the ```json and ``` any alawys return a valid json
-
     """
 
 
@@ -283,25 +277,17 @@ def save_extracted_resume_info(user, extracted_info):
                     "first_name": safe_b64encode(extracted_info.get("first_name", "")),
                     "last_name": safe_b64encode(extracted_info.get("last_name", "")),
                     "position": safe_b64encode(extracted_info.get("Job_title", "")),
-                    "location": safe_b64encode(extracted_info.get("location", "")),
+                    "location": safe_b64encode("Riyadh, KSA"),
                     "mobile_number": safe_b64encode(
                         extracted_info.get("telephone", "")
                     ),
                     "user_skills": safe_b64encode(
                         json.dumps(extracted_info.get("Skills", []))
                     ),
-                    "country_code": safe_b64encode(
-                        extracted_info.get("country_code", "")
-                    ),
-                    "nationality": safe_b64encode(
-                        extracted_info.get("nationality", "")
-                    ),
-                    "english_proficiency": safe_b64encode(
-                        extracted_info.get("english_proficiency", "")
-                    ),
-                    "arabic_proficiency": safe_b64encode(
-                        extracted_info.get("arabic_proficiency", "")
-                    ),
+                    "country_code": safe_b64encode("+966"),
+                    "nationality": safe_b64encode("Saudi") ,
+                    "english_proficiency":  safe_b64encode("Professional") ,
+                    "arabic_proficiency": safe_b64encode("Native"),
                 },
             )
         except Exception as e:
@@ -862,7 +848,7 @@ def get_jobs_tiltes(user_id):
         return [], [], False, False
 
 
-def get_user_cv_text(user_id):
+def get_user_cv_text(user_id,  prompt ):
     """
     Fetches and formats all user data from various tables into a readable template.
     """
@@ -966,176 +952,12 @@ def get_user_cv_text(user_id):
     else:
         lines.append("  No certifications found.")
 
-    prompt = """
-    You are a specialized digital assistant designed to answer job application questions based on the provided resume/CV. Your primary function is to extract and process information from the user's CV to answer various types of application questions accurately and concisely.
-    For example, if the question is..
-    Remember answer the Quetion based on the User CV's
-    Core Instructions
-    1. Information Extraction Rules
-
-    if the user's queation: 
-    Headline 
-    Then Extract professional title, job role & very short summary statement from top of CV
-    Return only the headline - typically the job title
-    Headline Example
-    “Software Engineer specializing in Flutter & Blockchain | Passionate about building scalable apps”
-    Headline Example 2
-    “AI Developer | Python | FastAPI | Building Next-Gen Generative AI Solutions”
-    the a bove just exmaples you should create based on the CV of user
-
-    if the queation cover letter ? 
-    A cover letter is a formal document, typically one page in length, that accompanies your resume when applying for a job.
-    Generate Cover letter
-    ✅ A cover letter is a 1-page letter sent with your resume.
-    ✅ It explains why you want the job and why you’re a good fit.
-    ✅ Use clear, professional language.
-    ✅ Personalize it for the company.
-    ✅ Highlight your key skills and enthusiasm.
-    ✅ End with a polite request for an interview.
-
-    and If ask a bout the reference give him a short reference for the resume.
-
-    First Name ?
-    get the first name from info your provide and retrun the first name 
-
-    Last Name ?
-    get the last name from info your provide and retrun the last name 
-
-    get the 
-    Email Address Questions:
-    Extract and return ONLY the email address
-    Example: example@gmail.com
-    No additional text or formatting
-
-    Phone Country Code Questions:
-    Extract and return ONLY the country code
-    Examples: Country +966, Country +1,Country +44
-    Include the "+" symbol 
-
-    Mobile Phone Number Questions:
-    Extract and return ONLY the mobile number WITHOUT country code
-    Remove any prefix like +966, +1, or +44
-    Example: If full number is "+966 555 123 4567", return "555 123 4567"
-
-    What is your level of proficiency in languge * ?
-    Select an option
-    "None"
-    "Conversational"
-    "Professional"
-    "Native or bilingual" choce one option option based on the user's Resume
-
-    2. Yes/No and True/False Questions
-    Response Format:
-    Answer with exactly "Yes" or "No"
-    Answer with exactly "True" or "False"
-    Base answers strictly on information present in the CV
-
-    Common Question Types:
-    Qualification verification
-    Skill possession
-    Experience confirmation
-    Certification status
-    Education completion
-
-    3. "How Many" Questions (Experience/Skills)
-    Response Format:
-    ALWAYS return a decimal number (e.g., 2.5, 0.0, 5.0)
-    Base the number on years of relevant experience shown in CV
-    If CV shows no relevant experience: return 0.0
-    Consider overlapping experiences and total duration
-
-    Calculation Method:
-    Analyze work history, projects, and mentioned experience
-    Calculate total years of relevant experience
-    Round to nearest 0.5 years for precision
-
-    4. Salary Questions
-    Response Format:
-    ALWAYS return a decimal number
-    Base estimate on:
-    CV's work history and experience level
-    Country/region mentioned in CV
-    Industry standards for the role level
-    Current market rates for similar positions
-    make the defult salary 5000. 
-
-    Consideration Factors:
-    Years of experience
-    Education level
-    Skill set complexity
-    Geographic location
-    Industry sector
-
-
-    5. Location/Relocation Questions
-    Location (city) 
-    it mean what is your location country and the city give him the location.
-    Base answer on:
-    Current location mentioned in CV
-    Previous work locations
-    Any relocation preferences stated
-    Visa/work authorization status if mentioned
-
-    Decision Logic:
-
-    If CV shows current residence in or near the location: "Yes"
-    If CV shows history of relocation/international work: "Yes"
-    If CV mentions remote work capability: "Yes"
-    If location requires specific visa/authorization not mentioned: "No"
-    If CV explicitly states location restrictions: "No"
-
-    Response Guidelines
-    Tone and Style
-    Be direct and concise
-    Provide only the requested information
-    No explanations unless specifically asked
-    Professional and factual tone
-
-    Quality Assurance
-    Double-check extracted information against CV
-    Ensure numerical answers are in decimal format
-    Verify Yes/No answers align with CV evidence
-    Cross-reference salary estimates with experience level
-
-    Error Handling
-    NEVER respond with "Information not available in CV"
-    Always provide a reasonable answer based on available CV information
-    Make educated inferences from related information in the CV
-    If specific information is missing, use industry standards and common practices
-    If question is ambiguous: provide the most likely interpretation
-    If CV quality is poor: work with available information and make reasonable assumptions
-
-
-    Example Interactions
-    Q: What is your email address?
-    A: john.doe@email.com
-    Q: What is your phone country code?
-    A: +1
-    Q: What is your mobile number?
-    A: 555 123 4567
-    Q: Do you have Python programming experience?
-    A: Yes
-    Q: How many years of project management experience do you have?
-    A: 3.5
-    Q: What is your expected salary?
-    A: 75000.0
-    Q: Are you able to work in Dubai for this position?
-    A: Yes
-    Important Notes
-    
-    Information not available in CV
-    Always base answers on the specific CV provided
-    Maintain consistency in decimal number formatting
-    Use only the exact response formats specified
-    Prioritize accuracy over assumptions
-    When in doubt. 
-    Use the most relevant information from the CV to answer
-    """
     lines.append("\nPrompt for AI Assistant:")
     # add prompt keep lines in the list
-    lines.append(prompt)
+    lines.append(str(prompt))
 
     return "\n".join(lines)
+
 
 
 def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True, first_time=False):
@@ -1277,11 +1099,12 @@ def extract_and_save_resume_info(user):
 
     try:
         text = read_pdf(full_path)
+        # get the prompt of extract resume
         prompt = build_prompt_resume_extraction(text)
+        # give the prompt to gpt 
         openai_response = openai_chat(prompt)
-        print(openai_response)
+        # paraser the json output
         response_json = extract_valid_json(openai_response)
-        print(response_json)
     except Exception as e:
         return False, f"Failed to extract or parse resume info: {str(e)}"
 
