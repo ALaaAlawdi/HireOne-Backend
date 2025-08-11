@@ -7,6 +7,7 @@ urlpatterns = [
     path("google/callback/", GoogleSignInView.as_view(), name="google-callback"),
     path("signup/", UserSignupView.as_view(), name="signup"),
     path("login/", UserLoginView.as_view(), name="login"),
+    path("email/", GetUserEmailView.as_view(), name="email"),
     path("change_password/", ChangePasswordView.as_view(), name="change_password"),
     path(
         "accounts/", UserLinkedInAccountView.as_view(), name="user-linkedin-credentials"

@@ -107,7 +107,7 @@ from google_auth_oauthlib.flow import Flow
 from google.oauth2 import id_token
 from google.auth.transport import requests as google_requests
 import time
-from .prompts import getAIPredictionPrompt , getPromptAnswerFromCV
+from .prompts import getAIPredictionPrompt, getPromptAnswerFromCV
 
 
 GOOGLE_SCOPES = settings.GOOGLE_SCOPES
@@ -400,6 +400,26 @@ class ChangePasswordView(APIView):
             status_code=200,
             http_status_code=status.HTTP_200_OK,
         )
+
+
+class GetUserEmailView(APIView):
+    def get(self, request):
+        try:
+            return build_response(
+                message="User email retrieved successfully",
+                status=True,
+                status_code=200,
+                response={"email": request.user.email},
+                http_status_code=status.HTTP_200_OK,
+            )
+        except Exception as e:
+            return build_response(
+                message="Failed to retrieve user email",
+                status=False,
+                status_code=500,
+                response={"error": str(e)},
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
 
 class UserLinkedInAccountView(APIView):
@@ -1505,17 +1525,17 @@ class ChatbotAPIView(APIView):
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
-        
+
         user_pref = UserPreferences.objects.filter(user_id=request.user.id).first()
         ai_prediction = user_pref.ai_prediction
-        
+
         user_cv_text = None
         if ai_prediction:
-            user_cv_text = get_user_cv_text(user_id,  getAIPredictionPrompt() )
+            user_cv_text = get_user_cv_text(user_id, getAIPredictionPrompt())
         else:
-            user_cv_text = get_user_cv_text(user_id,  getPromptAnswerFromCV())
+            user_cv_text = get_user_cv_text(user_id, getPromptAnswerFromCV())
         # Get user CV/profile text
-        
+
         if not user_cv_text:
             return build_response(
                 message="User CV not found or empty",
@@ -1523,15 +1543,15 @@ class ChatbotAPIView(APIView):
                 status_code=404,
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
-        # Build the prompt 
-        prompt = ( 
+        # Build the prompt
+        prompt = (
             f"{user_cv_text}\n\n"
             "Remember answer the Quetion based on the User CV's\n"
             f"\n\nQuestion: {question}\n"
             "Answer in JSON format with the key 'answer'.\n"
             'Output as:  {"answer": { "string" }}'
-        ) 
-        # Get answer from OpenAI 
+        )
+        # Get answer from OpenAI
         try:
             answer = openai_chat(prompt)
             # validate the answer format
