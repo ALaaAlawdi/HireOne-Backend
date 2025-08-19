@@ -103,6 +103,7 @@ DATABASES = {
         "PASSWORD": DATABASE_PASSWORD,
         "HOST": DATABASE_HOST,
         "PORT": DATABASE_PORT,
+        "CONN_MAX_AGE": 60,
     }
 }
 
@@ -183,7 +184,8 @@ CELERY_BEAT_SCHEDULE = {
     # "apply_for_user_jobs_every_two_hours": {
     #     "task": "authapp.tasks.run_single_scraper",
     #     # "schedule" : crontab(minute=0, hour="7, 9, 11, 13, 15, 17")
-    #     "schedule": crontab(minute="*/5"),
+    #     "schedule": 30,
+    #     # "schedule": crontab(minute="*/5"),
     # },
 }
 

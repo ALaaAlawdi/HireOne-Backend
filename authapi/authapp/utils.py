@@ -277,7 +277,7 @@ def save_extracted_resume_info(user, extracted_info):
                     "first_name": safe_b64encode(extracted_info.get("first_name", "")),
                     "last_name": safe_b64encode(extracted_info.get("last_name", "")),
                     "position": safe_b64encode(extracted_info.get("Job_title", "")),
-                    "location": safe_b64encode("Riyadh, KSA"),
+                    "location": safe_b64encode("Riyadh, Saudi Arabia"),
                     "mobile_number": safe_b64encode(
                         extracted_info.get("telephone", "")
                     ),
@@ -400,7 +400,7 @@ def build_prompt_user_preferences(
     Now the total experience is to be calaculated by adding the total jobs user has accomplished
     User Experience
     You also have to keep the user projects in mind and write job titles to search accordingly
-    Here are some of users projects Generate 20 job tiltes 
+    Here are some of users projects Generate only five job tiltes 
 
     Based on this information, generate a JSON object with the following fields:
     - job_locations: only Saudi Arabia add.
@@ -446,7 +446,7 @@ def extract_valid_json(response_text: str) -> Any:
     return None
 
 
-def save_jobs_from_response(user_id, response, is_easy_apply=True):
+def save_jobs_from_response(user_id, response, is_easy_apply="true"):
     """
     Save jobs from the given response (list or dict) into the UserJobs table for the given user_id.
     """
@@ -519,27 +519,63 @@ def generate_reference(user_id, uploaded_file):
 
 
 def generate_report_html(
-    frequency, start_date, now, total_jobs, applied_easy, non_easy_apply_jobs
+    frequency, start_date, now, total_jobs, applied_easy, non_easy_apply_jobs, report_type
 ):
     non_easy_html = ""
-    extra_jobs_count = max(0, len(non_easy_apply_jobs) - 5)
-    for job in non_easy_apply_jobs[:5]:
-        non_easy_html += f"""
-            <li style="margin-bottom: 10px;">
-                <strong>{job.job_title}</strong> at <em>{job.company_name}</em><br>
-                <a href="{job.job_url}" style="color: #0056b3; text-decoration: none;" target="_blank">{job.job_url}</a>
-            </li>
-        """
+    if report_type == "full" :
+        for job in non_easy_apply_jobs[:5]:
+            non_easy_html += f"""
+                <li style="margin-bottom: 10px;">
+                    <strong>{job.job_title}</strong> at <em>{job.company_name}</em><br>
+                    <a href="{job.job_url}" style="color: #0056b3; text-decoration: none;" target="_blank">{job.job_url}</a>
+                </li>
+            """
 
-    if extra_jobs_count > 0:
-        non_easy_html += "</ul>"  # close the list early
-        non_easy_html += f"""
+    # HTML template
+    extra_section = ""
+    if report_type == "full" and len(non_easy_apply_jobs) > 5:
+        extra_section = f"""
             <div style="text-align: left; margin-top: 20px;">
                 <a href="https://your-frontend-url.com/full-non-easy-list"
                 style="display: inline-block; padding: 8px 16px; background-color: #e0e0e0; border-radius: 20px; color: #0056b3; font-weight: bold; text-decoration: none;"
                 target="_blank">
                     Show more
                 </a>
+            </div>
+        """
+
+    # Core stats
+    stats_html = f"""
+        <table style="width: 100%; border-collapse: collapse; font-size: 16px;">
+            <thead>
+                <tr style="background-color: #eef2f7;">
+                    <th style="text-align: left; padding: 12px; border-bottom: 2px solid #ccc;">Metric</th>
+                    <th style="text-align: right; padding: 12px; border-bottom: 2px solid #ccc;">Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="padding: 12px; border-top: 1px solid #eee;">Total Matched Jobs</td>
+                    <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;"><strong>{total_jobs}</strong></td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px; border-top: 1px solid #eee;">Applied Jobs</td>
+                    <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;"><strong>{applied_easy}</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    """
+
+    # Only include detailed jobs if full report
+    non_easy_section = ""
+    if report_type == "full":
+        non_easy_section = f"""
+            <div style="margin-top: 40px;">
+                <h3 style="font-size: 18px; color: #0056b3; border-bottom: 1px solid #ccc; padding-bottom: 8px;">🚫 Non–Easy Apply Jobs</h3>
+                <ul style="padding-left: 20px; font-size: 15px; color: #444;">
+                    {non_easy_html}
+                </ul>
+                {extra_section}
             </div>
         """
 
@@ -561,34 +597,8 @@ def generate_report_html(
                     <span style="color: #222;">{start_date.strftime('%Y-%m-%d')}</span> to
                     <span style="color: #222;">{now.strftime('%Y-%m-%d')}</span>
                 </p>
-
-                <table style="width: 100%; border-collapse: collapse; font-size: 16px;">
-                    <thead>
-                        <tr style="background-color: #eef2f7;">
-                            <th style="text-align: left; padding: 12px; border-bottom: 2px solid #ccc;">Metric</th>
-                            <th style="text-align: right; padding: 12px; border-bottom: 2px solid #ccc;">Value</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td style="padding: 12px; border-top: 1px solid #eee;">Total Matched Jobs</td>
-                            <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;"><strong>{total_jobs}</strong></td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 12px; border-top: 1px solid #eee;">Applied Jobs</td>
-                            <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;">
-                                <strong>{applied_easy}</strong> <span style="color: #888;"></span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <div style="margin-top: 40px;">
-                    <h3 style="font-size: 18px; color: #0056b3; border-bottom: 1px solid #ccc; padding-bottom: 8px;">🚫 Non–Easy Apply Jobs</h3>
-                    <ul style="padding-left: 20px; font-size: 15px; color: #444;">
-                        {non_easy_html}
-                    </ul>
-                </div>
+                {stats_html}
+                {non_easy_section}
             </div>
 
             <div style="background-color: #f6f8fb; padding: 20px; text-align: center; font-size: 13px; color: #999;">
@@ -598,7 +608,6 @@ def generate_report_html(
     </body>
     </html>
     """
-
 
 def generate_manual_preferences_email(user_first_name=None):
     greeting = f"Hi {user_first_name}," if user_first_name else "Hi there,"
@@ -960,14 +969,14 @@ def get_user_cv_text(user_id,  prompt ):
 
 
 
-def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True, first_time=False):
+def get_jobs_for_user(jobs_locations, job_titles, easy_apply="true"):
     # Set default location to Saudi Arabia if no location provided
-    location = jobs_locations[0] if jobs_locations else "Saudi Arabia"
-
     if not job_titles:
         return None
 
     # Prepare API request
+
+    print("##########################################")
     api_url = "https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search"
     headers = {
         "x-rapidapi-key": os.getenv("api_key"),
@@ -975,65 +984,70 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply=True, first_time=Fa
     }
 
     results = []
-    if first_time:
-        date_posted = "week"
-    else:
-        date_posted = "day"
+    # if first_time:
+    #     date_posted = "week"
+    # else:
+    #     date_posted = "day"
 
+    date_posted= "week"
     # Loop through all job titles
-    for title in job_titles:
-        params = {
-            "keywords": title,
-            "location": location,
-            "page_number": 1,
-            "easy_apply": easy_apply,
-            "under_10_applicants": "true",
-            "date_posted": date_posted,
-        }
+    for i, title in enumerate(job_titles):
+        for location in jobs_locations:
+            print(i)
+            params = {
+                "keywords": title,
+                "location": location,
+                "page_number": 1,
+                "easy_apply": easy_apply ,
+                "date_posted": date_posted,
+            }
 
-        try:
-            response = requests.get(api_url, headers=headers, params=params, timeout=10)
-            response.raise_for_status()
-            data = response.json()
-            jobs = data.get("jobs", data)
+            try:
+                response = requests.get(api_url, headers=headers, params=params, timeout=10)
+                response.raise_for_status()
+                data = response.json()
+                jobs = data.get("jobs", data)
 
-            if jobs:
-                results.append({"title": title, "jobs": jobs})
+                if jobs:
+                    results.append({"title": title, "jobs": jobs})
 
-            print(f"Successfully fetched jobs for title: {title}")
-        except requests.exceptions.HTTPError as e:
-            print(f"HTTP error for title {title}: {str(e)}")
-        except Exception as e:
-            print(f"Unexpected error for title {title}: {str(e)}")
+                print(f"Successfully fetched jobs for title: {title}")
+            except requests.exceptions.HTTPError as e:
+                print(f"HTTP error for title {title}: {str(e)}")
+            except Exception as e:
+                print(f"Unexpected error for title {title}: {str(e)}")
+        if i+1>=20:
+            time.sleep(60)
 
     return results if results else None
 
 
 def get_and_save_user_jobs(job_titles, jobs_locations, user):
     # Call API for easy apply
-    results = get_jobs_for_user(
-        job_titles=job_titles, jobs_locations=jobs_locations, easy_apply="true"
-    )
-    print(results)
-    if results:
-        # Save Jobs in Database
-        success, msg = save_jobs_from_response(user, results, is_easy_apply="true")
-        if not success:
-            print("Could not save jobs in db for user: ", user.email)
-    else:
-        print(
-            "No EASY aPPLY jOBS FOOUND FOR USER: ",
-            user.email,
-            "The message returned is: No Jobs",
-        )
-        print("Skipping Easy Apply Jobs")
+    # results = get_jobs_for_user(
+    #     job_titles=job_titles, jobs_locations=jobs_locations ,  easy_apply="true",
+    # )
+    # print("Save Result Easy Apply Jobs : ", results)
+    # if results:
+    #     # Save Jobs in Database
+    #     success, msg = save_jobs_from_response(user, results, is_easy_apply="true")
+    #     if not success:
+    #         print("Could not save jobs in db for user: ", user.email)
+    # else:
+    #     print(
+    #         "No EASY APPLY jOBS FOOUND FOR USER: ",
+    #         user.email,
+    #         "The message returned is: No Jobs",
+    #     )
+    #     print("Skipping Easy Apply Jobs")
 
     # Call API for easy apply
     results_for_non_easy_apply = get_jobs_for_user(
         job_titles=job_titles, jobs_locations=jobs_locations, easy_apply="false"
     )
+    print("save Non easy apply jobs:" , results_for_non_easy_apply)
     if results_for_non_easy_apply:
-        # Save non Easy apply to database
+        # Save non Easy apply to database 
         non_easy_apply_success, msg_non_easy_apply = save_jobs_from_response(
             user, results_for_non_easy_apply, is_easy_apply="false"
         )
@@ -1139,7 +1153,7 @@ def generate_user_preferences(user):
         UserPreferences.objects.update_or_create(
             user_id=user,
             defaults={
-                "job_locations": ["Saudi Arabia"],
+                "job_locations": ["Riyadh, Saudi Arabia","Jeddah, Saudi Arabia","Dammam, Saudi Arabia", "Khobar, Saudi Arabia", "Dhahran, Saudi Arabia","Makkah, Saudi Arabia","Madinah, Saudi Arabia",],
                 "job_titles": preferences.get("job_titles", []),
                 "current_salary": preferences.get("current_salary", 0),
                 "expected_salary": preferences.get("expected_salary", 0),

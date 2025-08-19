@@ -62,6 +62,9 @@ promptAnswerFromCv = """
     Answer with exactly "True" or "False"
     Base answers strictly on information present in the CV
 
+    if ask a bout the dates of employment
+    only return date  example YYYY-MM-DD
+
     Common Question Types:
     Qualification verification
     Skill possession
@@ -250,6 +253,9 @@ promptAIPrediction = """
     Answer with exactly "True" or "False"
     Base answers strictly on information present in the CV
 
+    if ask a bout the dates of employment
+    only return date  example YYYY-MM-DD
+    
     Common Question Types:
     Qualification verification
     Skill possession

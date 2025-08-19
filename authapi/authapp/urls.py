@@ -42,6 +42,7 @@ urlpatterns = [
         name="update-user-preferences-form",
     ),
     path("jobs/", UserJobsView.as_view(), name="user-jobs"),
+    path("jobs_for_web/", GetUSerJobsForWebView.as_view(), name="user-jobs_for_web"),
     path(
         "user/report-frequency/",
         UserReportsView.as_view(),
@@ -63,6 +64,11 @@ urlpatterns = [
         "jobs/easyapply/",
         JobSearchEasyApplyView.as_view(),
         name="research-easyapply-jobs",
+    ),
+    path(
+        "jobs/logs",
+        JobsLogs.as_view(),
+        name="jobs-logs"
     ),
     path(
         "jobs/noteasyapply/",

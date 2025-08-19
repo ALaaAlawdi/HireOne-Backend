@@ -3,21 +3,27 @@ from django.contrib.auth.models import User
 import requests
 from django.utils import timezone
 from .utils import send_login_error_email
+import logging
+
+logger = logging.getLogger(__name__)
 
 def apply_for_user_jobs(user : User):
     if not user:
         print(f"❌ No user object found for {user.pk}")
         return
+    
     flask_url = "http://127.0.0.1:5000/easy-apply"
+
     payload = {"user_id": user.pk}
     attempts = 3
     email_sent = False 
-    
+    logger.info(f"[INIT] Starting job application process for User ID: {user.pk} | Payload: {payload}")
+ 
     try:
         # Check for UserDetails existence
         if not UserDetails.objects.filter(user_id=user).exists():
-            print(f"❌ No user details found for {user.pk}, they havent completed their form")
-            return 
+            logger.warning(f"❌ No UserDetails found for user_id={user.pk}.")
+            return
 
         # Check for LinkedIn credentials
         linkedin_account = getattr(user, "userlinkedinaccountcredentials", None)
@@ -38,7 +44,7 @@ def apply_for_user_jobs(user : User):
                 error_flag = 0
                 print(f"👤 Starting job for user {user.username} Attempt #{i+1}...")
                 response = requests.post(flask_url, json=payload)
-
+             
                 data = response.json()
                 if response.status_code == 200 and data and "results" in data:
                     for job in data["results"]:
@@ -84,7 +90,7 @@ def apply_for_user_jobs(user : User):
         log_entry.number_of_retries = attempts
         log_entry.save()
 
-        send_login_error_email(error_logs)
+        send_login_error_email(user.email, error_logs)
         print(f"✅ Finished job for {user.username} with errors")
         return
 

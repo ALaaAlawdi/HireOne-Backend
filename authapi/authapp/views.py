@@ -31,7 +31,6 @@ from .utils import (
     safe_b64encode,
     safe_b64decode,
     save_jobs_from_response,
-    generate_report_html,
     get_user_preferences_form_html,
     get_user_cv_text,
     send_login_error_email,
@@ -54,6 +53,7 @@ from .models import (
     UserJobs,
     UserProjects,
     AdditionalData,
+    JobStatus
 )
 
 # Load environment variables
@@ -72,6 +72,7 @@ from .models import (
     UserCertifications,
     UserJobs,
     ReportingFrequency,
+    ReportType,
     UserReports,
     UserScraperLogs,
 )
@@ -88,7 +89,6 @@ from .utils import (
     build_prompt_user_preferences,
     extract_valid_json,
     save_jobs_from_response,
-    generate_report_html,
     get_user_preferences_form_html,
     get_user_cv_text,
     send_login_error_email,
@@ -1500,7 +1500,8 @@ class UpdateUserDetailsView(APIView):
                 if isinstance(details.user_skills, str)
                 else details.user_skills
             ),
-        }
+        }   
+        print(data)
 
         return build_response(
             message="User form retrieved successfully",
@@ -1512,11 +1513,11 @@ class UpdateUserDetailsView(APIView):
 
 
 class ChatbotAPIView(APIView):
-    permission_classes = [IsAuthenticated]
 
     def post(self, request):
         question = request.data.get("question")
-        user_id = request.user.id
+        user_id = request.data.get("user_id")
+        # user_id = request.user.id
 
         if not question or not user_id:
             return build_response(
@@ -1527,7 +1528,11 @@ class ChatbotAPIView(APIView):
             )
 
         user_pref = UserPreferences.objects.filter(user_id=request.user.id).first()
-        ai_prediction = user_pref.ai_prediction
+        
+        # ai_prediction = user_pref.ai_prediction 
+        ai_prediction = getattr(user_pref, "ai_prediction", None)
+        if not ai_prediction:
+            ai_prediction = True
 
         user_cv_text = None
         if ai_prediction:
@@ -1573,8 +1578,6 @@ class ChatbotAPIView(APIView):
 
 
 class UserJobsView(APIView):
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAuthenticated]
 
     def post(self, request):
         if not isinstance(request.data, list):
@@ -1721,7 +1724,7 @@ class UserJobsView(APIView):
     def get(self, request):
 
         try:
-            user = User.objects.get(id=request.user.pk)
+            user = User.objects.get(id=request.GET.get("user_id"))
         except User.DoesNotExist:
             return build_response(
                 message="User not found",
@@ -1791,7 +1794,7 @@ class UserJobsView(APIView):
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
 
-        job = UserJobs.objects.get(id=job_id, user_id=request.user)
+        job = UserJobs.objects.get(id=job_id, user_id=user_id)
         if not job:
             return build_response(
                 message="Job not found for the current user",
@@ -1809,6 +1812,61 @@ class UserJobsView(APIView):
             http_status_code=status.HTTP_200_OK,
         )
 
+class GetUSerJobsForWebView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user_id = request.user.id
+        is_easy_apply_param =  request.GET.get("is_easy_apply")
+        
+        if is_easy_apply_param is None:
+            return build_response(
+                message="is_easy_apply parameter is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )   
+        
+        if is_easy_apply_param.lower() == "true":
+            is_easy_apply = True
+        elif is_easy_apply_param.lower() == "false":
+            is_easy_apply = False
+        else:
+            # default if parameter is missing or invalid
+            is_easy_apply = None
+
+         
+        jobs = UserJobs.objects.filter(user_id=user_id, is_easy_apply=is_easy_apply ).order_by("-id")
+
+      
+        job_list = []
+        for job in jobs:
+            job_list.append(
+                {
+                    "id": job.id,
+                    "job_title": job.job_title,
+                    "company_name": job.company_name,
+                    "company_url": job.company_url,
+                    "location": job.location,
+                    "job_url": job.job_url,
+                    "work_type": job.work_type,
+                    "posted_at": job.posted_at,
+                    "salary": job.salary,
+                    "description": job.description,
+                    "status": job.status,
+                    "created_at": job.created_at,
+                    "is_easy_apply": job.is_easy_apply,
+                }
+            )
+      
+        return build_response(
+            message="Jobs retrieved successfully",
+            status=True,
+            status_code=200,
+            response={"jobs": job_list},
+            http_status_code=status.HTTP_200_OK,
+        )
 
 class RunScraperView(APIView):
 
@@ -1834,7 +1892,8 @@ class RunScraperView(APIView):
                             )
                             error_flag += 1
 
-                            if "not available" in job["error"]:
+                            if job["error"] and "not available" in job["error"]:
+
                                 match = re.search(
                                     r"API error for '(.+?)':", job["error"]
                                 )
@@ -1999,8 +2058,11 @@ class UserScraperLogsView(APIView):
 
 
 class UserReportsView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
     def get(self, request):
-        user_id = request.query_params.get("user_id")
+        user_id = request.user.id
 
         try:
             user = User.objects.get(id=user_id)
@@ -2026,6 +2088,7 @@ class UserReportsView(APIView):
             "delivered_on": report.delivered_on,
             "is_pending": report.is_pending,
             "email": user.email,
+            "report_type": report.report_type
         }
         return build_response(
             message="Report fetched successfully",
@@ -2036,10 +2099,13 @@ class UserReportsView(APIView):
         )
 
     def post(self, request):
+        
         data = request.data
-        freq = data.get("reporting_frequency")
-        user_id = data.get("user_id")
+        freq = data.get("reporting_frequency", None)
+        report_type = data.get("report_type", None)
 
+        user_id = request.user.id
+        
         # Enum validation
         if freq not in ReportingFrequency.values:
             return build_response(
@@ -2048,16 +2114,7 @@ class UserReportsView(APIView):
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
-
-        try:
-            user = User.objects.get(id=user_id)
-        except User.DoesNotExist:
-            return build_response(
-                message="User not found",
-                status=False,
-                status_code=404,
-                http_status_code=status.HTTP_404_NOT_FOUND,
-            )
+        
 
         try:
             user = User.objects.get(id=user_id)
@@ -2066,6 +2123,19 @@ class UserReportsView(APIView):
             report.last_report = None
             report.delivered_on = None
             report.is_pending = True
+
+            # Update report type if provided
+            
+            if report_type:
+                if report_type not in ReportType.values:
+                    return build_response(
+                        message="Invalid report type. Choose from short, full.",
+                        status=False,
+                        status_code=400,
+                        http_status_code=status.HTTP_400_BAD_REQUEST,
+                    )
+                report.report_type = report_type
+
             report.save()
 
             return build_response(
@@ -2099,11 +2169,14 @@ class GenerateReportView(APIView):
             )
 
         try:
-            report_settings = UserReports.objects.get(user_id=user)
+            report_settings = UserReports.objects.get(user_id=user_id)
         except UserReports.DoesNotExist:
             return HttpResponse("<h2>No report settings found for this user.</h2>")
 
         frequency = report_settings.reporting_frequency.lower()
+        report_type = report_settings.report_type.lower()
+
+
         now = timezone.now()
 
         if frequency == "daily":
@@ -2115,20 +2188,81 @@ class GenerateReportView(APIView):
         else:
             return HttpResponse("<h2>Invalid reporting frequency.</h2>")
 
-        jobs = UserJobs.objects.filter(user_id=user, created_at__gte=start_date)
+        # Filter jobs for the user and date range
+        print(report_type)
+        jobs = UserJobs.objects.filter(user_id=user_id, created_at__gte=start_date)
         total_jobs = jobs.count()
 
+        # Easy apply jobs and how many were applied
         easy_apply_jobs = jobs.filter(is_easy_apply=True)
-        applied_easy = easy_apply_jobs.filter(status=True).count()
-        non_easy_apply_jobs = jobs.filter(is_easy_apply=False)
+        print(easy_apply_jobs.count())
+        for job in easy_apply_jobs:
+            print(job.status)
+        applied_easy = easy_apply_jobs.filter(status="applied").count()
 
+        # Non-easy apply jobs as a queryset (not count) so len() works in your HTML generator
+        non_easy_apply_jobs = jobs.filter(is_easy_apply=False)
+    
+        print("apply easy:", applied_easy)
+        print("non easy apply :", non_easy_apply_jobs)
+        
         html = generate_report_html(
             frequency,
             start_date,
             now,
             total_jobs,
             applied_easy,
-            non_easy_apply_jobs,
+            non_easy_apply_jobs,  # pass queryset, not integer
+            report_type
+            
+            
         )
 
         return HttpResponse(html)
+    
+
+class JobsLogs(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        job_id= request.data.get("job_id")
+        user = request.user
+        print(job_id)
+        try:
+            # Get all logs for this user
+            logs = AdditionalData.objects.filter(user_id=user.id , job_id=job_id)
+
+            if not logs.exists():
+                return build_response(
+                    message="No logs found for this user and job",
+                    status=False,
+                    status_code=200,
+                    http_status_code=status.HTTP_200_OK
+                )
+
+            # Convert queryset to list of dicts
+            logs_list = [
+                {
+                    "job_id": log.job_id,
+                    "user_id": log.user_id.id,
+                    "additional_data": log.data_and_label,
+                }
+                for log in logs
+            ]
+            print(logs_list)
+            return build_response(
+                message="Successfully Retrieved",
+                status=True,
+                status_code=200,
+                response=logs_list,
+                http_status_code=status.HTTP_200_OK
+            )
+
+        except Exception as e:
+            return build_response(
+                message=f"Error: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
