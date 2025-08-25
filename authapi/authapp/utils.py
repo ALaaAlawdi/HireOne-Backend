@@ -1153,7 +1153,7 @@ def generate_user_preferences(user):
         UserPreferences.objects.update_or_create(
             user_id=user,
             defaults={
-                "job_locations": ["Riyadh, Saudi Arabia","Jeddah, Saudi Arabia","Dammam, Saudi Arabia", "Khobar, Saudi Arabia", "Dhahran, Saudi Arabia","Makkah, Saudi Arabia","Madinah, Saudi Arabia",],
+                "job_locations": ["Riyadh, Saudi Arabia","Jeddah, Saudi Arabia","Dammam, Saudi Arabia", "Khobar, Saudi Arabia", "Dhahran, Saudi Arabia","Makkah, Saudi Arabia","Madinah, Saudi Arabia"],
                 "job_titles": preferences.get("job_titles", []),
                 "current_salary": preferences.get("current_salary", 0),
                 "expected_salary": preferences.get("expected_salary", 0),

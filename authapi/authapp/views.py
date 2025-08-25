@@ -53,8 +53,11 @@ from .models import (
     UserJobs,
     UserProjects,
     AdditionalData,
-    JobStatus
+    JobStatus,
+    Plans,
+    UserPlans
 )
+from datetime import timedelta, date
 
 # Load environment variables
 dotenv.load_dotenv()
@@ -111,7 +114,6 @@ from .prompts import getAIPredictionPrompt, getPromptAnswerFromCV
 
 
 GOOGLE_SCOPES = settings.GOOGLE_SCOPES
-
 
 class GoogleSignInView(APIView):
     def post(self, request):
@@ -2266,3 +2268,321 @@ class JobsLogs(APIView):
                 status_code=500,
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+
+# Create a plane filll by admin 
+class AddPlanView(APIView):
+    """
+    Admin API to create a new plan.
+    """
+    # authentication_classes = [TokenAuthentication]
+    # permission_classes = [IsAdminUser]
+
+    def post(self, request):
+        """
+        Expects JSON:
+        {
+            "name": "Premium",
+            "description": "Full access",
+            "price": 49.99
+        }
+        """
+        name = request.data.get("name")
+        description = request.data.get("description")
+        price = request.data.get("price")
+      
+        if not name or not description or price is None:
+            return build_response(
+                message="All fields (name, description, price) are required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            plan = Plans.objects.create(
+                name=name,
+                description=description,
+                price=price,
+            )
+
+            response_data = {
+                "name": plan.name,
+                "description": plan.description,
+                "price": str(plan.price),
+            }
+
+            return build_response(
+                message="Plan created successfully",
+                status=True,
+                status_code=201,
+                response=response_data,
+                http_status_code=status.HTTP_201_CREATED,
+            )
+
+        except Exception as e:
+            return build_response(
+                message="Failed to create plan",
+                status=False,
+                status_code=500,
+                response={"error": str(e)},
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        
+
+    # get all plans
+    def get(self, request):
+        plan = Plans.objects.filter()
+        if not plan:
+            return build_response(
+                message="No plan found ",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+        try:
+            data = [
+                {
+                    "id": pl.id,
+                    "name": pl.name,
+                    "description": pl.description,
+                    "price": pl.price,
+                    
+                }
+                for pl in plan
+            ]
+            return build_response(
+                message="Plan fetched successfully",
+                status=True,
+                status_code=200,
+                response=data,
+                http_status_code=status.HTTP_200_OK,
+            )
+        except Exception as e:
+            return build_response(
+                message="Failed to fetch plan",
+                status=False,
+                status_code=500,
+                response={"error": str(e)},
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        
+    def delete(self, request):
+        plan_id = request.data.get("plan_id")
+        if not plan_id:
+            return build_response(
+                message="plan_id is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            plan = Plans.objects.get(id=plan_id)
+            plan.delete()
+            return build_response(
+                message="Plan deleted successfully",
+                status=True,
+                status_code=200,
+                http_status_code=status.HTTP_200_OK,
+            )
+        except Plans.DoesNotExist:
+            return build_response(
+                message="Plan not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+        except Exception as e:
+            return build_response(
+                message="Failed to delete plan",
+                status=False,
+                status_code=500,
+                response={"error": str(e)},
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+     
+     
+     
+class UserPlansSubscribingView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+    from .models import PlanNames
+
+    def post(self, request):
+        """
+        Subscribe the current user to a plan.
+        Expects: { "plan_id": X }
+        """
+        user = request.user
+        plan_id = request.data.get("plan_id")
+        
+        if not plan_id:
+            return build_response(
+                message="plan_id is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Check if plan exists
+
+        try:
+            plan = Plans.objects.get(id=plan_id)
+        except Plans.DoesNotExist:
+            return build_response(
+                message="Plan not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        # Check if user already has an active plan
+        user_plans = UserPlans.objects.filter(user=user, is_active=True).first()
+        # User is going to Upgrade
+        if user_plans:
+            if user_plans.plan.name == self.PlanNames.PREMIUM.value:
+                return build_response(
+                    message="You are already on the highest plan",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+            # Prevent Downgrade or same plan subscription
+            current_plan = user_plans.plan
+            plan_order = {
+                self.PlanNames.BASIC.value: 1,
+                self.PlanNames.STANDARD.value: 2,
+                self.PlanNames.PREMIUM.value: 3,
+            }
+
+            current_order = plan_order[user_plans.plan.name]
+            new_order = plan_order[plan.name]
+
+            if new_order <= current_order:
+                return build_response(
+                    message="Cannot downgrade or subscribe to the same plan",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+            # Upgrade User's plan
+            user_plans.plan = plan
+
+            user_plans.start_date = timezone.now()
+            user_plans.end_date = timezone.now() + timedelta(days=30)
+            user_plans.is_active = True
+            user_plans.is_cancelled = False  # Reset cancellation on upgrade
+            user_plans.save()
+
+        # Create new subscription
+        else:
+            # ✅ Create new subscription if user had none
+            user_plans = UserPlans.objects.create(
+                user=user,
+                plan=plan,
+                start_date=timezone.now(),
+                end_date=timezone.now() + timedelta(days=30),
+                is_active=True,
+                is_cancelled=False,
+            )
+
+        # Response data without duration
+        response_data = {
+            "user_id": user.id,
+            "plan": {
+                "id": plan.id,
+                "name": plan.name,
+                "description": plan.description,
+                "price": str(plan.price),
+            },
+            "start_date": str(user_plans.start_date),
+            "end_date": str(user_plans.end_date),
+            "is_active": user_plans.is_active,
+        }
+
+        return build_response(
+            message="Plan subscribed successfully",
+            status=True,
+            status_code=201,
+            response=response_data,
+            http_status_code=status.HTTP_201_CREATED,
+        )
+    
+    def get(self, request):
+        """
+        Fetch the currently active plan for the logged-in user.
+        """
+        user = request.user
+
+        # Get the active plan
+        active_plan = UserPlans.objects.filter(user=user, is_active=True).first()
+
+        if not active_plan:
+            return build_response(
+                message="No active plan found for the user",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        # Prepare response
+        response_data = {
+            "user_id": user.id,
+            "plan": {
+                "id": active_plan.plan.id,
+                "name": active_plan.plan.name,
+                "description": active_plan.plan.description,
+                "price": str(active_plan.plan.price),
+            },
+            "start_date": str(active_plan.start_date),
+            "end_date": str(active_plan.end_date),
+            "is_active": active_plan.is_active,
+        }
+
+        return build_response(
+            message="Active plan fetched successfully",
+            status=True,
+            status_code=200,
+            response=response_data,
+            http_status_code=status.HTTP_200_OK,
+        )
+    
+    def put(self , request):
+        """
+        Cancel the current user's active plan.
+        """
+
+        user = request.user
+        
+        # Get the active plan
+        active_plan = UserPlans.objects.filter(user=user, is_active=True).first()
+
+        if not active_plan:
+            return build_response(
+                message="No active plan found to cancel",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+        
+        try:
+            # Cancel the plan
+            active_plan.is_active = False
+            active_plan.is_cancelled = True
+            active_plan.save()
+
+            return build_response(
+                message="Active plan cancelled successfully",
+                status=True,
+                status_code=200,
+                http_status_code=status.HTTP_200_OK,
+            )
+        except Exception as e:
+            return build_response(
+                message="Failed to cancel the active plan",
+                status=False,
+                status_code=500,
+                response={"error": str(e)},
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+

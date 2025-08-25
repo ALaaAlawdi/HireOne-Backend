@@ -76,4 +76,12 @@ urlpatterns = [
         name="search-noteasyapply-jobs",
     ),
     path("chatbot/", ChatbotAPIView.as_view(), name="easy-apply-chatbot"),
+
+    path("plans/", AddPlanView.as_view(), name="plans"),
+    path("plan/subscribe/", UserPlansSubscribingView.as_view(), name="subscribe"),
+    # path("plans/", PlansView.as_view(), name="plans"),
+    # path("plan/subscribe/", UserPlansSubscribingView.as_view(), name="subscribe"),
+    # path("user/plan/", UserActivePlanView.as_view(), name="user-plan"),
+    # path("plan/add/", AddPlanView.as_view(), name="add-plan"),
+    
 ]
