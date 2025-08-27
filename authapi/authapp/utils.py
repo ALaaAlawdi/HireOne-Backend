@@ -988,11 +988,12 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply="true"):
     #     date_posted = "week"
     # else:
     #     date_posted = "day"
-
+    location = "Saudi Arabia"
     date_posted= "week"
     # Loop through all job titles
     for i, title in enumerate(job_titles):
-        for location in jobs_locations:
+        # for location in jobs_locations:
+            print("looking for " , title , "in " , location )
             print(i)
             params = {
                 "keywords": title,
@@ -1011,35 +1012,38 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply="true"):
                 if jobs:
                     results.append({"title": title, "jobs": jobs})
 
+                
+
                 print(f"Successfully fetched jobs for title: {title}")
             except requests.exceptions.HTTPError as e:
                 print(f"HTTP error for title {title}: {str(e)}")
             except Exception as e:
                 print(f"Unexpected error for title {title}: {str(e)}")
-        if i+1>=20:
-            time.sleep(60)
+
+            if i+1>=20:
+                    time.sleep(60)
 
     return results if results else None
 
 
 def get_and_save_user_jobs(job_titles, jobs_locations, user):
     # Call API for easy apply
-    # results = get_jobs_for_user(
-    #     job_titles=job_titles, jobs_locations=jobs_locations ,  easy_apply="true",
-    # )
-    # print("Save Result Easy Apply Jobs : ", results)
-    # if results:
-    #     # Save Jobs in Database
-    #     success, msg = save_jobs_from_response(user, results, is_easy_apply="true")
-    #     if not success:
-    #         print("Could not save jobs in db for user: ", user.email)
-    # else:
-    #     print(
-    #         "No EASY APPLY jOBS FOOUND FOR USER: ",
-    #         user.email,
-    #         "The message returned is: No Jobs",
-    #     )
-    #     print("Skipping Easy Apply Jobs")
+    results = get_jobs_for_user(
+        job_titles=job_titles, jobs_locations=jobs_locations ,  easy_apply="true",
+    )
+    print("Save Result Easy Apply Jobs : ", results)
+    if results:
+        # Save Jobs in Database
+        success, msg = save_jobs_from_response(user, results, is_easy_apply="true")
+        if not success:
+            print("Could not save jobs in db for user: ", user.email)
+    else:
+        print(
+            "No EASY APPLY jOBS FOOUND FOR USER: ",
+            user.email,
+            "The message returned is: No Jobs",
+        )
+        print("Skipping Easy Apply Jobs")
 
     # Call API for easy apply
     results_for_non_easy_apply = get_jobs_for_user(

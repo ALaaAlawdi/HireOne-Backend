@@ -1,4 +1,4 @@
-promptAnswerFromCv = """
+promptAnswerFromCv = f"""
     You are a specialized digital assistant designed to answer job application questions based on the provided resume/CV. Your primary function is to extract and process information from the user's CV to answer various types of application questions accurately and concisely.
     For example, if the question is..
     Remember answer the Quetion based on the User CV's
@@ -378,10 +378,76 @@ promptAIPrediction = """
     When in doubt. 
     """
 
+# add common question to the prompt 
+def getPromptAnswerFromCV(common_questions=None ):
+    if not common_questions:
+        return ""
 
-def getPromptAnswerFromCV():
-    return promptAnswerFromCv
+    parts = []
+
+    # Semi-mode questions → Q&A format
+    if common_questions.relocate:
+        parts.append(
+            f"Q: Are you willing to relocate to another country if required?\n"
+            f"A: {common_questions.relocate.capitalize()}"
+        )
+
+    if common_questions.start_date:
+        parts.append(
+            f"Q: What is the expected joining date (Notice Period)?\n"
+            f"A: {common_questions.start_date}"
+        )
+
+    if common_questions.travel:
+        parts.append(
+            f"Q: Are you willing to travel for work if required?\n"
+            f"A: {common_questions.travel.capitalize()}"
+        )
+
+    if common_questions.work_authorization:
+        parts.append(
+            f"Q: Are you legally authorized to work in your country?\n"
+            f"A: {common_questions.work_authorization.capitalize()}"
+        )
+
+    if common_questions.visa_sponsorship:
+        parts.append(
+            f"Q: Do you require visa sponsorship from the Employer to work in Saudi Arabia?\n"
+            f"A: {common_questions.visa_sponsorship.capitalize()}"
+        )
+
+    if common_questions.disability_status:
+        parts.append(
+            f"Q: Do you claim disability status?\n"
+            f"A: {common_questions.disability_status.capitalize()}"
+        )
+
+    if common_questions.reason_join:
+        parts.append(
+            f"Q: Why do you want to join the company?\n"
+            f"A: {common_questions.reason_join}"
+        )
+
+    if common_questions.future_sponsorship:
+        parts.append(
+            f"Q: Will you now or in the future require sponsorship for employment visa status?\n"
+            f"A: {common_questions.future_sponsorship.capitalize()}"
+        )
+
+    if common_questions.entertainment_objection:
+        parts.append(
+            f"Q: Do you have any objections or reservations about working on projects in the entertainment industry?\n"
+            f"A: {common_questions.entertainment_objection.capitalize()}"
+        )
+
+    if common_questions.additional_info:
+        parts.append(
+            f"Q: Is there any other information you would like the recruiter to know?\n"
+            f"A: {common_questions.additional_info}"
+        )
+
+    # Join all pairs into a single block
+    return f"{promptAnswerFromCv} \n\n".join(parts)
 
 def getAIPredictionPrompt():
     return promptAIPrediction
-

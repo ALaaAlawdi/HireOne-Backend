@@ -156,3 +156,51 @@ class AdditionalData(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE, blank=False)
     job = models.ForeignKey(UserJobs, on_delete=models.CASCADE, default=None)
     data_and_label = models.JSONField()
+
+
+
+class UserCommonQuestions(models.Model):
+    ANSWER_MODE = (
+        ("ai", "AI"),
+        ("semi", "Semi"),
+    )
+    YES_NO_DEPENDS = (
+        ("yes", "Yes"),
+        ("no", "No"),
+        ("depends", "Depends"),
+    )
+    YES_NO = (
+        ("yes", "Yes"),
+        ("no", "No"),
+    )
+    TRAVEL = (
+        ("yes", "Yes"),
+        ("no", "No"),
+        ("occasionally", "Occasionally"),
+    )
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="common_questions")
+    answer_mode = models.CharField(max_length=10, choices=ANSWER_MODE, default="ai")
+
+    # “semi” fields (nullable so AI mode doesn't require them)
+    relocate = models.CharField(max_length=10, choices=YES_NO_DEPENDS, null=True, blank=True)
+    start_date = models.DateField(null=True, blank=True)  # Notice period / joining date
+    travel = models.CharField(max_length=12, choices=TRAVEL, null=True, blank=True)
+    work_authorization = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
+    visa_sponsorship = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
+    disability_status = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
+    reason_join = models.TextField(null=True, blank=True)
+    future_sponsorship = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
+    entertainment_objection = models.CharField(max_length=10, choices=YES_NO_DEPENDS, null=True, blank=True)
+    additional_info = models.TextField(null=True, blank=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+class UserApplyTurn(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="apply_turn")
+    remaining_turns = models.IntegerField(default=2)
+    last_reset = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.remaining_turns} turns left"

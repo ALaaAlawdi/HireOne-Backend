@@ -55,7 +55,8 @@ from .models import (
     AdditionalData,
     JobStatus,
     Plans,
-    UserPlans
+    UserPlans,
+    UserCommonQuestions,
 )
 from datetime import timedelta, date
 
@@ -894,6 +895,7 @@ class UserPreferencesView(APIView):
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
+        
         if data.get("ai_prediction") is None:
             return build_response(
                 message="AI prediction is required",
@@ -916,6 +918,8 @@ class UserPreferencesView(APIView):
             )
 
             ai_prediction = data.get("ai_prediction")
+
+
             if ai_prediction is False:
                 email = EmailMessage(
                     subject="HireOne Details Form",
@@ -1529,18 +1533,24 @@ class ChatbotAPIView(APIView):
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
 
-        user_pref = UserPreferences.objects.filter(user_id=request.user.id).first()
+        # user_pref = UserPreferences.objects.filter(user_id=request.user.id).first()
+        user_pref = UserCommonQuestions.objects.filter(user_id=user_id).first()
         
         # ai_prediction = user_pref.ai_prediction 
-        ai_prediction = getattr(user_pref, "ai_prediction", None)
+        ai_prediction = getattr(user_pref, "answer_mode", None)
+
+        # here we need to add the smei mode or ai mode 
+        # from the question model
+
         if not ai_prediction:
-            ai_prediction = True
+            ai_prediction = "ai"
+        
 
         user_cv_text = None
-        if ai_prediction:
+        if ai_prediction == "ai":
             user_cv_text = get_user_cv_text(user_id, getAIPredictionPrompt())
         else:
-            user_cv_text = get_user_cv_text(user_id, getPromptAnswerFromCV())
+            user_cv_text = get_user_cv_text(user_id, getPromptAnswerFromCV(common_questions=user_pref))
         # Get user CV/profile text
 
         if not user_cv_text:
@@ -2159,7 +2169,7 @@ class UserReportsView(APIView):
 class GenerateReportView(APIView):
     def get(self, request):
         user_id = request.query_params.get("user_id")
-
+        
         try:
             user = User.objects.get(id=user_id)
         except User.DoesNotExist:
@@ -2230,7 +2240,16 @@ class JobsLogs(APIView):
     def post(self, request):
         job_id= request.data.get("job_id")
         user = request.user
-        print(job_id)
+        
+
+        if not job_id:
+            return build_response(
+                message="job_id is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST
+            )
+        
         try:
             # Get all logs for this user
             logs = AdditionalData.objects.filter(user_id=user.id , job_id=job_id)
@@ -2586,3 +2605,109 @@ class UserPlansSubscribingView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
+
+
+
+class UserCommonQuestionsView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        data = request.data or {}
+        answer_mode = str(data.get("answer_mode", "ai")).lower()
+        user = request.user
+
+        if answer_mode not in ["ai", "semi"]:
+            return build_response(
+                message="Invalid answer_mode. Choose 'ai' or 'semi'.",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            obj, created = UserCommonQuestions.objects.get_or_create(user=user)
+            obj.answer_mode = answer_mode
+
+            semi_fields = [
+                "relocate",
+                "start_date",
+                "travel",
+                "work_authorization",
+                "visa_sponsorship",
+                "disability_status",
+                "reason_join",
+                "future_sponsorship",
+                "entertainment_objection",
+                "additional_info",
+            ]
+
+            if answer_mode == "semi":
+                # partial update: only set what was sent
+                for field in semi_fields:
+                    if field in data:
+                        setattr(obj, field, data[field] or None)
+            else:  # answer_mode == "ai"
+                # simple behavior: clear manual fields
+                for field in semi_fields:
+                    setattr(obj, field, None)
+
+            obj.save()
+
+            http_code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
+            return build_response(
+                message="Common questions saved successfully" if created else "Common questions updated successfully",
+                status=True,
+                status_code=http_code,
+                response={"created": created, "answer_mode": obj.answer_mode},
+                http_status_code=http_code,
+            )
+
+        except Exception as e:
+            return build_response(
+                message=f"Exception occurred: {e}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+    def get(self, request):
+        user = request.user
+        try:
+            # get_or_create returns (instance, created)
+            obj, created = UserCommonQuestions.objects.get_or_create(user=user)
+
+            data = {
+                "answer_mode": obj.answer_mode,
+                "relocate": obj.relocate,
+                "start_date": obj.start_date.isoformat() if obj.start_date else None,
+                "travel": obj.travel,
+                "work_authorization": obj.work_authorization,
+                "visa_sponsorship": obj.visa_sponsorship,
+                "disability_status": obj.disability_status,
+                "reason_join": obj.reason_join,
+                "future_sponsorship": obj.future_sponsorship,
+                "entertainment_objection": obj.entertainment_objection,
+                "additional_info": obj.additional_info,
+                "updated_at": obj.updated_at.isoformat() if obj.updated_at else None,
+                "created_at": obj.created_at.isoformat() if obj.created_at else None,
+            }
+
+            
+            return build_response(
+                message="Common questions fetched successfully",
+                status=True,
+                status_code=200,
+                response=data,
+                http_status_code=status.HTTP_200_OK,
+            )
+        except Exception as e:
+            # log if you have logger: logger.exception("CommonQuestions GET failed", exc_info=e)
+            return build_response(
+                message=f"Exception occurred: {e}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                )
+        
+  

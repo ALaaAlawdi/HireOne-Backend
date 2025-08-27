@@ -66,7 +66,7 @@ urlpatterns = [
         name="research-easyapply-jobs",
     ),
     path(
-        "jobs/logs",
+        "jobs/logs/",
         JobsLogs.as_view(),
         name="jobs-logs"
     ),
@@ -79,9 +79,8 @@ urlpatterns = [
 
     path("plans/", AddPlanView.as_view(), name="plans"),
     path("plan/subscribe/", UserPlansSubscribingView.as_view(), name="subscribe"),
-    # path("plans/", PlansView.as_view(), name="plans"),
-    # path("plan/subscribe/", UserPlansSubscribingView.as_view(), name="subscribe"),
-    # path("user/plan/", UserActivePlanView.as_view(), name="user-plan"),
-    # path("plan/add/", AddPlanView.as_view(), name="add-plan"),
+    path("common-questions/", UserCommonQuestionsView.as_view(), name="common-questions"),
+
+
     
 ]

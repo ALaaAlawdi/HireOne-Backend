@@ -1,20 +1,19 @@
 from celery import shared_task
-import os
-import requests
 from django.contrib.auth.models import User
+from .models import UserApplyTurn
 from .utils import get_jobs_tiltes, get_and_save_user_jobs
 from threading import Thread
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from .scraper_jobs import apply_for_user_jobs
 from redis import Redis
-from django.db import connections
-from django.db import connection
+import random
+
 # Connect to Redis
 redis_client = Redis(host='localhost', port=6379, db=0)
 
 
-@shared_task
+# @shared_task
 def run_job_search_for_all_users():
     #Get all the Users
     users = User.objects.all()
@@ -39,7 +38,6 @@ def safe_apply_for_user_jobs(user):
 
     if not user_lock.acquire(blocking=False):
         print(f"🔒 Skipping user {user.username} — already being processed.")
-
         return
 
     try:
@@ -50,9 +48,9 @@ def safe_apply_for_user_jobs(user):
         print(f"🔓 Lock released for user {user.username}")
 
 
-# @shared_task
+@shared_task
 def run_single_scraper():
-    """Run the job application scraper for all users with global & per-user locking."""
+    """Run the job [application scraper for all users with global & per-user locking."""
     task_lock = redis_client.lock("global-scraper-task-lock", timeout=600)
 
     if not task_lock.acquire(blocking=False):
@@ -61,9 +59,40 @@ def run_single_scraper():
 
     print("🚀 run_single_scraper started and acquired global lock.")
 
+    # Get all user IDs and shuffle to randomize the processing order
     try:
-        users = list(User.objects.all())
-        max_threads = 3
+        users = list(User.objects.order_by("?")[:10])
+        user_ids_to_replace = []
+        for user in users:
+            print(f"User to be processed: {user.pk} - {user.username}")
+            user_turns, created = UserApplyTurn.objects.get_or_create(user=user)
+            if user_turns.remaining_turns <= 0:
+                print(f"⛔ Skipping user {user.pk} - {user.username}: No remaining turns.")
+                users.pop(users.index(user))
+                user_ids_to_replace.append(user.pk)
+                continue
+            else:
+                user_turns.remaining_turns -= 1
+                user_turns.save()
+                print(f"✅ User {user.pk} - {user.username}: {user_turns.remaining_turns} turns left.")
+        # Replace skipped users with new ones
+        for user_id in user_ids_to_replace:
+            replaced_turn = (
+                UserApplyTurn.objects
+                .filter(remaining_turns__gt=0)
+                .exclude(user_id__in=[u.id for u in users])
+                .exclude(user_id=user_id)
+                .select_related("user")
+                .order_by("?")
+                .first()
+            )
+            replaced_user = replaced_turn.user if replaced_turn else None
+
+            if replaced_user:
+                users.append(replaced_user)
+                print(f"🔄 Replaced with user {replaced_user.pk} - {replaced_user.username}")
+
+        max_threads = 10
 
         with ThreadPoolExecutor(max_workers=max_threads) as executor:
             futures = {executor.submit(safe_apply_for_user_jobs, user): user for user in users}
@@ -78,3 +107,15 @@ def run_single_scraper():
     finally:
         task_lock.release()
         print("✅ Global task lock released. Task complete.")
+
+
+@shared_task
+def reset_user_apply_turns():
+    """Reset the remaining turns for all users every 24 hours."""
+    users = UserApplyTurn.objects.all()
+    for user_turn in users:
+        user_turn.remaining_turns = 2
+        user_turn.last_reset = time.time()
+        user_turn.save()
+        print(f"🔄 Reset turns for user {user_turn.user.username} to 2.")
+
