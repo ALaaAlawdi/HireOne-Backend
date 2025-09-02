@@ -22,15 +22,15 @@ urlpatterns = [
     path(
         "resume/get/",
         ScraperViewToGetUserResume.as_view(),
-        name="scraper-view-to-get-user-resume",
+        name="scraper-view-to-get-user-resume", 
     ),
     path("preferences/", UserPreferencesView.as_view(), name="user-preferences"),
-    path("details/", UpdateUserDetailsView.as_view(), name="user_details"),
+    path("details/", UpdateUserDetailsView.as_view(), name="user_details"), 
     path(
         "preferences/update/",
         UpdateUserPrefrencesView.as_view(),
         name="update-user-preferences",
-    ),
+    ), 
     path(
         "update_preferences/",
         UpdateUserPrefrencesFromWebView.as_view(),

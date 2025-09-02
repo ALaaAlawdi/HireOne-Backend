@@ -61,7 +61,7 @@ def run_single_scraper():
 
     # Get all user IDs and shuffle to randomize the processing order
     try:
-        users = list(User.objects.order_by("?")[:10])
+        users = list(User.objects.order_by("?")[:11])
         user_ids_to_replace = []
         for user in users:
             print(f"User to be processed: {user.pk} - {user.username}")

@@ -500,6 +500,7 @@ class UserLinkedInAccountView(APIView):
         data = {
             "linkedin_email": safe_b64decode(account.linkedin_email),
             "linkedin_password": safe_b64decode(account.linkedin_password),
+            "is_authorized": account.is_authorized,
         }
 
         return build_response(
@@ -1372,7 +1373,7 @@ class UpdateUserPrefrencesFromWebView(APIView):
             "total_experience": preferences.total_experience,
             "headline": preferences.headline,
             "summary": preferences.summary,
-            "cover_letter": preferences.cover_letter,
+            "cover_letter": preferences.cover_letter, 
         }
 
         return build_response(
@@ -2024,7 +2025,7 @@ class RunScraperView(APIView):
 class UserScraperLogsView(APIView):
     def get(self, request):
         try:
-            user_id = request.query_params.get("user_id")
+            user_id = request.user.id # request.query_params.get("user_id")
             try:
                 user = User.objects.get(id=user_id)
             except User.DoesNotExist:
@@ -2289,7 +2290,7 @@ class JobsLogs(APIView):
             )
 
 
-# Create a plane filll by admin 
+# Create a plane filll by admin
 class AddPlanView(APIView):
     """
     Admin API to create a new plan.
@@ -2354,9 +2355,9 @@ class AddPlanView(APIView):
         plan = Plans.objects.filter()
         if not plan:
             return build_response(
-                message="No plan found ",
-                status=False,
-                status_code=404,
+                message="No plans available",
+                status=True,
+                status_code=200,
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
         try:

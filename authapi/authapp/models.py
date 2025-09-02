@@ -38,7 +38,6 @@ class UserLinkedInAccountCredentials(models.Model):
     linkedin_password = models.CharField(max_length=255)
     is_authorized = models.BooleanField(default=False)
 
-
 class UserFiles(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE, blank=False)
     resumePath = models.CharField(max_length=255, null=False, blank=False)
@@ -72,7 +71,6 @@ class UserDetails(models.Model):
     arabic_proficiency = models.CharField(max_length=255, null=True, blank=True)
     user_skills = models.JSONField(null=True, blank=True)
 
-
 class UserExperience(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
     title = models.CharField(max_length=255)
@@ -80,7 +78,6 @@ class UserExperience(models.Model):
     description = models.TextField(null=True, blank=True)
     start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
-
 
 class UserProjects(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -90,7 +87,6 @@ class UserProjects(models.Model):
     start_date = models.CharField(max_length=255, null=True, blank=True)
     end_date = models.CharField(max_length=255, null=True, blank=True)
 
-
 class UserEducation(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
     institute = models.CharField(max_length=255)
@@ -98,7 +94,6 @@ class UserEducation(models.Model):
     start_date = models.CharField(max_length=255, null=True, blank=True)
     end_date = models.CharField(max_length=255, null=True, blank=True)
     grade = models.CharField(max_length=255, null=True, blank=True)
-
 
 class UserCertifications(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -156,7 +151,6 @@ class AdditionalData(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE, blank=False)
     job = models.ForeignKey(UserJobs, on_delete=models.CASCADE, default=None)
     data_and_label = models.JSONField()
-
 
 
 class UserCommonQuestions(models.Model):
