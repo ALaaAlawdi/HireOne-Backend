@@ -398,23 +398,23 @@ def getPromptAnswerFromCV(common_questions=None ):
             f"A: {common_questions.start_date}"
         )
 
-    if common_questions.travel:
-        parts.append(
-            f"Q: Are you willing to travel for work if required?\n"
-            f"A: {common_questions.travel.capitalize()}"
-        )
+    # if common_questions.travel:
+    #     parts.append(
+    #         f"Q: Are you willing to travel for work if required?\n"
+    #         f"A: {common_questions.travel.capitalize()}"
+    #     )
 
-    if common_questions.work_authorization:
-        parts.append(
-            f"Q: Are you legally authorized to work in your country?\n"
-            f"A: {common_questions.work_authorization.capitalize()}"
-        )
+    # if common_questions.work_authorization:
+    #     parts.append(
+    #         f"Q: Are you legally authorized to work in your country?\n"
+    #         f"A: {common_questions.work_authorization.capitalize()}"
+    #     )
 
-    if common_questions.visa_sponsorship:
-        parts.append(
-            f"Q: Do you require visa sponsorship from the Employer to work in Saudi Arabia?\n"
-            f"A: {common_questions.visa_sponsorship.capitalize()}"
-        )
+    # if common_questions.visa_sponsorship:
+    #     parts.append(
+    #         f"Q: Do you require visa sponsorship from the Employer to work in Saudi Arabia?\n"
+    #         f"A: {common_questions.visa_sponsorship.capitalize()}"
+    #     )
 
     if common_questions.disability_status:
         parts.append(
@@ -422,28 +422,62 @@ def getPromptAnswerFromCV(common_questions=None ):
             f"A: {common_questions.disability_status.capitalize()}"
         )
 
-    if common_questions.reason_join:
+    # if common_questions.reason_join:
+    #     parts.append(
+    #         f"Q: Why do you want to join the company?\n"
+    #         f"A: {common_questions.reason_join}"
+    #     )
+
+    # if common_questions.future_sponsorship:
+    #     parts.append(
+    #         f"Q: Will you now or in the future require sponsorship for employment visa status?\n"
+    #         f"A: {common_questions.future_sponsorship.capitalize()}"
+    #     )
+
+    # if common_questions.entertainment_objection:
+    #     parts.append(
+    #         f"Q: Do you have any objections or reservations about working on projects in the entertainment industry?\n"
+    #         f"A: {common_questions.entertainment_objection.capitalize()}"
+    #     )
+
+    # if common_questions.additional_info:
+    #     parts.append(
+    #         f"Q: Is there any other information you would like the recruiter to know?\n"
+    #         f"A: {common_questions.additional_info}"
+    #     )
+
+    # 4. Current Salary
+    if common_questions.current_salary:
         parts.append(
-            f"Q: Why do you want to join the company?\n"
-            f"A: {common_questions.reason_join}"
+            f"Q: What is your current salary?\n"
+            f"A: {common_questions.current_salary}"
         )
 
-    if common_questions.future_sponsorship:
+    # 5. Expected Salary
+    if common_questions.expected_salary:
         parts.append(
-            f"Q: Will you now or in the future require sponsorship for employment visa status?\n"
-            f"A: {common_questions.future_sponsorship.capitalize()}"
+            f"Q: What is your expected salary?\n"
+            f"A: {common_questions.expected_salary}"
         )
 
-    if common_questions.entertainment_objection:
+    # 6. Bachelor’s Degree Completion
+    if common_questions.bachelor_completed:
         parts.append(
-            f"Q: Do you have any objections or reservations about working on projects in the entertainment industry?\n"
-            f"A: {common_questions.entertainment_objection.capitalize()}"
+            f"Q: Have you completed a Bachelor's Degree?\n"
+            f"A: {common_questions.bachelor_completed.capitalize()}"
         )
 
-    if common_questions.additional_info:
+    # 7. English Proficiency
+    if common_questions.english_level:
         parts.append(
-            f"Q: Is there any other information you would like the recruiter to know?\n"
-            f"A: {common_questions.additional_info}"
+            f"Q: What is your level of proficiency in English?\n"
+            f"A: {common_questions.english_level.capitalize()}"
+        )
+    if common_questions.experience_count:
+        parts.append(
+            f"Q:How many years of total professional experience do you have?\n",
+            f"A:{common_questions.experience_count.capitalize()}"
+            
         )
 
     # Join all pairs into a single block

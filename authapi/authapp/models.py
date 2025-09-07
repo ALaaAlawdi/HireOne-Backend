@@ -103,7 +103,7 @@ class UserCertifications(models.Model):
 
 class JobStatus(models.TextChoices):
     NOT_APPLIED = "not applied", "Not Applied"
-    PENDING = "pending", "Pending"
+    IN_PROGRESS = "in_progress", "In Progress"
     APPLIED = "applied", "Applied"
     ERROR = "error", "Error"
 
@@ -119,6 +119,7 @@ class UserJobs(models.Model):
     salary = models.CharField(max_length=255)
     description = models.TextField()
     status = models.CharField(max_length=20, choices=JobStatus.choices, default=JobStatus.NOT_APPLIED,)
+    apply_url = models.CharField(max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
     is_easy_apply = models.BooleanField()
 
@@ -133,7 +134,7 @@ class ReportType(models.TextChoices):
 
 class UserReports(models.Model):
     user_id = models.OneToOneField(User, on_delete=models.CASCADE)
-    reporting_frequency = models.CharField(max_length=255, choices=ReportingFrequency.choices)
+    reporting_frequency = models.CharField(max_length=255, choices=ReportingFrequency.choices , default=ReportingFrequency.WEEKLY)
     report_type = models.CharField(max_length=10, choices=ReportType.choices, default=ReportType.SHORT)  # new field
     last_report = models.TextField(null=True, blank=True, default=None)
     delivered_on = models.DateTimeField(null=True, blank=True, default=None)
@@ -172,21 +173,27 @@ class UserCommonQuestions(models.Model):
         ("no", "No"),
         ("occasionally", "Occasionally"),
     )
-
+    
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="common_questions")
     answer_mode = models.CharField(max_length=10, choices=ANSWER_MODE, default="ai")
 
     # “semi” fields (nullable so AI mode doesn't require them)
     relocate = models.CharField(max_length=10, choices=YES_NO_DEPENDS, null=True, blank=True)
     start_date = models.DateField(null=True, blank=True)  # Notice period / joining date
-    travel = models.CharField(max_length=12, choices=TRAVEL, null=True, blank=True)
-    work_authorization = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
-    visa_sponsorship = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
+    current_salary = models.CharField(max_length=50, null=True, blank=True)
+    expected_salary = models.CharField(max_length=50, null=True, blank=True)
+    bachelor_completed = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
+    english_level = models.CharField(max_length=20, null=True, blank=True)  # e.g., Beginner, Intermediate, Fluent
     disability_status = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
-    reason_join = models.TextField(null=True, blank=True)
-    future_sponsorship = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
-    entertainment_objection = models.CharField(max_length=10, choices=YES_NO_DEPENDS, null=True, blank=True)
-    additional_info = models.TextField(null=True, blank=True)
+    experience_count = models.CharField(max_length=50 , null=True , blank=True)
+    
+    # travel = models.CharField(max_length=12, choices=TRAVEL, null=True, blank=True)
+    # work_authorization = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
+    # visa_sponsorship = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
+    # reason_join = models.TextField(null=True, blank=True)
+    # future_sponsorship = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
+    # entertainment_objection = models.CharField(max_length=10, choices=YES_NO_DEPENDS, null=True, blank=True)
+    # additional_info = models.TextField(null=True, blank=True)
 
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)

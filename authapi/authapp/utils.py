@@ -21,6 +21,7 @@ from .models import (
     UserCertifications,
     UserPreferences,
     UserFiles,
+    JobStatus
 )
 from django.conf import settings
 from django.utils import timezone
@@ -458,6 +459,7 @@ def save_jobs_from_response(user_id, response, is_easy_apply="true"):
     else:
         return False, "Invalid response format."
 
+    
     jobs_saved = 0
     for result in results:
         jobs_data = result.get("jobs", {}).get("data", {}).get("jobs", [])
@@ -478,17 +480,21 @@ def save_jobs_from_response(user_id, response, is_easy_apply="true"):
                     company_url=job.get("company_url", ""),
                     location=job.get("location", ""),
                     job_url=job_url,
+                    apply_url=job.get("apply_url", ""),
                     work_type=job.get("work_type") or "unknown",
                     posted_at=job.get("posted_at", ""),
                     salary=job.get("salary") or "",
                     description=job.get("description", ""),
                     is_easy_apply=job.get("is_easy_apply", is_easy_apply),
                     created_at=job.get("created_at", ""),
+                    
                 )
+
+                
                 if user_jobs.is_easy_apply is False:
                     user_jobs.status = "direct apply"
                 else:
-                    user_jobs.status = "pending"
+                    user_jobs.status = "In Progress"
                 user_jobs.save()
                 jobs_saved += 1
             except Exception as e:
@@ -517,97 +523,384 @@ def generate_reference(user_id, uploaded_file):
 
     return cv_path  # relative path for reference
 
+def prepare_job_report_data(user_id, start_date):
+    jobs = UserJobs.objects.filter(user_id=user_id, created_at__gte=start_date)
+    total_jobs = jobs.count()
 
-def generate_report_html(
-    frequency, start_date, now, total_jobs, applied_easy, non_easy_apply_jobs, report_type
-):
-    non_easy_html = ""
-    if report_type == "full" :
-        for job in non_easy_apply_jobs[:5]:
-            non_easy_html += f"""
-                <li style="margin-bottom: 10px;">
-                    <strong>{job.job_title}</strong> at <em>{job.company_name}</em><br>
-                    <a href="{job.job_url}" style="color: #0056b3; text-decoration: none;" target="_blank">{job.job_url}</a>
-                </li>
-            """
+    easy_apply_jobs = jobs.filter(is_easy_apply=True)
+    direct_apply = jobs.filter(is_easy_apply=False)
+    applied_easy = easy_apply_jobs.filter(status=JobStatus.APPLIED).count()
+    in_progress_easy = easy_apply_jobs.filter(status=JobStatus.IN_PROGRESS).count()
+    failed_easy = easy_apply_jobs.filter(status=JobStatus.ERROR).count()
 
-    # HTML template
-    extra_section = ""
-    if report_type == "full" and len(non_easy_apply_jobs) > 5:
-        extra_section = f"""
-            <div style="text-align: left; margin-top: 20px;">
-                <a href="https://your-frontend-url.com/full-non-easy-list"
-                style="display: inline-block; padding: 8px 16px; background-color: #e0e0e0; border-radius: 20px; color: #0056b3; font-weight: bold; text-decoration: none;"
-                target="_blank">
-                    Show more
-                </a>
+    direct_jobs = jobs.filter(is_easy_apply=False)
+
+    # Get easy_apply_jobs as list if full report is required later
+    return {
+        "total_jobs": total_jobs,
+        "applied_easy": applied_easy,
+        "direct_apply": direct_apply,
+        "in_progress_easy": in_progress_easy,
+        "failed_easy": failed_easy,
+        "easy_apply_jobs": list(easy_apply_jobs),      # full list
+        "direct_jobs": list(direct_jobs),              # full list
+    }
+
+def generate_report_html(frequency, start_date, now, report_data, report_type):
+    total_jobs = report_data["total_jobs"]
+    applied_easy = report_data["applied_easy"]
+    direct_jobs = len(report_data["direct_jobs"])
+    successful = report_data.get("successful_easy", 2)
+    in_progress = report_data.get("in_progress_easy", 0)
+    failed = report_data.get("failed_easy", 6)
+    non_easy_apply_jobs = report_data["direct_jobs"]
+
+    def render_metric_card(label, value, color="#77E58F", icon="📊"):
+        return f"""
+            <div style="flex: 1; min-width: 200px; padding: 24px; margin: 8px; border-radius: 12px; 
+                        background: linear-gradient(135deg, #ffffff 0%, #f8fafd 100%); 
+                        box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; border: 1px solid #e8eef7;">
+                <div style="font-size: 24px; margin-bottom: 8px;">{icon}</div>
+                <div style="font-size: 14px; color: #666; margin-bottom: 8px; font-weight: 500;">{label}</div>
+                <div style="font-size: 28px; font-weight: bold; color: {color};">{value}</div>
             </div>
         """
 
-    # Core stats
-    stats_html = f"""
-        <table style="width: 100%; border-collapse: collapse; font-size: 16px;">
-            <thead>
-                <tr style="background-color: #eef2f7;">
-                    <th style="text-align: left; padding: 12px; border-bottom: 2px solid #ccc;">Metric</th>
-                    <th style="text-align: right; padding: 12px; border-bottom: 2px solid #ccc;">Value</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td style="padding: 12px; border-top: 1px solid #eee;">Total Matched Jobs</td>
-                    <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;"><strong>{total_jobs}</strong></td>
-                </tr>
-                <tr>
-                    <td style="padding: 12px; border-top: 1px solid #eee;">Applied Jobs</td>
-                    <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;"><strong>{applied_easy}</strong></td>
-                </tr>
-            </tbody>
-        </table>
-    """
+    def render_easy_apply_breakdown():
+        total_easy = successful + in_progress + failed
+        success_rate = (successful / total_easy * 100) if total_easy > 0 else 0
+        
+        return f"""
+            <div style="margin-top: 30px;">
+                <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center;">
+                    <span style="margin-right: 10px;">📈</span>Easy Apply Status Breakdown
+                </h3>
+                
+                <!-- Success Rate Banner -->
+                <div style="background: linear-gradient(90deg, #4caf50, #66bb6a); color: white; padding: 16px; 
+                            border-radius: 8px; text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 16px; font-weight: 600;">Success Rate: {success_rate:.1f}%</div>
+                    <div style="font-size: 13px; opacity: 0.9;">({successful} successful out of {total_easy} total)</div>
+                </div>
 
-    # Only include detailed jobs if full report
-    non_easy_section = ""
-    if report_type == "full":
-        non_easy_section = f"""
-            <div style="margin-top: 40px;">
-                <h3 style="font-size: 18px; color: #0056b3; border-bottom: 1px solid #ccc; padding-bottom: 8px;">🚫 Non–Easy Apply Jobs</h3>
-                <ul style="padding-left: 20px; font-size: 15px; color: #444;">
-                    {non_easy_html}
-                </ul>
-                {extra_section}
+                <!-- Status Cards -->
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;">
+                    <div style="flex: 1; min-width: 150px; background: #e8f5e8; border: 2px solid #4caf50; 
+                                border-radius: 10px; padding: 16px; text-align: center;">
+                        <div style="font-size: 24px; margin-bottom: 8px;">✅</div>
+                        <div style="font-size: 13px; color: #2e7d32; font-weight: 600; margin-bottom: 4px;">SUCCESSFUL</div>
+                        <div style="font-size: 22px; font-weight: bold; color: #2e7d32;">{successful}</div>
+                    </div>
+                    
+                    <div style="flex: 1; min-width: 150px; background: #fff3e0; border: 2px solid #f39c12; 
+                                border-radius: 10px; padding: 16px; text-align: center;">
+                        <div style="font-size: 24px; margin-bottom: 8px;">⏳</div>
+                        <div style="font-size: 13px; color: #ef6c00; font-weight: 600; margin-bottom: 4px;">IN PROGRESS</div>
+                        <div style="font-size: 22px; font-weight: bold; color: #ef6c00;">{in_progress}</div>
+                    </div>
+                    
+                    <div style="flex: 1; min-width: 150px; background: #ffebee; border: 2px solid #e74c3c; 
+                                border-radius: 10px; padding: 16px; text-align: center;">
+                        <div style="font-size: 24px; margin-bottom: 8px;">❌</div>
+                        <div style="font-size: 13px; color: #c62828; font-weight: 600; margin-bottom: 4px;">FAILED</div>
+                        <div style="font-size: 22px; font-weight: bold; color: #c62828;">{failed}</div>
+                    </div>
+                </div>
+            </div>
+        """
+
+    def render_direct_apply_section():
+        import random
+        
+        if not non_easy_apply_jobs:
+            return f"""
+                <div style="margin-top: 30px;">
+                    <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center;">
+                        <span style="margin-right: 10px;">🎯</span>Direct Apply Jobs
+                    </h3>
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center; color: #666;">
+                        No direct apply jobs found for this period.
+                    </div>
+                </div>
+            """
+        
+        # For short reports, only show the count
+        if report_type != "full":
+            return f"""
+                <div style="margin-top: 30px;">
+                    <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center;">
+                        <span style="margin-right: 10px;">🎯</span>Direct Apply Jobs
+                    </h3>
+                    <div style="background: #fff3e0; border: 1px solid #ff9800; border-radius: 8px; 
+                                padding: 20px; text-align: center;">
+                        <div style="font-size: 24px; margin-bottom: 8px;">📋</div>
+                        <div style="font-size: 18px; font-weight: 600; color: #ef6c00; margin-bottom: 8px;">
+                            {len(non_easy_apply_jobs)} Direct Apply Jobs
+                        </div>
+                        <div style="font-size: 14px; color: #bf360c;">
+                            Jobs requiring manual application process
+                        </div>
+                        <div style="margin-top: 16px;">
+                            <a href="https://localhost:5173/full-non-easy-list"
+                               style="display: inline-block; background: #ff9800; color: white; padding: 10px 20px; 
+                                      border-radius: 6px; text-decoration: none; font-weight: 500;">
+                                View All Direct Apply Jobs →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            """
+        
+        # For full reports, show job details
+        max_jobs_to_show = 5
+        jobs_to_show = random.sample(non_easy_apply_jobs, min(len(non_easy_apply_jobs), max_jobs_to_show))
+        jobs_html = ""
+        
+        for i, job in enumerate(jobs_to_show, 1):
+            jobs_html += f"""
+                <div style="background: #fff; border: 1px solid #e0e6ed; border-radius: 8px; 
+                            padding: 16px; margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div style="flex: 1;">
+                            <div style="font-size: 16px; font-weight: 600; color: #333; margin-bottom: 4px;">
+                                {i}. {job.job_title}
+                            </div>
+                            <div style="font-size: 14px; color: #666; margin-bottom: 8px;">
+                                📍 {job.company_name}
+                            </div>
+                            <a href="{job.job_url}" 
+                               style="font-size: 13px; color: #0056b3; text-decoration: none; 
+                                      background: #e3f2fd; padding: 4px 8px; border-radius: 4px;" 
+                               target="_blank">
+                                View Job →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            """
+            
+        show_more = ""
+        remaining = len(non_easy_apply_jobs) - len(jobs_to_show)
+        if remaining > 0:
+            show_more = f"""
+                <div style="text-align: center; margin-top: 16px;">
+                    <a href="https://localhost:5173/full-non-easy-list"
+                       style="display: inline-block; background: #0056b3; color: white; padding: 10px 20px; 
+                              border-radius: 6px; text-decoration: none; font-weight: 500;">
+                        View {remaining} More Jobs →
+                    </a>
+                </div>
+            """
+        
+        # Add note about random selection for full reports
+        selection_note = f"""
+            <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 6px; 
+                        padding: 12px; margin-bottom: 16px; font-size: 13px; color: #856404;">
+                <strong>📝 Note:</strong> Showing {len(jobs_to_show)} randomly selected jobs from {len(non_easy_apply_jobs)} total direct apply positions.
+            </div>
+        """ if len(non_easy_apply_jobs) > max_jobs_to_show else ""
+            
+        return f"""
+            <div style="margin-top: 30px;">
+                <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center;">
+                    <span style="margin-right: 10px;">🎯</span>Direct Apply Jobs ({len(non_easy_apply_jobs)} total)
+                </h3>
+                {selection_note}
+                {jobs_html}
+                {show_more}
             </div>
         """
 
     return f"""
-    <html>
+    <!DOCTYPE html>
+    <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>Job Application Report</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Job Application Report - {frequency.capitalize()}</title>
+        <style>
+            * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+            body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }}
+            @media (max-width: 768px) {{
+                .metric-cards {{ flex-direction: column; }}
+                .status-cards {{ flex-direction: column; }}
+            }}
+        </style>
     </head>
-    <body style="margin: 0; padding: 0; background-color: #f2f4f8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
-        <div style="max-width: 650px; margin: 40px auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);">
-            <div style="background-color: #0056b3; color: white; padding: 30px 20px;">
-                <h2 style="margin: 0; font-size: 22px; text-align: center;">📊 Job Application Report ({frequency.capitalize()})</h2>
+    <body style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px;">
+        <div style="max-width: 900px; margin: 0 auto; background: #ffffff; border-radius: 16px; 
+                    overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+            
+            <!-- Header Section -->
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; 
+                        padding: 40px 30px; text-align: center; position: relative;">
+                <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; 
+                            background: rgba(255,255,255,0.05); backdrop-filter: blur(10px);"></div>
+                <div style="position: relative; z-index: 1;">
+                    <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 8px;">
+                        📊 Job Application Report
+                    </h1>
+                    <div style="font-size: 18px; font-weight: 500; opacity: 0.9; margin-bottom: 12px;">
+                        {frequency.capitalize()} Summary
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); display: inline-block; padding: 8px 16px; 
+                                border-radius: 20px; font-size: 14px;">
+                        📅 {start_date.strftime('%b %d, %Y')} → {now.strftime('%b %d, %Y')}
+                    </div>
+                </div>
             </div>
 
-            <div style="padding: 30px 40px;">
-                <p style="font-size: 15px; color: #444; text-align: center; margin-bottom: 30px;">
-                    <strong>Reporting Period:</strong><br>
-                    <span style="color: #222;">{start_date.strftime('%Y-%m-%d')}</span> to
-                    <span style="color: #222;">{now.strftime('%Y-%m-%d')}</span>
-                </p>
-                {stats_html}
-                {non_easy_section}
+            <!-- Main Content -->
+            <div style="padding: 40px 30px;">
+                
+                <!-- Overview Metrics -->
+                <div style="margin-bottom: 40px;">
+                    <h2 style="font-size: 24px; color: #333; margin-bottom: 24px; text-align: center;">
+                        📈 Application Overview
+                    </h2>
+                    <div class="metric-cards" style="display: flex; flex-wrap: wrap; justify-content: center; margin: -8px;">
+                        {render_metric_card("Total Applications", total_jobs, "#333", "📊")}
+                        {render_metric_card("Easy Apply", applied_easy, "#4caf50", "⚡")}
+                        {render_metric_card("Direct Apply", direct_jobs, "#ff9800", "🎯")}
+                        {render_metric_card("Success Rate", f"{(successful/applied_easy*100):.1f}%" if applied_easy > 0 else "0%", "#2196f3", "🎉")}
+                    </div>
+                </div>
+
+                <!-- Easy Apply Breakdown -->
+                {render_easy_apply_breakdown()}
+
+                <!-- Direct Apply Jobs Section -->
+                {render_direct_apply_section()}
+
+                <!-- Summary Insights -->
+                <div style="margin-top: 40px; background: linear-gradient(135deg, #f8fafd 0%, #e8f2ff 100%); 
+                            border-radius: 12px; padding: 24px; border: 1px solid #e1e8f0;">
+                    <h3 style="font-size: 20px; color: #333; margin-bottom: 16px; display: flex; align-items: center;">
+                        <span style="margin-right: 10px;">💡</span>Key Insights
+                    </h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 14px; color: #666; margin-bottom: 4px;">Applications per Day</div>
+                            <div style="font-size: 18px; font-weight: 600; color: #0056b3;">
+                                {total_jobs / max((now - start_date).days, 1):.1f}
+                            </div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 14px; color: #666; margin-bottom: 4px;">Easy Apply Ratio</div>
+                            <div style="font-size: 18px; font-weight: 600; color: #4caf50;">
+                                {(applied_easy/total_jobs*100):.1f}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
-            <div style="background-color: #f6f8fb; padding: 20px; text-align: center; font-size: 13px; color: #999;">
-                This report was generated automatically by <strong>HireOne</strong>.
+            <!-- Footer -->
+            <div style="background: #f8fafd; text-align: center; padding: 20px; border-top: 1px solid #e8eef7;">
+                <div style="font-size: 14px; color: #666; margin-bottom: 4px;">
+                    Generated by <strong style="color: #0056b3;">HireOne</strong>
+                </div>
+                <div style="font-size: 12px; color: #999;">
+                    Report generated on {now.strftime('%B %d, %Y at %I:%M %p')}
+                </div>
             </div>
         </div>
     </body>
     </html>
     """
+
+
+# def generate_report_html(
+#     frequency, start_date, now, total_jobs, applied_easy, non_easy_apply_jobs, report_type
+# ):
+#     non_easy_html = ""
+#     if report_type == "full" :
+#         for job in non_easy_apply_jobs[:5]:
+#             non_easy_html += f"""
+#                 <li style="margin-bottom: 10px;">
+#                     <strong>{job.job_title}</strong> at <em>{job.company_name}</em><br>
+#                     <a href="{job.job_url}" style="color: #0056b3; text-decoration: none;" target="_blank">{job.job_url}</a>
+#                 </li>
+#             """
+
+#     # HTML template
+#     extra_section = ""
+#     if report_type == "full" and len(non_easy_apply_jobs) > 5:
+#         extra_section = f"""
+#             <div style="text-align: left; margin-top: 20px;">
+#                 <a href="https://your-frontend-url.com/full-non-easy-list"
+#                 style="display: inline-block; padding: 8px 16px; background-color: #e0e0e0; border-radius: 20px; color: #0056b3; font-weight: bold; text-decoration: none;"
+#                 target="_blank">
+#                     Show more
+#                 </a>
+#             </div>
+#         """
+
+#     # Core stats
+#     stats_html = f"""
+#         <table style="width: 100%; border-collapse: collapse; font-size: 16px;">
+#             <thead>
+#                 <tr style="background-color: #eef2f7;">
+#                     <th style="text-align: left; padding: 12px; border-bottom: 2px solid #ccc;">Metric</th>
+#                     <th style="text-align: right; padding: 12px; border-bottom: 2px solid #ccc;">Value</th>
+#                 </tr>
+#             </thead>
+#             <tbody>
+#                 <tr>
+#                     <td style="padding: 12px; border-top: 1px solid #eee;">Total Matched Jobs</td>
+#                     <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;"><strong>{total_jobs}</strong></td>
+#                 </tr>
+#                 <tr>
+#                     <td style="padding: 12px; border-top: 1px solid #eee;">Applied Jobs</td>
+#                     <td style="padding: 12px; border-top: 1px solid #eee; text-align: right;"><strong>{applied_easy}</strong></td>
+#                 </tr>
+#             </tbody>
+#         </table>
+#     """
+
+#     # Only include detailed jobs if full report
+#     non_easy_section = ""
+#     if report_type == "full":
+#         non_easy_section = f"""
+#             <div style="margin-top: 40px;">
+#                 <h3 style="font-size: 18px; color: #0056b3; border-bottom: 1px solid #ccc; padding-bottom: 8px;">🚫 Non–Easy Apply Jobs</h3>
+#                 <ul style="padding-left: 20px; font-size: 15px; color: #444;">
+#                     {non_easy_html}
+#                 </ul>
+#                 {extra_section}
+#             </div>
+#         """
+
+#     return f"""
+#     <html>
+#     <head>
+#         <meta charset="UTF-8">
+#         <title>Job Application Report</title>
+#     </head>
+#     <body style="margin: 0; padding: 0; background-color: #f2f4f8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+#         <div style="max-width: 650px; margin: 40px auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);">
+#             <div style="background-color: #0056b3; color: white; padding: 30px 20px;">
+#                 <h2 style="margin: 0; font-size: 22px; text-align: center;">📊 Job Application Report ({frequency.capitalize()})</h2>
+#             </div>
+
+#             <div style="padding: 30px 40px;">
+#                 <p style="font-size: 15px; color: #444; text-align: center; margin-bottom: 30px;">
+#                     <strong>Reporting Period:</strong><br>
+#                     <span style="color: #222;">{start_date.strftime('%Y-%m-%d')}</span> to
+#                     <span style="color: #222;">{now.strftime('%Y-%m-%d')}</span>
+#                 </p>
+#                 {stats_html}
+#                 {non_easy_section}
+#             </div>
+
+#             <div style="background-color: #f6f8fb; padding: 20px; text-align: center; font-size: 13px; color: #999;">
+#                 This report was generated automatically by <strong>HireOne</strong>.
+#             </div>
+#         </div>
+#     </body>
+#     </html>
+#     """
 
 def generate_manual_preferences_email(user_first_name=None):
     greeting = f"Hi {user_first_name}," if user_first_name else "Hi there,"
@@ -910,9 +1203,9 @@ def get_user_cv_text(user_id,  prompt ):
         lines.append(
             f"  Job titles: {', '.join(user_preferences.job_titles) if user_preferences.job_titles else ''}"
         )
-        lines.append(f"  Current salary: {user_preferences.current_salary}")
-        lines.append(f"  Expected salary: {user_preferences.expected_salary}")
-        lines.append(f"  Notice period: {user_preferences.notice_period}")
+        # lines.append(f"  Current salary: {user_preferences.current_salary}")
+        # lines.append(f"  Expected salary: {user_preferences.expected_salary}")
+        # lines.append(f"  Notice period: {user_preferences.notice_period}")
         lines.append(f"  Headline: {user_preferences.headline}")
         lines.append(f"  Cover letter: {user_preferences.cover_letter}")
         lines.append(f"  Summary: {user_preferences.summary}")

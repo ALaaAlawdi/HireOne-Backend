@@ -35,6 +35,7 @@ from .utils import (
     get_user_cv_text,
     send_login_error_email,
     generate_manual_preferences_email,
+    prepare_job_report_data
 )
 
 from .models import UserFiles, UserPreferences
@@ -1421,6 +1422,7 @@ class UpdateUserDetailsView(APIView):
                 if isinstance(data.get("location"), str)
                 else None
             )
+
             details.location = safe_b64encode(location) if location else None
         if data.get("country_code"):
             country_code = decode_url_encoded_data(data.get("country_code"))
@@ -1432,6 +1434,7 @@ class UpdateUserDetailsView(APIView):
             details.mobile_number = (
                 safe_b64encode(mobile_number) if mobile_number else None
             )
+
         if data.get("nationality"):
             nationality = decode_url_encoded_data(data.get("nationality"))
             details.nationality = safe_b64encode(nationality) if nationality else None
@@ -1491,14 +1494,14 @@ class UpdateUserDetailsView(APIView):
                 status_code=404,
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
-
+        
         data = {
             "first_name": safe_b64decode(details.first_name),
             "last_name": safe_b64decode(details.last_name),
             "position": safe_b64decode(details.position),
             "location": safe_b64decode(details.location),
             "country_code": safe_b64decode(details.country_code),
-            "mobile_number": safe_b64decode(details.mobile_number),
+            "mobile_number":safe_b64decode(safe_b64decode(details.mobile_number)),
             "nationality": safe_b64decode(details.nationality),
             "english_proficiency": safe_b64decode(details.english_proficiency),
             "arabic_proficiency": safe_b64decode(details.arabic_proficiency),
@@ -1534,26 +1537,25 @@ class ChatbotAPIView(APIView):
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
 
-        # user_pref = UserPreferences.objects.filter(user_id=request.user.id).first()
-        user_pref = UserCommonQuestions.objects.filter(user_id=user_id).first()
+        # user_preferences = UserPreferences.objects.filter(user_id=request.user.id).first()
+        common_questions = UserCommonQuestions.objects.filter(user_id=user_id).first()
         
         # ai_prediction = user_pref.ai_prediction 
-        ai_prediction = getattr(user_pref, "answer_mode", None)
+        ai_prediction = getattr(common_questions, "answer_mode", None)
 
-        # here we need to add the smei mode or ai mode 
+        # here we need to add the smei mode or ai mode
         # from the question model
 
         if not ai_prediction:
             ai_prediction = "ai"
-        
 
         user_cv_text = None
         if ai_prediction == "ai":
             user_cv_text = get_user_cv_text(user_id, getAIPredictionPrompt())
         else:
-            user_cv_text = get_user_cv_text(user_id, getPromptAnswerFromCV(common_questions=user_pref))
+            user_cv_text = get_user_cv_text(user_id, getPromptAnswerFromCV(common_questions=common_questions))
         # Get user CV/profile text
-
+        
         if not user_cv_text:
             return build_response(
                 message="User CV not found or empty",
@@ -1694,6 +1696,14 @@ class UserJobsView(APIView):
                     status_code=400,
                     http_status_code=status.HTTP_400_BAD_REQUEST,
                 )
+            
+            if not item.get("apply_url"):
+                return build_response(
+                    message=f"apply_url is required (item {title})",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
 
             try:
                 job = UserJobs.objects.create(
@@ -1706,6 +1716,7 @@ class UserJobsView(APIView):
                     work_type=item.get("work_type"),
                     posted_at=item.get("posted_at"),
                     salary=item.get("salary"),
+                    apply_url = item.get("apply_url"),
                     description=item.get(
                         "description"
                     ),  # always pending regardless of input
@@ -1714,7 +1725,7 @@ class UserJobsView(APIView):
                 if not job.is_easy_apply:
                     job.status = "direct apply"
                 else:
-                    job.status = "pending"
+                    job.status = "In Progress"
                 job.save()
                 saved_jobs.append({"id": job.id, "job_title": job.job_title})
             except Exception as e:
@@ -1765,6 +1776,7 @@ class UserJobsView(APIView):
                     "company_url": job.company_url,
                     "location": job.location,
                     "job_url": job.job_url,
+                    "apply_url": job.apply_url,
                     "work_type": job.work_type,
                     "posted_at": job.posted_at,
                     "salary": job.salary,
@@ -1863,6 +1875,7 @@ class GetUSerJobsForWebView(APIView):
                     "company_url": job.company_url,
                     "location": job.location,
                     "job_url": job.job_url,
+                    "apply_url": job.apply_url,
                     "work_type": job.work_type,
                     "posted_at": job.posted_at,
                     "salary": job.salary,
@@ -2166,20 +2179,14 @@ class UserReportsView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-
 class GenerateReportView(APIView):
     def get(self, request):
         user_id = request.query_params.get("user_id")
-        
+
         try:
             user = User.objects.get(id=user_id)
         except User.DoesNotExist:
-            return build_response(
-                message="User not found",
-                status=False,
-                status_code=404,
-                http_status_code=status.HTTP_404_NOT_FOUND,
-            )
+            return build_response("User not found", False, 404, status.HTTP_404_NOT_FOUND)
 
         try:
             report_settings = UserReports.objects.get(user_id=user_id)
@@ -2188,10 +2195,9 @@ class GenerateReportView(APIView):
 
         frequency = report_settings.reporting_frequency.lower()
         report_type = report_settings.report_type.lower()
-
-
         now = timezone.now()
 
+        # Calculate time window
         if frequency == "daily":
             start_date = now - timedelta(days=1)
         elif frequency == "weekly":
@@ -2201,37 +2207,117 @@ class GenerateReportView(APIView):
         else:
             return HttpResponse("<h2>Invalid reporting frequency.</h2>")
 
-        # Filter jobs for the user and date range
-        print(report_type)
-        jobs = UserJobs.objects.filter(user_id=user_id, created_at__gte=start_date)
-        total_jobs = jobs.count()
+        # Get all report-related values
+        report_data = prepare_job_report_data(user_id, start_date)
 
-        # Easy apply jobs and how many were applied
-        easy_apply_jobs = jobs.filter(is_easy_apply=True)
-        print(easy_apply_jobs.count())
-        for job in easy_apply_jobs:
-            print(job.status)
-        applied_easy = easy_apply_jobs.filter(status="applied").count()
-
-        # Non-easy apply jobs as a queryset (not count) so len() works in your HTML generator
-        non_easy_apply_jobs = jobs.filter(is_easy_apply=False)
-    
-        print("apply easy:", applied_easy)
-        print("non easy apply :", non_easy_apply_jobs)
-        
-        html = generate_report_html(
-            frequency,
-            start_date,
-            now,
-            total_jobs,
-            applied_easy,
-            non_easy_apply_jobs,  # pass queryset, not integer
-            report_type
-            
-            
-        )
+        # Short report
+        if report_type == "short":
+            html = generate_report_html(
+                frequency=frequency,
+                start_date=start_date,
+                now=now,
+                report_data=report_data,
+                report_type=report_type
+            )
+        else:
+            html = generate_report_html(
+                frequency=frequency,
+                start_date=start_date,
+                now=now,
+                report_data=report_data,
+                report_type=report_type
+            )
 
         return HttpResponse(html)
+
+# class GenerateReportView(APIView):
+#     def get(self, request):
+#         user_id = request.query_params.get("user_id")
+        
+#         try:
+#             user = User.objects.get(id=user_id)
+#         except User.DoesNotExist:
+#             return build_response(
+#                 message="User not found",
+#                 status=False,
+#                 status_code=404,
+#                 http_status_code=status.HTTP_404_NOT_FOUND,
+#             )
+
+#         try:
+#             report_settings = UserReports.objects.get(user_id=user_id)
+#         except UserReports.DoesNotExist:
+#             return HttpResponse("<h2>No report settings found for this user.</h2>")
+
+#         frequency = report_settings.reporting_frequency.lower()
+#         report_type = report_settings.report_type.lower()
+
+#         now = timezone.now()
+        
+#         if frequency == "daily":
+#             start_date = now - timedelta(days=1)
+#         elif frequency == "weekly":
+#             start_date = now - timedelta(weeks=1)
+#         elif frequency == "monthly":
+#             start_date = now - timedelta(days=30)
+#         else:
+#             return HttpResponse("<h2>Invalid reporting frequency.</h2>")
+
+#         # Filter jobs for the user and date range
+#         qs = UserJobs.objects.filter(user_id=user)
+#         total_jobs = qs.count()
+
+#         easy_apply_qs = qs.filter(is_easy_apply=True)
+#         easy_apply_qs = qs.filter(is_easy_apply=True)
+#         direct_qs = qs.filter(is_easy_apply=False)
+#         easy_total = easy_apply_qs.count()
+#         direct_total = direct_qs.count()
+
+#         # # Breakdown inside easy applied
+#         successful = easy_apply_qs.filter(status=JobStatus.APPLIED).count()
+#         in_progress = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS).count()
+#         failed = easy_apply_qs.filter(status=JobStatus.ERROR).count()
+#         # --- Response data (structured like your design) ---
+#         data = {
+#                 "total_jobs": total_jobs,
+#                 "easy_applied": {
+#                     "total": easy_total,
+#                     "successful": successful,
+#                     "in_progress": in_progress,
+#                     "failed": failed,
+#                 },
+#                 "direct_jobs": direct_total,
+#             }
+        
+#         jobs = UserJobs.objects.filter(user_id=user_id, created_at__gte=start_date)
+#         total_jobs = jobs.count()
+
+#         # Easy apply jobs and how many were applied
+#         easy_apply_jobs = jobs.filter(is_easy_apply=True)
+#         print(easy_apply_jobs.count())
+#         for job in easy_apply_jobs:
+#             print(job.status)
+#         applied_easy = easy_apply_jobs.filter(status="applied").count()
+
+#         # Non-easy apply jobs as a queryset (not count) so len() works in your HTML generator
+#         non_easy_apply_jobs = jobs.filter(is_easy_apply=False)
+    
+#         print("apply easy:", applied_easy)
+#         print("non easy apply :", non_easy_apply_jobs)
+        
+#         html = generate_report_html(
+#             frequency,
+#             start_date,
+#             now,
+#             total_jobs,
+#             applied_easy,
+#             non_easy_apply_jobs,  # pass queryset, not integer
+#             report_type
+            
+            
+#         )
+
+#         return HttpResponse(html)
     
 
 class JobsLogs(APIView):
@@ -2631,17 +2717,23 @@ class UserCommonQuestionsView(APIView):
             obj.answer_mode = answer_mode
 
             semi_fields = [
-                "relocate",
-                "start_date",
-                "travel",
-                "work_authorization",
-                "visa_sponsorship",
-                "disability_status",
-                "reason_join",
-                "future_sponsorship",
-                "entertainment_objection",
-                "additional_info",
-            ]
+                    "relocate",
+                    "start_date",
+                    "experience_count",
+                    # "travel",
+                    # "work_authorization",
+                    # "visa_sponsorship",
+                    "disability_status",
+                    # "reason_join",
+                    # "future_sponsorship",
+                    # "entertainment_objection",
+                    # "additional_info",
+                    "current_salary",
+                    "expected_salary",
+                    "bachelor_completed",
+                    "english_level",
+                ]
+
 
             if answer_mode == "semi":
                 # partial update: only set what was sent
@@ -2682,14 +2774,19 @@ class UserCommonQuestionsView(APIView):
                 "answer_mode": obj.answer_mode,
                 "relocate": obj.relocate,
                 "start_date": obj.start_date.isoformat() if obj.start_date else None,
-                "travel": obj.travel,
-                "work_authorization": obj.work_authorization,
-                "visa_sponsorship": obj.visa_sponsorship,
+                "experience_count": obj.experience_count,
+                # "travel": obj.travel,
+                # "work_authorization": obj.work_authorization,
+                # "visa_sponsorship": obj.visa_sponsorship,
                 "disability_status": obj.disability_status,
-                "reason_join": obj.reason_join,
-                "future_sponsorship": obj.future_sponsorship,
-                "entertainment_objection": obj.entertainment_objection,
-                "additional_info": obj.additional_info,
+                # "reason_join": obj.reason_join,
+                # "future_sponsorship": obj.future_sponsorship,
+                # "entertainment_objection": obj.entertainment_objection,
+                # "additional_info": obj.additional_info,
+                "current_salary": obj.current_salary , 
+                "expected_salary": obj.expected_salary , 
+                "bachelor_completed": obj.bachelor_completed, 
+                "english_level": obj.english_level ,
                 "updated_at": obj.updated_at.isoformat() if obj.updated_at else None,
                 "created_at": obj.created_at.isoformat() if obj.created_at else None,
             }
@@ -2712,3 +2809,77 @@ class UserCommonQuestionsView(APIView):
                 )
         
   
+
+
+class UserAnalayticsView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self , request):
+        user = request.user
+        # user = User.objects.filter(id=user_id)
+        period = str(request.data.get("period", "all")).lower() 
+        print(user , period)
+
+        if period not in {"all", "daily", "weekly", "monthly"}:
+            return build_response(
+                message="Invalid period. Use: all, daily, weekly, monthly.",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        
+        try:
+            qs = UserJobs.objects.filter(user_id=user)
+            
+            now = timezone.now()
+            if period == "daily":
+                qs = qs.filter(created_at__date=now.date()) 
+            elif period == "weekly":
+                start_of_week = now - timedelta(days=7)
+                qs = qs.filter(created_at__gte=start_of_week)
+            elif period == "monthly":
+                start_of_month = now.replace(day=1)
+                qs = qs.filter(created_at__gte=start_of_month)
+            
+            total_jobs = qs.count()
+
+            easy_apply_qs = qs.filter(is_easy_apply=True)
+            direct_qs = qs.filter(is_easy_apply=False)
+
+            easy_total = easy_apply_qs.count()
+            direct_total = direct_qs.count()
+
+            # # Breakdown inside easy applied
+            successful = easy_apply_qs.filter(status=JobStatus.APPLIED).count()
+            in_progress = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS).count()
+            failed = easy_apply_qs.filter(status=JobStatus.ERROR).count()
+            # --- Response data (structured like your design) ---
+            data = {
+                "total_jobs": total_jobs,
+                "easy_applied": {
+                    "total": easy_total,
+                    "successful": successful,
+                    "in_progress": in_progress,
+                    "failed": failed,
+                },
+                "direct_jobs": direct_total,
+            }
+            return build_response(
+                message=f"User analytics ({period}) fetched successfully",
+                status=True,
+                status_code=200,
+                response=data,
+                http_status_code=status.HTTP_200_OK,
+            )
+
+
+        except Exception as e:
+            return build_response(
+                message=f"Exception occurred: {e}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+

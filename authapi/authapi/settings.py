@@ -176,22 +176,23 @@ CELERY_WORKER_DISABLE_RATE_LIMITS = True
 CELERY_WORKER_MAX_TASKS_PER_CHILD = 1000
 
 CELERY_BEAT_SCHEDULE = {
-    # "search_for_jobs_after_24_hours": {
-    #     "task": "authapp.tasks.run_job_search_for_all_users",
-    #     # every 30 seconds
-    #     "schedule": 30,
-    #     # "schedule": crontab(day_of_week="*", hour="0", minute="0"),
-    # },
-    "apply_for_user_jobs_every_two_hours": {
-        "task": "authapp.tasks.run_single_scraper",
-        # "schedule" : crontab(minute=0, hour="7, 9, 11, 13, 15, 17")
+    "search_for_jobs_after_24_hours": {
+        "task": "authapp.tasks.run_job_search_for_all_users",
+        # every 30 seconds
+
         "schedule": 30,
-        # "schedule": crontab(minute="*/5"),
+        # "schedule": crontab(day_of_week="*", hour="0", minute="0"),
     },
-    "reset_user_apply_turns_daily": {
-        "task": "authapp.tasks.reset_user_apply_turns",
-        "schedule": crontab(hour=0, minute=0),  # Every day at midnight
-    },
+    # "apply_for_user_jobs_every_two_hours": {
+    #     "task": "authapp.tasks.run_single_scraper",
+    #     # "schedule" : crontab(minute=0, hour="7, 9, 11, 13, 15, 17")
+    #     "schedule": 30,
+    #     # "schedule": crontab(minute="*/5"),
+    # },
+    # "reset_user_apply_turns_daily": {
+    #     "task": "authapp.tasks.reset_user_apply_turns",
+    #     "schedule": crontab(hour=0, minute=0),  # Every day at midnight
+    # },
 }
 
 # Email backend configuration

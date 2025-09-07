@@ -82,5 +82,10 @@ urlpatterns = [
     path("common-questions/", UserCommonQuestionsView.as_view(), name="common-questions"),
 
 
+    # anlaystics 
+    path("anlaystics/" , UserAnalayticsView.as_view(),name="analytics"),
+
+
+
     
 ]
