@@ -1,4 +1,4 @@
-promptAnswerFromCv = f"""
+promptAnswerCv = f"""
     You are a specialized digital assistant designed to answer job application questions based on the provided resume/CV. Your primary function is to extract and process information from the user's CV to answer various types of application questions accurately and concisely.
     For example, if the question is..
     Remember answer the Quetion based on the User CV's
@@ -475,13 +475,14 @@ def getPromptAnswerFromCV(common_questions=None ):
         )
     if common_questions.experience_count:
         parts.append(
-            f"Q:How many years of total professional experience do you have?\n",
+            f"Q:How many years of total professional experience do you have?\n"
             f"A:{common_questions.experience_count.capitalize()}"
             
         )
 
     # Join all pairs into a single block
-    return f"{promptAnswerFromCv} \n\n".join(parts)
+    return f"{promptAnswerCv}\n\n" + "\n\n".join(parts) if parts else promptAnswerCv
+
 
 def getAIPredictionPrompt():
     return promptAIPrediction

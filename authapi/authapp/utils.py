@@ -38,7 +38,9 @@ import os
 import uuid
 import json
 from .models import User, UserJobs
+from .logger import setup_logger
 
+logger = setup_logger(__name__)
 
 def build_response(
     message="No message found",
@@ -206,6 +208,7 @@ def openai_chat(
 
 
 def convert_to_markdown(text):
+
     # Convert headings (assuming uppercase is a heading)
     text = re.sub(r"^([A-Z][A-Z ]+)$", r"## \1", text, flags=re.MULTILINE)
 
@@ -215,16 +218,17 @@ def convert_to_markdown(text):
 
     # Add bold (any capitalized words will be turned into bold, refine as needed)
     text = re.sub(r"\b([A-Z][A-Z]+)\b", r"**\1**", text)
-
+    logger.debug("Convert Text to Markdown")
     return text
 
 
 def read_pdf(file_path: str) -> str:
     text = ""
 
+    logger.info(f"Read File { file_path } ")
+
     with open(file_path, "rb") as f:
         encoded_data = f.read()
-
     try:
         # Use BytesIO to simulate a file in memory
         with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
@@ -232,9 +236,11 @@ def read_pdf(file_path: str) -> str:
                 page_text = page.extract_text()
                 if page_text:
                     text += page_text + "\n"
+        logger.info("Info: Read File ")
     except Exception as e:
+        logger.error(f"Failed to read PDF : {str(e)}")
         raise ValueError(f"Failed to read PDF : {str(e)}")
-
+        
     text = convert_to_markdown(text)
     return text.strip()
 
@@ -268,6 +274,7 @@ def format_to_yyyy_mm_dd(date_str):
 
 # Function to save extracted resume information into the database
 def save_extracted_resume_info(user, extracted_info):
+    logger.info("Saving extracted resume info ", extra={"user_id": user })
     try:
 
         # Save UserDetails (update or create)
@@ -292,20 +299,28 @@ def save_extracted_resume_info(user, extracted_info):
                 },
             )
         except Exception as e:
-            print(f"Failed to save UserDetails: {e}")
+            logger.exception("Failed to save UserDetails", extra={"user_id": user})
 
         # Save Experiences
         for exp in extracted_info.get("Experience", []):
-            UserExperience.objects.update_or_create(
-                user_id=user,
-                title=exp.get("title", ""),
-                company=exp.get("company", ""),
-                description=exp.get("description", ""),
-                start_date=format_to_yyyy_mm_dd(exp.get("start_date", None)),
-                end_date=format_to_yyyy_mm_dd(exp.get("end_date", None)),
-            )
+            try:
+                UserExperience.objects.update_or_create(
+                    user_id=user,
+                    title=exp.get("title", ""),
+                    company=exp.get("company", ""),
+                    description=exp.get("description", ""),
+                    start_date=format_to_yyyy_mm_dd(exp.get("start_date", None)),
+                    end_date=format_to_yyyy_mm_dd(exp.get("end_date", None)),
+                )
+            except Exception:
+                logger.exception(
+                        "Failed to upsert UserExperience",
+                        extra={"user_id": user, "title": exp.get("title"), "company": exp.get("company")}
+                    )
+
 
         # Save Projects
+
         for proj in extracted_info.get("Projects", []):
             # convert start_date and end_date to YYYY-MM-DD format
             UserProjects.objects.update_or_create(
@@ -340,8 +355,10 @@ def save_extracted_resume_info(user, extracted_info):
         return True, "Resume information saved successfully."
 
     except User.DoesNotExist:
+        logger.error("User not found", extra={"user_id": user})
         return False, "User not found."
     except Exception as e:
+        logger.exception("Unexpected error while saving resume information", extra={"user_id": user})
         return False, f"An error occurred: {str(e)}"
 
 
@@ -420,7 +437,9 @@ def build_prompt_user_preferences(
 
 
 def extract_valid_json(response_text: str) -> Any:
+
     if not isinstance(response_text, str):
+        logger.warning("extract_valid_json called with non-string input", extra={"type": type(response_text)})
         return None  # Changed to return None for non-string inputs
 
     # Remove markdown code block markers
@@ -428,24 +447,27 @@ def extract_valid_json(response_text: str) -> Any:
         response_text = re.sub(
             r"```json|```", "", response_text, flags=re.IGNORECASE
         ).strip()
+        logger.debug("Stripped markdown code fences", extra={"preview": response_text[:100]})
 
     # Try full parse first
     try:
         return json.loads(response_text)
+        logger.info("Successfully parsed full JSON string")
     except json.JSONDecodeError:
-        pass
-
+        logger.debug("Full parse failed, trying fallback candidates", extra={"error": str(e)})
+    
     # Find all potential JSON objects (non-greedy)
     json_candidates = re.findall(r"\{.*?\}", response_text, flags=re.DOTALL)
+    logger.debug("Found JSON candidates", extra={"count": len(json_candidates)})
     for candidate in json_candidates:
         try:
             return json.loads(candidate)
         except json.JSONDecodeError:
             continue  # Try next match
-
+    
+    logger.error("Failed to extract valid JSON from response")
     # If nothing worked, return None instead of raising
     return None
-
 
 def save_jobs_from_response(user_id, response, is_easy_apply="true"):
     """
@@ -494,7 +516,7 @@ def save_jobs_from_response(user_id, response, is_easy_apply="true"):
                 if user_jobs.is_easy_apply is False:
                     user_jobs.status = "direct apply"
                 else:
-                    user_jobs.status = "In Progress"
+                    user_jobs.status = JobStatus.IN_PROGRESS
                 user_jobs.save()
                 jobs_saved += 1
             except Exception as e:
@@ -506,7 +528,7 @@ def save_jobs_from_response(user_id, response, is_easy_apply="true"):
 def generate_reference(user_id, uploaded_file):
     if not user_id or not uploaded_file:
         return None
-
+    
     user_folder_name = f"user_{user_id}"
     folder_path = os.path.join(settings.MEDIA_ROOT, user_folder_name)
     os.makedirs(folder_path, exist_ok=True)
@@ -543,7 +565,8 @@ def prepare_job_report_data(user_id, start_date):
         "in_progress_easy": in_progress_easy,
         "failed_easy": failed_easy,
         "easy_apply_jobs": list(easy_apply_jobs),      # full list
-        "direct_jobs": list(direct_jobs),              # full list
+        "direct_jobs": list(direct_jobs),# full list
+         
     }
 
 def generate_report_html(frequency, start_date, now, report_data, report_type):
@@ -556,6 +579,7 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
     non_easy_apply_jobs = report_data["direct_jobs"]
 
     def render_metric_card(label, value, color="#77E58F", icon="📊"):
+
         return f"""
             <div style="flex: 1; min-width: 200px; padding: 24px; margin: 8px; border-radius: 12px; 
                         background: linear-gradient(135deg, #ffffff 0%, #f8fafd 100%); 
@@ -565,7 +589,7 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
                 <div style="font-size: 28px; font-weight: bold; color: {color};">{value}</div>
             </div>
         """
-
+    
     def render_easy_apply_breakdown():
         total_easy = successful + in_progress + failed
         success_rate = (successful / total_easy * 100) if total_easy > 0 else 0.0
@@ -588,7 +612,7 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
                         <div style="background: #f9f9fb; padding: 24px; border-radius: 12px; margin-bottom: 30px;
                                     box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center;">
                             <div style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">
-                                Success Rate: {success_rate:.1f}%
+                                Success Rate: {success_rate:.0f}%
                             </div>
                             <div style="font-size: 14px; color: #666; margin-bottom: 16px;">
                                 ({successful} successful out of {total_easy} total)
@@ -634,7 +658,6 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
                             </div>
                         </div>
                 """
-
 
     def render_direct_apply_section():
         import random
@@ -730,7 +753,7 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
         return f"""
             <div style="margin-top: 30px;">
                 <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center;">
-                    <span style="margin-right: 10px;">🎯</span>Direct Apply Jobs ({len(non_easy_apply_jobs)} total)
+                    <span style="margin-right: 10px;">🎯</span>External Apply Jobs ({len(non_easy_apply_jobs)} total)
                 </h3>
                 {selection_note}
                 {jobs_html}
@@ -786,10 +809,10 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
                         📈 Application Overview
                     </h2>
                     <div class="metric-cards" style="display: flex; flex-wrap: wrap; justify-content: center; margin: -8px;">
-                        {render_metric_card("Total Applications", total_jobs, "#333", "📊")}
-                        {render_metric_card("Easy Apply", applied_easy, "#4caf50", "⚡")}
-                        {render_metric_card("Direct Apply", direct_jobs, "#ff9800", "🎯")}
-                        {render_metric_card("Success Rate", f"{(successful/applied_easy*100):.1f}%" if applied_easy > 0 else "0%", "#2196f3", "🎉")}
+                        {render_metric_card("Total Applications Jobs", total_jobs, "#333", "📊")}
+                        {render_metric_card("Linkedin Jobs", applied_easy, "#4caf50", "⚡")}
+                        {render_metric_card("External Jobs", direct_jobs, "#ff9800", "🎯")}
+                        {render_metric_card("Successfully Applied Jobs Rate", f"{(successful/applied_easy*100):.1f}%" if applied_easy > 0 else "0%", "#2196f3", "🎉")}
                     </div>
                 </div>
 
@@ -836,7 +859,6 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
     </body>
     </html>
     """
-
 
 def generate_manual_preferences_email(user_first_name=None):
     greeting = f"Hi {user_first_name}," if user_first_name else "Hi there,"
@@ -1336,19 +1358,41 @@ def extract_and_save_resume_info(user):
     full_path = os.path.join(settings.MEDIA_ROOT, file_path)
     print(f"[INFO] Full resume path: {full_path}")
 
+    # Step 1: Read PDF
     try:
         text = read_pdf(full_path)
-        # get the prompt of extract resume
-        prompt = build_prompt_resume_extraction(text)
-        # give the prompt to gpt 
-        openai_response = openai_chat(prompt)
-        # paraser the json output
-        response_json = extract_valid_json(openai_response)
     except Exception as e:
-        return False, f"Failed to extract or parse resume info: {str(e)}"
+        return False, f"Failed to read resume PDF: {str(e)}"
+    
+    # Step 2: Build Prompt
+    try:
+        prompt = build_prompt_resume_extraction(text)
+    except Exception as e:
+        return False, f"Failed to build resume extraction prompt: {str(e)}"
+    
+    response_json = None
+    last_error = None
+
+    max_retries = 3 
+    for attempt in range(1, max_retries):
+        try:
+            print(f"[INFO] Attempt {attempt}: calling OpenAI")
+            openai_response = openai_chat(prompt)
+
+            print("[INFO] Extracting JSON from OpenAI response")
+            response_json = extract_valid_json(openai_response)
+
+            if response_json:
+                break  
+        except Exception as e:
+            last_error = str(e) 
+            print(f"[WARN] Attempt {attempt} failed: {last_error}")
+            continue
 
     if not response_json:
-        return False, "Failed to extract json"
+        if last_error:
+            return False,  f"Failed after {max_retries} attempts: {last_error}"
+        return False, f"Failed to extract JSON after {max_retries} OpenAI attempts"
 
     check, message = save_extracted_resume_info(user, response_json)
     return check, message

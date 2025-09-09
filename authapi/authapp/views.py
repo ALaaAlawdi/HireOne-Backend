@@ -1526,8 +1526,9 @@ class ChatbotAPIView(APIView):
 
     def post(self, request):
         question = request.data.get("question")
-        user_id = request.data.get("user_id")
-        # user_id = request.user.id
+        # user_id = request.data.get("user_id")
+        user_id = request.user.id
+        print(user_id)
 
         if not question or not user_id:
             return build_response(
@@ -1545,15 +1546,17 @@ class ChatbotAPIView(APIView):
 
         # here we need to add the smei mode or ai mode
         # from the question model
-
+        
         if not ai_prediction:
             ai_prediction = "ai"
 
+        common_q = getPromptAnswerFromCV(common_questions=common_questions)
+    
         user_cv_text = None
         if ai_prediction == "ai":
             user_cv_text = get_user_cv_text(user_id, getAIPredictionPrompt())
         else:
-            user_cv_text = get_user_cv_text(user_id, getPromptAnswerFromCV(common_questions=common_questions))
+            user_cv_text = get_user_cv_text(user_id,common_q )
         # Get user CV/profile text
         
         if not user_cv_text:
@@ -1563,6 +1566,7 @@ class ChatbotAPIView(APIView):
                 status_code=404,
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
+        
         # Build the prompt
         prompt = (
             f"{user_cv_text}\n\n"
@@ -1572,6 +1576,7 @@ class ChatbotAPIView(APIView):
             'Output as:  {"answer": { "string" }}'
         )
         # Get answer from OpenAI
+        print(prompt)
         try:
             answer = openai_chat(prompt)
             # validate the answer format
@@ -2206,7 +2211,7 @@ class GenerateReportView(APIView):
             start_date = now - timedelta(days=30)
         else:
             return HttpResponse("<h2>Invalid reporting frequency.</h2>")
-
+        
         # Get all report-related values
         report_data = prepare_job_report_data(user_id, start_date)
 
@@ -2842,6 +2847,7 @@ class UserAnalayticsView(APIView):
                 start_of_month = now.replace(day=1)
                 qs = qs.filter(created_at__gte=start_of_month)
             
+
             total_jobs = qs.count()
 
             easy_apply_qs = qs.filter(is_easy_apply=True)
@@ -2852,7 +2858,12 @@ class UserAnalayticsView(APIView):
 
             # # Breakdown inside easy applied
             successful = easy_apply_qs.filter(status=JobStatus.APPLIED).count()
-            in_progress = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS).count()
+
+            in_progress = 0 
+            in_progress = easy_apply_qs.filter(status="In Progress").count() # JobStatus.IN_PROGRESS
+            if in_progress == 0 :
+                in_progress = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS).count() # JobStatus.IN_PROGRESS
+            
             failed = easy_apply_qs.filter(status=JobStatus.ERROR).count()
             # --- Response data (structured like your design) ---
             data = {
@@ -2865,6 +2876,7 @@ class UserAnalayticsView(APIView):
                 },
                 "direct_jobs": direct_total,
             }
+
             return build_response(
                 message=f"User analytics ({period}) fetched successfully",
                 status=True,
