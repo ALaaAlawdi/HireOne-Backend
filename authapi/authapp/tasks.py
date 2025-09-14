@@ -1,19 +1,24 @@
 from celery import shared_task
 from django.contrib.auth.models import User
-from .models import UserApplyTurn
+from .models import UserApplyTurn,UserReports 
+from .views import GenerateReportView
 from .utils import get_jobs_tiltes, get_and_save_user_jobs
+from django.utils import timezone
+from datetime import timedelta
 from threading import Thread
+from django.conf import settings
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from .scraper_jobs import apply_for_user_jobs
 from redis import Redis
 import random
-
+from django.core.mail import EmailMessage
+import requests
 # Connect to Redis
 redis_client = Redis(host='localhost', port=6379, db=0)
 
 
-@shared_task
+# @shared_task
 def run_job_search_for_all_users():
     #Get all the Users
     users = User.objects.all()
@@ -48,7 +53,7 @@ def safe_apply_for_user_jobs(user):
         print(f"🔓 Lock released for user {user.username}")
 
 
-@shared_task
+# @shared_task
 def run_single_scraper():
     """Run the job [application scraper for all users with global & per-user locking."""
     task_lock = redis_client.lock("global-scraper-task-lock", timeout=600)
@@ -109,7 +114,7 @@ def run_single_scraper():
         print("✅ Global task lock released. Task complete.")
 
 
-@shared_task
+# @shared_task
 def reset_user_apply_turns():
     """Reset the remaining turns for all users every 24 hours."""
     users = UserApplyTurn.objects.all()
@@ -119,3 +124,84 @@ def reset_user_apply_turns():
         user_turn.save()
         print(f"🔄 Reset turns for user {user_turn.user.username} to 2.")
 
+
+@shared_task
+def report_frequency():
+    """
+    Check reporting frequency for each user and send report email
+    if the threshold since last delivery has passed.
+    """
+    now = timezone.now()
+    users = User.objects.all()
+
+    for user in users:
+        user_report = UserReports.objects.filter(user_id=user).first()
+        if not user_report:
+            continue  # no report config for this user
+
+        delivered_on = user_report.delivered_on
+        reporting_frequency = user_report.reporting_frequency
+
+        # If no report was ever delivered
+        if not delivered_on:
+            user_report.is_pending = True
+        else:
+            time_diff = now - delivered_on
+
+            if reporting_frequency == "daily" and time_diff >= timedelta(days=1):
+                user_report.is_pending = True
+            elif reporting_frequency == "weekly" and time_diff >= timedelta(weeks=1):
+                user_report.is_pending = True
+            elif reporting_frequency == "monthly" and time_diff >= timedelta(days=30):
+                user_report.is_pending = True
+            else:
+                user_report.is_pending = False
+
+        user_report.save()
+
+        # If pending → generate and email report
+        if user_report.is_pending:
+            api_url = f"http://localhost:8000/api/user/generate-report/?user_id={user.id}"
+            response = requests.get(api_url, timeout=30)
+
+            email = EmailMessage(
+                subject=f"HireOne {user_report.reporting_frequency} Report {user_report.report_type}",
+                body=response.text,
+                to=["alawdisoft@gmail.com"],  # or your static email
+                from_email="support@igniteai.ai",
+            )
+            email.content_subtype = "html"
+            email.send(fail_silently=False)
+
+
+@shared_task
+def change_report_frequency():
+    """
+    Just update is_pending based on frequency, no email sending.
+    """
+    now = timezone.now()
+    users = User.objects.all()
+
+    for user in users:
+        user_report = UserReports.objects.filter(user_id=user).first()
+        if not user_report:
+            continue
+
+        delivered_on = user_report.delivered_on
+        frequency = user_report.reporting_frequency
+
+        if not delivered_on:
+            user_report.is_pending = True
+        else:
+            time_diff = now - delivered_on
+
+            if frequency == "daily" and time_diff >= timedelta(days=1):
+                user_report.is_pending = True
+            elif frequency == "weekly" and time_diff >= timedelta(weeks=1):
+                user_report.is_pending = True
+            elif frequency == "monthly" and time_diff >= timedelta(days=30):
+                user_report.is_pending = True
+            else:
+                user_report.is_pending = False
+
+        user_report.save()

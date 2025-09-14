@@ -579,7 +579,6 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
     non_easy_apply_jobs = report_data["direct_jobs"]
 
     def render_metric_card(label, value, color="#77E58F", icon="📊"):
-
         return f"""
             <div style="flex: 1; min-width: 200px; padding: 24px; margin: 8px; border-radius: 12px; 
                         background: linear-gradient(135deg, #ffffff 0%, #f8fafd 100%); 
@@ -591,114 +590,88 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
         """
     
     def render_easy_apply_breakdown():
-        total_easy = successful + in_progress + failed
-        success_rate = (successful / total_easy * 100) if total_easy > 0 else 0.0
-
-        # Dynamic bar color thresholds
-        if success_rate >= 50:
-            bar_grad = "linear-gradient(90deg, #43a047, #66bb6a)"   # green
-        elif success_rate >= 25:
-            bar_grad = "linear-gradient(90deg, #f39c12, #f7b84b)"   # orange
-        else:
-            bar_grad = "linear-gradient(90deg, #e53935, #ef6c57)"   # red
-
         return f"""
-                    <div style="margin-top: 30px;">
-                        <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center;">
-                            <span style="margin-right: 10px;">📈</span>Easy Apply Status Breakdown
-                        </h3>
+        <div style="margin-top: 30px;">
+            <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center; justify-content: center;">
+                <span style="margin-right: 10px;">📈</span>Easy Apply Status Breakdown
+            </h3>
+            <div style="display: flex; justify-content: center; align-items: stretch; gap: 20px; flex-wrap: wrap; max-width: 800px; margin: 0 auto;">
+                <!-- Successful -->
+                <div style="flex: 1; min-width: 180px; max-width: 250px; background: #e8f5e8; border: 2px solid #4caf50; border-radius: 12px; padding: 20px; text-align: center;">
+                    <div style="font-size: 26px; margin-bottom: 10px;">✅</div>
+                    <div style="font-size: 14px; font-weight: 700; color: #2e7d32; margin-bottom: 6px;">
+                        SUCCESSFUL
+                    </div>
+                    <div style="font-size: 24px; font-weight: 800; color: #2e7d32;">
+                        {successful}
+                    </div>
+                </div>
 
-                        <!-- Success Rate Banner with Large Progress -->
-                        <div style="background: #f9f9fb; padding: 24px; border-radius: 12px; margin-bottom: 30px;
-                                    box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center;">
-                            <div style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">
-                                Success Rate: {success_rate:.0f}%
-                            </div>
-                            <div style="font-size: 14px; color: #666; margin-bottom: 16px;">
-                                ({successful} successful out of {total_easy} total)
-                            </div>
-                            <div style="background: #e9ecef; border-radius: 9999px; height: 26px; overflow: hidden; width: 85%; margin: 0 auto;">
-                                <div style="width: {min(max(success_rate, 0), 100)}%; height: 100%; background: {bar_grad};"></div>
-                            </div>
-                        </div>
+                <!-- In Progress -->
+                <div style="flex: 1; min-width: 180px; max-width: 250px; background: #fff3e0; border: 2px solid #f39c12; border-radius: 12px; padding: 20px; text-align: center;">
+                    <div style="font-size: 26px; margin-bottom: 10px;">⏳</div>
+                    <div style="font-size: 14px; font-weight: 700; color: #ef6c00; margin-bottom: 6px;">
+                        IN PROGRESS
+                    </div>
+                    <div style="font-size: 24px; font-weight: 800; color: #ef6c00;">
+                        {in_progress}
+                    </div>
+                </div>
 
-                        <div style="width: 70%; margin: 0 auto; display: flex; justify-content: space-between; align-items: stretch; gap: 20px; flex-wrap: wrap; text-align: center;">
-                            <!-- Successful -->
-                            <div style="flex: 1; min-width: 200px; background: #e8f5e8; border: 2px solid #4caf50; border-radius: 12px; padding: 20px;">
-                                <div style="font-size: 26px; margin-bottom: 10px;">✅</div>
-                                <div style="font-size: 14px; font-weight: 700; color: #2e7d32; margin-bottom: 6px;">
-                                    SUCCESSFUL
-                                </div>
-                                <div style="font-size: 24px; font-weight: 800; color: #2e7d32;">
-                                    {successful}
-                                </div>
-                            </div>
-
-                            <!-- In Progress -->
-                            <div style="flex: 1; min-width: 200px; background: #fff3e0; border: 2px solid #f39c12; border-radius: 12px; padding: 20px;">
-                                <div style="font-size: 26px; margin-bottom: 10px;">⏳</div>
-                                <div style="font-size: 14px; font-weight: 700; color: #ef6c00; margin-bottom: 6px;">
-                                    IN PROGRESS
-                                </div>
-                                <div style="font-size: 24px; font-weight: 800; color: #ef6c00;">
-                                    {in_progress}
-                                </div>
-                            </div>
-
-                            <!-- Failed -->
-                            <div style="flex: 1; min-width: 200px; background: #ffebee; border: 2px solid #e74c3c; border-radius: 12px; padding: 20px;">
-                                <div style="font-size: 26px; margin-bottom: 10px;">❌</div>
-                                <div style="font-size: 14px; font-weight: 700; color: #c62828; margin-bottom: 6px;">
-                                    FAILED
-                                </div>
-                                <div style="font-size: 24px; font-weight: 800; color: #c62828;">
-                                    {failed}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                """
+                <!-- Failed -->
+                <div style="flex: 1; min-width: 180px; max-width: 250px; background: #ffebee; border: 2px solid #e74c3c; border-radius: 12px; padding: 20px; text-align: center;">
+                    <div style="font-size: 26px; margin-bottom: 10px;">❌</div>
+                    <div style="font-size: 14px; font-weight: 700; color: #c62828; margin-bottom: 6px;">
+                        FAILED
+                    </div>
+                    <div style="font-size: 24px; font-weight: 800; color: #c62828;">
+                        {failed}
+                    </div>
+                </div>
+            </div>
+        </div>
+        """
 
     def render_direct_apply_section():
         import random
         
         if not non_easy_apply_jobs:
             return f"""
-                <div style="margin-top: 30px;">
-                    <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center;">
-                        <span style="margin-right: 10px;">🎯</span>Direct Apply Jobs
-                    </h3>
-                    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center; color: #666;">
-                        No direct apply jobs found for this period.
-                    </div>
+            <div style="margin-top: 30px;">
+                <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center; justify-content: center;">
+                    <span style="margin-right: 10px;">🎯</span>Direct Apply Jobs
+                </h3>
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center; color: #666; max-width: 600px; margin: 0 auto;">
+                    No direct apply jobs found for this period.
                 </div>
+            </div>
             """
         
         # For short reports, only show the count
         if report_type != "full":
             return f"""
-                <div style="margin-top: 30px;">
-                    <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center;">
-                        <span style="margin-right: 10px;">🎯</span>Direct Apply Jobs
-                    </h3>
-                    <div style="background: #fff3e0; border: 1px solid #ff9800; border-radius: 8px; 
-                                padding: 20px; text-align: center;">
-                        <div style="font-size: 24px; margin-bottom: 8px;">📋</div>
-                        <div style="font-size: 18px; font-weight: 600; color: #ef6c00; margin-bottom: 8px;">
-                            {len(non_easy_apply_jobs)} Direct Apply Jobs
-                        </div>
-                        <div style="font-size: 14px; color: #bf360c;">
-                            Jobs requiring manual application process
-                        </div>
-                        <div style="margin-top: 16px;">
-                            <a href="https://localhost:5173/full-non-easy-list"
-                               style="display: inline-block; background: #ff9800; color: white; padding: 10px 20px; 
-                                      border-radius: 6px; text-decoration: none; font-weight: 500;">
-                                View All Direct Apply Jobs →
-                            </a>
-                        </div>
+            <div style="margin-top: 30px;">
+                <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center; justify-content: center;">
+                    <span style="margin-right: 10px;">🎯</span>External Apply Jobs
+                </h3>
+                <div style="background: #fff3e0; border: 1px solid #ff9800; border-radius: 8px; 
+                            padding: 20px; text-align: center; max-width: 600px; margin: 0 auto;">
+                    <div style="font-size: 24px; margin-bottom: 8px;">📋</div>
+                    <div style="font-size: 18px; font-weight: 600; color: #ef6c00; margin-bottom: 8px;">
+                        {len(non_easy_apply_jobs)} External Apply Jobs
+                    </div>
+                    <div style="font-size: 14px; color: #bf360c;">
+                        Jobs requiring manual application process
+                    </div>
+                    <div style="margin-top: 16px;">
+                        <a href="https://localhost:5173/full-non-easy-list"
+                           style="display: inline-block; background: #ff9800; color: white; padding: 10px 20px; 
+                                  border-radius: 6px; text-decoration: none; font-weight: 500;">
+                            View All External Apply Jobs →
+                        </a>
                     </div>
                 </div>
+            </div>
             """
         
         # For full reports, show job details
@@ -708,78 +681,84 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
         
         for i, job in enumerate(jobs_to_show, 1):
             jobs_html += f"""
-                <div style="background: #fff; border: 1px solid #e0e6ed; border-radius: 8px; 
-                            padding: 16px; margin-bottom: 12px;">
-                    <div style="display: flex; justify-content: space-between; align-items: start;">
-                        <div style="flex: 1;">
-                            <div style="font-size: 16px; font-weight: 600; color: #333; margin-bottom: 4px;">
-                                {i}. {job.job_title}
-                            </div>
-                            <div style="font-size: 14px; color: #666; margin-bottom: 8px;">
-                                📍 {job.company_name}
-                            </div>
-                            <a href="{job.job_url}" 
-                               style="font-size: 13px; color: #0056b3; text-decoration: none; 
-                                      background: #e3f2fd; padding: 4px 8px; border-radius: 4px;" 
-                               target="_blank">
-                                View Job →
-                            </a>
+            <div style="background: #fff; border: 1px solid #e0e6ed; border-radius: 8px; 
+                        padding: 16px; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div style="flex: 1;">
+                        <div style="font-size: 16px; font-weight: 600; color: #333; margin-bottom: 4px;">
+                            {i}. {job.job_title}
                         </div>
+                        <div style="font-size: 14px; color: #666; margin-bottom: 8px;">
+                            📍 {job.company_name}
+                        </div>
+                        <a href="{job.job_url}" 
+                           style="font-size: 13px; color: #0056b3; text-decoration: none; 
+                                  background: #e3f2fd; padding: 4px 8px; border-radius: 4px;" 
+                           target="_blank">
+                            View Job →
+                        </a>
                     </div>
                 </div>
+            </div>
             """
             
         show_more = ""
         remaining = len(non_easy_apply_jobs) - len(jobs_to_show)
         if remaining > 0:
             show_more = f"""
-                <div style="text-align: center; margin-top: 16px;">
-                    <a href="https://localhost:5173/full-non-easy-list"
-                       style="display: inline-block; background: #0056b3; color: white; padding: 10px 20px; 
-                              border-radius: 6px; text-decoration: none; font-weight: 500;">
-                        View {remaining} More Jobs →
-                    </a>
-                </div>
+            <div style="text-align: center; margin-top: 16px;">
+                <a href="https://localhost:5173/full-non-easy-list"
+                   style="display: inline-block; background: #0056b3; color: white; padding: 10px 20px; 
+                          border-radius: 6px; text-decoration: none; font-weight: 500;">
+                    View {remaining} More Jobs →
+                </a>
+            </div>
             """
         
         # Add note about random selection for full reports
         selection_note = f"""
-            <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 6px; 
-                        padding: 12px; margin-bottom: 16px; font-size: 13px; color: #856404;">
-                <strong>📝 Note:</strong> Showing {len(jobs_to_show)} randomly selected jobs from {len(non_easy_apply_jobs)} total direct apply positions.
-            </div>
+        <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 6px; 
+                    padding: 12px; margin-bottom: 16px; font-size: 13px; color: #856404;">
+            <strong>📝 Note:</strong> Showing {len(jobs_to_show)} randomly selected jobs from {len(non_easy_apply_jobs)} total External apply positions.
+        </div>
         """ if len(non_easy_apply_jobs) > max_jobs_to_show else ""
             
         return f"""
-            <div style="margin-top: 30px;">
-                <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center;">
-                    <span style="margin-right: 10px;">🎯</span>External Apply Jobs ({len(non_easy_apply_jobs)} total)
-                </h3>
+        <div style="margin-top: 30px;">
+            <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center; justify-content: center;">
+                <span style="margin-right: 10px;"> 🎯</span>External Apply Jobs ({len(non_easy_apply_jobs)} total)
+            </h3>
+            <div style="max-width: 800px; margin: 0 auto;">
                 {selection_note}
                 {jobs_html}
                 {show_more}
             </div>
+        </div>
         """
 
     return f"""
     <!DOCTYPE html>
-    <html lang="en">
+    <html lang="en">    
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Job Application Report - {frequency.capitalize()}</title>
         <style>
             * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-            body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }}
+            body {{ 
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+                line-height: 1.6;
+            }}
             @media (max-width: 768px) {{
                 .metric-cards {{ flex-direction: column; }}
                 .status-cards {{ flex-direction: column; }}
+                .container {{ margin: 10px; padding: 20px; }} 
             }}
         </style>
     </head>
     <body style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px;">
-        <div style="max-width: 900px; margin: 0 auto; background: #ffffff; border-radius: 16px; 
-                    overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+        <div class="container" style="max-width: 900px; margin: 0 auto; background: #ffffff; border-radius: 16px; 
+                    overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1);"> 
             
             <!-- Header Section -->
             <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; 
@@ -801,18 +780,18 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
             </div>
 
             <!-- Main Content -->
-            <div style="padding: 40px 30px;">
+            <div style="padding: 30px;">
                 
                 <!-- Overview Metrics -->
-                <div style="margin-bottom: 40px;">
+                <div style="margin-bottom: 30px;">
                     <h2 style="font-size: 24px; color: #333; margin-bottom: 24px; text-align: center;">
                         📈 Application Overview
                     </h2>
-                    <div class="metric-cards" style="display: flex; flex-wrap: wrap; justify-content: center; margin: -8px;">
-                        {render_metric_card("Total Applications Jobs", total_jobs, "#333", "📊")}
-                        {render_metric_card("Linkedin Jobs", applied_easy, "#4caf50", "⚡")}
-                        {render_metric_card("External Jobs", direct_jobs, "#ff9800", "🎯")}
-                        {render_metric_card("Successfully Applied Jobs Rate", f"{(successful/applied_easy*100):.1f}%" if applied_easy > 0 else "0%", "#2196f3", "🎉")}
+                    <div class="metric-cards" 
+                        style="display: flex; flex-wrap: wrap; justify-content: center; margin: -8px; max-width: 800px; margin-left: auto; margin-right: auto;">
+                        {render_metric_card("Total Match Jobs", total_jobs, "#333", "📊")}
+                        {render_metric_card("External Apply", direct_jobs, "#ff9800", "🎯")}
+                        {render_metric_card("Easy Apply Jobs", applied_easy, "#4caf50", "⚡")}
                     </div>
                 </div>
 
@@ -822,32 +801,10 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
                 <!-- Direct Apply Jobs Section -->
                 {render_direct_apply_section()}
 
-                <!-- Summary Insights -->
-                <div style="margin-top: 40px; background: linear-gradient(135deg, #f8fafd 0%, #e8f2ff 100%); 
-                            border-radius: 12px; padding: 24px; border: 1px solid #e1e8f0;">
-                    <h3 style="font-size: 20px; color: #333; margin-bottom: 16px; display: flex; align-items: center;">
-                        <span style="margin-right: 10px;">💡</span>Key Insights
-                    </h3>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
-                        <div style="text-align: center;">
-                            <div style="font-size: 14px; color: #666; margin-bottom: 4px;">Applications per Day</div>
-                            <div style="font-size: 18px; font-weight: 600; color: #0056b3;">
-                                {total_jobs / max((now - start_date).days, 1):.1f}
-                            </div>
-                        </div>
-                        <div style="text-align: center;">
-                            <div style="font-size: 14px; color: #666; margin-bottom: 4px;">Easy Apply Ratio</div>
-                            <div style="font-size: 18px; font-weight: 600; color: #4caf50;">
-                                {(applied_easy/total_jobs*100):.1f}%
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
             </div>
 
             <!-- Footer -->
-            <div style="background: #f8fafd; text-align: center; padding: 20px; border-top: 1px solid #e8eef7;">
+            <div style="background: #f8fafd; text-align: center; padding: 20px; border-top: 1px solid #e8eef7; margin-top: 30px;">
                 <div style="font-size: 14px; color: #666; margin-bottom: 4px;">
                     Generated by <strong style="color: #0056b3;">HireOne</strong>
                 </div>
@@ -888,6 +845,8 @@ def generate_manual_preferences_email(user_first_name=None):
     </body>
     </html>
     """
+
+
 
 def get_user_preferences_form_html():
     return """

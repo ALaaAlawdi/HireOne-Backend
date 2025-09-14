@@ -60,6 +60,7 @@ from .models import (
     UserCommonQuestions,
 )
 from datetime import timedelta, date
+from django.core.paginator import Paginator
 
 # Load environment variables
 dotenv.load_dotenv()
@@ -1848,30 +1849,34 @@ class GetUSerJobsForWebView(APIView):
 
     def get(self, request):
         user_id = request.user.id
-        is_easy_apply_param =  request.GET.get("is_easy_apply")
-        
+        is_easy_apply_param = request.GET.get("is_easy_apply")
+        page = int(request.GET.get("page", 1))          # default 1
+        page_size = int(request.GET.get("page_size", 5))  # default 10
+
         if is_easy_apply_param is None:
             return build_response(
                 message="is_easy_apply parameter is required",
                 status=False,
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST,
-            )   
-        
+            )
+
         if is_easy_apply_param.lower() == "true":
             is_easy_apply = True
         elif is_easy_apply_param.lower() == "false":
             is_easy_apply = False
         else:
-            # default if parameter is missing or invalid
             is_easy_apply = None
 
-         
-        jobs = UserJobs.objects.filter(user_id=user_id, is_easy_apply=is_easy_apply ).order_by("-id")
+        jobs = UserJobs.objects.filter(
+            user_id=user_id, is_easy_apply=is_easy_apply
+        ).order_by("-id")
 
-      
+        paginator = Paginator(jobs, page_size)
+        current_page = paginator.get_page(page)
+
         job_list = []
-        for job in jobs:
+        for job in current_page.object_list:
             job_list.append(
                 {
                     "id": job.id,
@@ -1890,12 +1895,20 @@ class GetUSerJobsForWebView(APIView):
                     "is_easy_apply": job.is_easy_apply,
                 }
             )
-      
+
         return build_response(
             message="Jobs retrieved successfully",
             status=True,
             status_code=200,
-            response={"jobs": job_list},
+            response={
+                "jobs": job_list,
+                "page": page,
+                "page_size": page_size,
+                "total_pages": paginator.num_pages,
+                "total_jobs": paginator.count,
+                "has_next": current_page.has_next(),
+                "has_previous": current_page.has_previous(),
+            },
             http_status_code=status.HTTP_200_OK,
         )
 
@@ -2039,7 +2052,6 @@ class RunScraperView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-
 class UserScraperLogsView(APIView):
     def get(self, request):
         try:
@@ -2086,7 +2098,6 @@ class UserScraperLogsView(APIView):
                 status_code=404,
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
-
 
 class UserReportsView(APIView):
     authentication_classes = [TokenAuthentication]
@@ -2235,96 +2246,6 @@ class GenerateReportView(APIView):
 
         return HttpResponse(html)
 
-# class GenerateReportView(APIView):
-#     def get(self, request):
-#         user_id = request.query_params.get("user_id")
-        
-#         try:
-#             user = User.objects.get(id=user_id)
-#         except User.DoesNotExist:
-#             return build_response(
-#                 message="User not found",
-#                 status=False,
-#                 status_code=404,
-#                 http_status_code=status.HTTP_404_NOT_FOUND,
-#             )
-
-#         try:
-#             report_settings = UserReports.objects.get(user_id=user_id)
-#         except UserReports.DoesNotExist:
-#             return HttpResponse("<h2>No report settings found for this user.</h2>")
-
-#         frequency = report_settings.reporting_frequency.lower()
-#         report_type = report_settings.report_type.lower()
-
-#         now = timezone.now()
-        
-#         if frequency == "daily":
-#             start_date = now - timedelta(days=1)
-#         elif frequency == "weekly":
-#             start_date = now - timedelta(weeks=1)
-#         elif frequency == "monthly":
-#             start_date = now - timedelta(days=30)
-#         else:
-#             return HttpResponse("<h2>Invalid reporting frequency.</h2>")
-
-#         # Filter jobs for the user and date range
-#         qs = UserJobs.objects.filter(user_id=user)
-#         total_jobs = qs.count()
-
-#         easy_apply_qs = qs.filter(is_easy_apply=True)
-#         easy_apply_qs = qs.filter(is_easy_apply=True)
-#         direct_qs = qs.filter(is_easy_apply=False)
-#         easy_total = easy_apply_qs.count()
-#         direct_total = direct_qs.count()
-
-#         # # Breakdown inside easy applied
-#         successful = easy_apply_qs.filter(status=JobStatus.APPLIED).count()
-#         in_progress = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS).count()
-#         failed = easy_apply_qs.filter(status=JobStatus.ERROR).count()
-#         # --- Response data (structured like your design) ---
-#         data = {
-#                 "total_jobs": total_jobs,
-#                 "easy_applied": {
-#                     "total": easy_total,
-#                     "successful": successful,
-#                     "in_progress": in_progress,
-#                     "failed": failed,
-#                 },
-#                 "direct_jobs": direct_total,
-#             }
-        
-#         jobs = UserJobs.objects.filter(user_id=user_id, created_at__gte=start_date)
-#         total_jobs = jobs.count()
-
-#         # Easy apply jobs and how many were applied
-#         easy_apply_jobs = jobs.filter(is_easy_apply=True)
-#         print(easy_apply_jobs.count())
-#         for job in easy_apply_jobs:
-#             print(job.status)
-#         applied_easy = easy_apply_jobs.filter(status="applied").count()
-
-#         # Non-easy apply jobs as a queryset (not count) so len() works in your HTML generator
-#         non_easy_apply_jobs = jobs.filter(is_easy_apply=False)
-    
-#         print("apply easy:", applied_easy)
-#         print("non easy apply :", non_easy_apply_jobs)
-        
-#         html = generate_report_html(
-#             frequency,
-#             start_date,
-#             now,
-#             total_jobs,
-#             applied_easy,
-#             non_easy_apply_jobs,  # pass queryset, not integer
-#             report_type
-            
-            
-#         )
-
-#         return HttpResponse(html)
-    
-
 class JobsLogs(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
@@ -2379,7 +2300,6 @@ class JobsLogs(APIView):
                 status_code=500,
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
-
 
 # Create a plane filll by admin
 class AddPlanView(APIView):
@@ -2511,8 +2431,6 @@ class AddPlanView(APIView):
                 response={"error": str(e)},
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
-     
-     
      
 class UserPlansSubscribingView(APIView):
     authentication_classes = [TokenAuthentication]
@@ -2697,9 +2615,6 @@ class UserPlansSubscribingView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-
-
-
 class UserCommonQuestionsView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
@@ -2813,9 +2728,6 @@ class UserCommonQuestionsView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
                 )
         
-  
-
-
 class UserAnalayticsView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
@@ -2894,4 +2806,18 @@ class UserAnalayticsView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
+class EasyApplyLogoView(APIView):
 
+    def get(self, request):
+        file_path = os.path.join(settings.BASE_DIR, "authapp", "esay_apply_logo.png")
+        print(file_path)
+        with open(file_path, "rb") as f:
+            encoded = base64.b64encode(f.read()).decode("utf-8")
+
+        return build_response(
+            message="Easy Apply Logo",
+            status=True,
+            status_code=200,
+            response={"image_base64": f"data:image/png;base64,{encoded}"},
+            http_status_code=200,
+        )

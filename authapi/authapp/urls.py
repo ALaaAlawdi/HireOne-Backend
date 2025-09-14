@@ -85,6 +85,9 @@ urlpatterns = [
     # anlaystics 
     path("anlaystics/" , UserAnalayticsView.as_view(),name="analytics"),
 
+    # easy apply logo 
+    path("easy-apply-logo/", EasyApplyLogoView.as_view() , name="easy_apply")
+
 
 
     
