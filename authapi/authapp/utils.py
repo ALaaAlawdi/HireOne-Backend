@@ -592,43 +592,61 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
     def render_easy_apply_breakdown():
         return f"""
         <div style="margin-top: 30px;">
-            <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; display: flex; align-items: center; justify-content: center;">
-                <span style="margin-right: 10px;">📈</span>Easy Apply Status Breakdown
-            </h3>
-            <div style="display: flex; justify-content: center; align-items: stretch; gap: 20px; flex-wrap: wrap; max-width: 800px; margin: 0 auto;">
-                <!-- Successful -->
-                <div style="flex: 1; min-width: 180px; max-width: 250px; background: #e8f5e8; border: 2px solid #4caf50; border-radius: 12px; padding: 20px; text-align: center;">
-                    <div style="font-size: 26px; margin-bottom: 10px;">✅</div>
-                    <div style="font-size: 14px; font-weight: 700; color: #2e7d32; margin-bottom: 6px;">
-                        SUCCESSFUL
-                    </div>
-                    <div style="font-size: 24px; font-weight: 800; color: #2e7d32;">
-                        {successful}
-                    </div>
-                </div>
-
-                <!-- In Progress -->
-                <div style="flex: 1; min-width: 180px; max-width: 250px; background: #fff3e0; border: 2px solid #f39c12; border-radius: 12px; padding: 20px; text-align: center;">
-                    <div style="font-size: 26px; margin-bottom: 10px;">⏳</div>
-                    <div style="font-size: 14px; font-weight: 700; color: #ef6c00; margin-bottom: 6px;">
-                        IN PROGRESS
-                    </div>
-                    <div style="font-size: 24px; font-weight: 800; color: #ef6c00;">
-                        {in_progress}
-                    </div>
-                </div>
-
-                <!-- Failed -->
-                <div style="flex: 1; min-width: 180px; max-width: 250px; background: #ffebee; border: 2px solid #e74c3c; border-radius: 12px; padding: 20px; text-align: center;">
-                    <div style="font-size: 26px; margin-bottom: 10px;">❌</div>
-                    <div style="font-size: 14px; font-weight: 700; color: #c62828; margin-bottom: 6px;">
-                        FAILED
-                    </div>
-                    <div style="font-size: 24px; font-weight: 800; color: #c62828;">
-                        {failed}
-                    </div>
-                </div>
+        <h3 style="font-size: 20px; color: #333; margin-bottom: 20px; text-align:center;">
+            📈 Easy Apply Status Breakdown
+        </h3>
+        <!-- Flex with wrap -->
+        <div style="
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:20px;
+            max-width:800px;
+            margin:0 auto;">
+            
+            <!-- Successful -->
+            <div style="
+            flex:1;
+            min-width:200px;
+            background:#e8f5e8;
+            border:2px solid #4caf50;
+            border-radius:12px;
+            padding:20px;
+            text-align:center;">
+            <div style="font-size:26px; margin-bottom:10px;">✅</div>
+            <div style="font-size:14px; font-weight:700; color:#2e7d32; margin-bottom:6px;">SUCCESSFUL</div>
+            <div style="font-size:24px; font-weight:800; color:#2e7d32;">{successful}</div>
             </div>
+
+            <!-- In Progress -->
+            <div style="
+            flex:1;
+            min-width:200px;
+            background:#fff3e0;
+            border:2px solid #f39c12;
+            border-radius:12px;
+            padding:20px;
+            text-align:center;">
+            <div style="font-size:26px; margin-bottom:10px;">⏳</div>
+            <div style="font-size:14px; font-weight:700; color:#ef6c00; margin-bottom:6px;">IN PROGRESS</div>
+            <div style="font-size:24px; font-weight:800; color:#ef6c00;">{in_progress}</div>
+            </div>
+
+            <!-- Failed -->
+            <div style="
+            flex:1;
+            min-width:200px;
+            background:#ffebee;
+            border:2px solid #e74c3c;
+            border-radius:12px;
+            padding:20px;
+            text-align:center;">
+            <div style="font-size:26px; margin-bottom:10px;">❌</div>
+            <div style="font-size:14px; font-weight:700; color:#c62828; margin-bottom:6px;">FAILED</div>
+            <div style="font-size:24px; font-weight:800; color:#c62828;">{failed}</div>
+            </div>
+
+        </div>
         </div>
         """
 
@@ -664,7 +682,7 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
                         Jobs requiring manual application process
                     </div>
                     <div style="margin-top: 16px;">
-                        <a href="https://localhost:5173/full-non-easy-list"
+                        <a href="http://localhost:5173/dashboard?tab=jobs"
                            style="display: inline-block; background: #ff9800; color: white; padding: 10px 20px; 
                                   border-radius: 6px; text-decoration: none; font-weight: 500;">
                             View All External Apply Jobs →
@@ -707,7 +725,7 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
         if remaining > 0:
             show_more = f"""
             <div style="text-align: center; margin-top: 16px;">
-                <a href="https://localhost:5173/full-non-easy-list"
+                <a href="http://localhost:5173/dashboard?tab=jobs"
                    style="display: inline-block; background: #0056b3; color: white; padding: 10px 20px; 
                           border-radius: 6px; text-decoration: none; font-weight: 500;">
                     View {remaining} More Jobs →
@@ -791,7 +809,8 @@ def generate_report_html(frequency, start_date, now, report_data, report_type):
                         style="display: flex; flex-wrap: wrap; justify-content: center; margin: -8px; max-width: 800px; margin-left: auto; margin-right: auto;">
                         {render_metric_card("Total Match Jobs", total_jobs, "#333", "📊")}
                         {render_metric_card("External Apply", direct_jobs, "#ff9800", "🎯")}
-                        {render_metric_card("Easy Apply Jobs", applied_easy, "#4caf50", "⚡")}
+                        {render_metric_card( "Easy Apply Jobs", applied_easy, "#4caf50", f'<img src="https://img.freepik.com/premium-vector/linkedin-app-round-icon-worlds-largest-professional-network-social-networking-jobs-careers_277909-817.jpg" alt="Easy Apply" style="width:24px;height:24px;vertical-align:middle;" />')}
+
                     </div>
                 </div>
 

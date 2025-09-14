@@ -167,7 +167,7 @@ def report_frequency():
             email = EmailMessage(
                 subject=f"HireOne {user_report.reporting_frequency} Report {user_report.report_type}",
                 body=response.text,
-                to=["alawdisoft@gmail.com"],  # or your static email
+                to=[user.email],  # or your static email
                 from_email="support@igniteai.ai",
             )
             email.content_subtype = "html"

@@ -2780,14 +2780,26 @@ class UserAnalayticsView(APIView):
             # --- Response data (structured like your design) ---
             data = {
                 "total_jobs": total_jobs,
+                "jobs_list": list(qs.values("id", "job_title", "job_url")),  # add this
                 "easy_applied": {
                     "total": easy_total,
                     "successful": successful,
+                    "successful_list": list(
+                        easy_apply_qs.filter(status=JobStatus.APPLIED).values("id","job_title","job_url")
+                    ),
                     "in_progress": in_progress,
+                    "in_progress_list": list(
+                        easy_apply_qs.filter(status=JobStatus.IN_PROGRESS).values("id","job_title","job_url")
+                    ),
                     "failed": failed,
+                    "failed_list": list(
+                        easy_apply_qs.filter(status=JobStatus.ERROR).values("id","job_title","job_url")
+                    ),
                 },
                 "direct_jobs": direct_total,
+                "direct_jobs_list": list(direct_qs.values("id", "job_title","job_url")),
             }
+
 
             return build_response(
                 message=f"User analytics ({period}) fetched successfully",
