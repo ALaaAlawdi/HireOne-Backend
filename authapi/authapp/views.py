@@ -2728,15 +2728,17 @@ class UserCommonQuestionsView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
                 )
         
+
 class UserAnalayticsView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
-    def post(self , request):
+    def post(self, request):
         user = request.user
-        # user = User.objects.filter(id=user_id)
-        period = str(request.data.get("period", "all")).lower() 
-        print(user , period)
+        period = str(request.data.get("period", "all")).lower()
+        page = int(request.data.get("page", 1))
+        page_size = int(request.data.get("page_size", 10))
+        filter_jobs = str(request.data.get("filter_jobs", "total_jobs"))  # total_jobs , easy_apply , external_apply , submitted , in_progress , failed
 
         if period not in {"all", "daily", "weekly", "monthly"}:
             return build_response(
@@ -2745,21 +2747,22 @@ class UserAnalayticsView(APIView):
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
-        
+
         try:
+            # --- base queryset ---
             qs = UserJobs.objects.filter(user_id=user)
-            
+
             now = timezone.now()
             if period == "daily":
-                qs = qs.filter(created_at__date=now.date()) 
+                qs = qs.filter(created_at__date=now.date())
             elif period == "weekly":
                 start_of_week = now - timedelta(days=7)
                 qs = qs.filter(created_at__gte=start_of_week)
             elif period == "monthly":
                 start_of_month = now.replace(day=1)
                 qs = qs.filter(created_at__gte=start_of_month)
-            
 
+            # --- counts ---
             total_jobs = qs.count()
 
             easy_apply_qs = qs.filter(is_easy_apply=True)
@@ -2768,38 +2771,78 @@ class UserAnalayticsView(APIView):
             easy_total = easy_apply_qs.count()
             direct_total = direct_qs.count()
 
-            # # Breakdown inside easy applied
-            successful = easy_apply_qs.filter(status=JobStatus.APPLIED).count()
+            successful_qs = easy_apply_qs.filter(status=JobStatus.APPLIED)
+            in_progress_qs = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS)
+            failed_qs = easy_apply_qs.filter(status=JobStatus.ERROR)
 
-            in_progress = 0 
-            in_progress = easy_apply_qs.filter(status="In Progress").count() # JobStatus.IN_PROGRESS
-            if in_progress == 0 :
-                in_progress = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS).count() # JobStatus.IN_PROGRESS
-            
-            failed = easy_apply_qs.filter(status=JobStatus.ERROR).count()
-            # --- Response data (structured like your design) ---
+            successful = successful_qs.count()
+            in_progress = in_progress_qs.count()
+            failed = failed_qs.count()
+
+            # --- pick queryset based on filter_jobs ---
+            if filter_jobs == "total_jobs":
+                filtered_qs = qs
+            elif filter_jobs == "easy_apply":
+                filtered_qs = easy_apply_qs
+            elif filter_jobs == "external_apply":
+                filtered_qs = direct_qs
+            elif filter_jobs == "submitted":
+                filtered_qs = successful_qs
+            elif filter_jobs == "in_progress":
+                filtered_qs = in_progress_qs
+            elif filter_jobs == "failed":
+                filtered_qs = failed_qs
+            else:
+                filtered_qs = qs
+
+            # --- paginate helper ---
+            def paginate_queryset(queryset, page, page_size):
+                paginator = Paginator(queryset, page_size)
+                try:
+                    page_obj = paginator.page(page)
+                    return {
+                        'items': list(page_obj.object_list.values(
+                            "id", "job_title", "job_url", "company_name",
+                            "company_url", "location", "work_type",
+                            "posted_at", "status", "is_easy_apply"
+                        )),
+                        'total_count': paginator.count,
+                        'total_pages': paginator.num_pages,
+                        'current_page': page,
+                        'has_next': page_obj.has_next(),
+                        'has_previous': page_obj.has_previous(),
+                    }
+                except:
+                    return {
+                        'items': [],
+                        'total_count': 0,
+                        'total_pages': 0,
+                        'current_page': 1,
+                        'has_next': False,
+                        'has_previous': False,
+                    }
+
+            selected_list_paginated = paginate_queryset(filtered_qs, page, page_size)
+
+            # --- response ---
             data = {
                 "total_jobs": total_jobs,
-                "jobs_list": list(qs.values("id", "job_title", "job_url")),  # add this
                 "easy_applied": {
                     "total": easy_total,
                     "successful": successful,
-                    "successful_list": list(
-                        easy_apply_qs.filter(status=JobStatus.APPLIED).values("id","job_title","job_url")
-                    ),
                     "in_progress": in_progress,
-                    "in_progress_list": list(
-                        easy_apply_qs.filter(status=JobStatus.IN_PROGRESS).values("id","job_title","job_url")
-                    ),
                     "failed": failed,
-                    "failed_list": list(
-                        easy_apply_qs.filter(status=JobStatus.ERROR).values("id","job_title","job_url")
-                    ),
                 },
                 "direct_jobs": direct_total,
-                "direct_jobs_list": list(direct_qs.values("id", "job_title","job_url")),
+                "selected_list": selected_list_paginated['items'],
+                "selected_list_pagination": {
+                    'total_count': selected_list_paginated['total_count'],
+                    'total_pages': selected_list_paginated['total_pages'],
+                    'current_page': selected_list_paginated['current_page'],
+                    'has_next': selected_list_paginated['has_next'],
+                    'has_previous': selected_list_paginated['has_previous'],
+                },
             }
-
 
             return build_response(
                 message=f"User analytics ({period}) fetched successfully",
@@ -2809,7 +2852,6 @@ class UserAnalayticsView(APIView):
                 http_status_code=status.HTTP_200_OK,
             )
 
-
         except Exception as e:
             return build_response(
                 message=f"Exception occurred: {e}",
@@ -2817,6 +2859,7 @@ class UserAnalayticsView(APIView):
                 status_code=500,
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+
 
 class EasyApplyLogoView(APIView):
 
