@@ -48,11 +48,8 @@ from .models import (
     User,
     UserPreferences,
     UserDetails,
-    UserExperience,
     UserFiles,
-    UserCertifications,
     UserJobs,
-    UserProjects,
     AdditionalData,
     JobStatus,
     Plans,
@@ -73,9 +70,6 @@ from .models import (
     UserFiles,
     UserPreferences,
     UserDetails,
-    UserExperience,
-    UserProjects,
-    UserCertifications,
     UserJobs,
     ReportingFrequency,
     ReportType,
@@ -88,11 +82,7 @@ import threading
 from .utils import (
     build_response,
     openai_chat,
-    read_pdf,
-    build_prompt_resume_extraction,
-    save_extracted_resume_info,
     generate_reference,
-    build_prompt_user_preferences,
     extract_valid_json,
     save_jobs_from_response,
     get_user_preferences_form_html,
@@ -103,7 +93,6 @@ from .utils import (
     safe_b64decode,
     automation_pipeline_user,
     get_jobs_tiltes,
-    get_jobs_for_user,
     generate_user_preferences,
     extract_and_save_resume_info,
     decode_url_encoded_data,
@@ -805,6 +794,7 @@ class JobNotEasyApplyView(APIView):
             "under_10_applicants": "true",
             "date_posted": "day",  # week , month
         }
+        
         try:
             response = requests.get(api_url, headers=headers, params=params, timeout=10)
             response.raise_for_status()
@@ -2728,7 +2718,6 @@ class UserCommonQuestionsView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
                 )
         
-
 class UserAnalayticsView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]

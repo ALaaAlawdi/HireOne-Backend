@@ -14,6 +14,11 @@ from redis import Redis
 import random
 from django.core.mail import EmailMessage
 import requests
+import os
+import dotenv
+
+dotenv.load_dotenv()
+
 # Connect to Redis
 redis_client = Redis(host='localhost', port=6379, db=0)
 
@@ -113,7 +118,6 @@ def run_single_scraper():
         task_lock.release()
         print("✅ Global task lock released. Task complete.")
 
-
 # @shared_task
 def reset_user_apply_turns():
     """Reset the remaining turns for all users every 24 hours."""
@@ -161,7 +165,7 @@ def report_frequency():
 
         # If pending → generate and email report
         if user_report.is_pending:
-            api_url = f"http://localhost:8000/api/user/generate-report/?user_id={user.id}"
+            api_url = f"{os.getenv("Generate_REPORT")}{user.id}"
             response = requests.get(api_url, timeout=30)
 
             email = EmailMessage(
@@ -172,7 +176,9 @@ def report_frequency():
             )
             email.content_subtype = "html"
             email.send(fail_silently=False)
-
+            user_report.delivered_on = now
+            user_report.is_pending = False
+            user_report.save()
 
 @shared_task
 def change_report_frequency():
