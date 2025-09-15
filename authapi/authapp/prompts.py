@@ -1,3 +1,10 @@
+from django.utils import timezone
+from .utils import safe_b64decode
+import json 
+import base64
+
+
+
 promptAnswerCv = f"""
     You are a specialized digital assistant designed to answer job application questions based on the provided resume/CV. Your primary function is to extract and process information from the user's CV to answer various types of application questions accurately and concisely.
     For example, if the question is..
@@ -177,7 +184,6 @@ promptAnswerCv = f"""
     When in doubt. 
     Use the most relevant information from the CV to answer
     """
-
 
 promptAIPrediction = """
     You are a specialized digital assistant designed to answer job application questions based on the provided resume/CV. 
@@ -486,3 +492,191 @@ def getPromptAnswerFromCV(common_questions=None ):
 
 def getAIPredictionPrompt():
     return promptAIPrediction
+
+
+def build_prompt_resume_extraction(resume_text: str) -> str:
+    return f"""
+    You are an expert extraction algorithm tasked with extracting relevant information from a provided resume and generating professional content based on that data. Follow these instructions precisely to ensure accurate extraction and high-quality, concise output. All generated content must be professional, aligned with the extracted data, and avoid any fabrication of information not present in the resume.
+
+    If no job title is present, generate an appropriate one based on experience and skills
+    Extract all info Resume
+    first_name : string name
+    last_name : string last name
+    email : string email 
+    telephone : string telephone
+    city : string city
+    birthdate : string
+    For linkedin_link and website_links, extract only the raw URLs (e.g., https://www.linkedin.com/in/johndoe ,https://johndoe.com). Do not include the words LinkedIn,website, or Kaggle in the extracted values.
+    Job_title
+    summary
+    address 
+    Gender
+    Marital_status
+    Job_title 
+    the date alawys in It must be in YYYY-MM-DD format.example “2024-08” value has an invalid date format. It must be in YYYY-MM-DD format. it should be like this 2024-08-01
+    Critical Extraction Requirements
+    MANDATORY: Extract ALL instances of the following categories
+    All Skills - Technical skills, soft skills, programming languages, tools, frameworks, methodologies
+    All Experience - Every job, internship, volunteer work, freelance project mentioned
+    All Education - Degrees, courses, bootcamps, online certifications, workshops
+    All Projects - Personal projects, academic projects, work projects, open source contributions
+    All Certifications - Professional certifications, licenses, badges, credentials
+    All Languages - Programming languages
+
+    <Resume_start>:
+    {resume_text}
+    </Resume_end>
+
+    Important Guidelines
+    Never fabricate information - only use data present in the resume
+    Extract location as country name only
+    Maintain professional tone in all generated content
+    Ensure generated content aligns with extracted experience and skills
+    Keep all generated content concise and impactful
+    No Placeholder Text: Replace any placeholder text (e.g., [Your name]) with the extracted data or omit if not available.
+    Dont Generate any fake urls.
+
+    Quality Assurance Checklist
+    Before finalizing extraction, verify:
+    All skills mentioned in the resume are captured
+    All work experiences are included with complete details
+    All educational backgrounds are extracted
+    All projects are documented with available details
+    All certifications are listed without fake URLs
+    All programming and spoken languages are included
+    Generated content aligns with extracted data
+
+    Output format (respond with a valid JSON object matching this schema):
+
+    {{
+      "first_name": "string",
+      "last_name": "string",
+      "email": "string",
+      "telephone": "string",
+      "city": "string",
+      "birthdate": "string",
+      "linkedin_link": "string",
+      "website_link": "string",
+      "summary": "string",
+      "address": "string",
+      "Gender": "string",
+      "Marital_status": "string",
+      "Job_title": "string",
+      "Skills": [
+        "string"
+      ],
+      "Experience": [
+        {{
+          "title": "string",
+          "company": "string",
+          "start_date": "string",
+          "end_date": "string",
+          "description": "string"
+        }}
+      ],
+      "Projects": [
+        {{
+          "name": "string",
+          "description": "string",
+          "link": "string",
+          "start_date": "string",
+          "end_date": "string"
+        }}
+      ],
+      "Education": [
+        {{
+          "instituteName": "string",
+          "description": "string",
+          "startDate": "string",
+          "endDate": "string",
+          "grade": "string"
+        }}
+      ],
+      "Certifications": [
+        {{
+          "name": "string",
+          "url": "string"
+        }}
+      ]
+    }}
+    if the experince has persent date then it should be in YYYY-MM-DD format.Persent Date {timezone.now().strftime('%Y-%m-%d')}
+    Gender should be male or famale based on the person name
+    Marital_status should be single or married based on the person name
+    replace any placeholder text (e.g., [Your name]) with the extracted data or omit if not available.
+    remove remove the ```json and ``` any alawys return a valid json
+    """
+
+def build_prompt_user_preferences(
+    user_details, skills, experience, projects, certifications
+):
+    return f"""
+    You are an AI assistant tasked with generating job preferences for a user based on their profile.
+    Here is the user's information:
+
+    User Details:
+    {safe_b64decode(user_details.first_name if user_details.first_name else "")}
+    {safe_b64decode(user_details.last_name if user_details.last_name else "")}
+    {safe_b64decode(user_details.position if user_details.position else "")}
+    {safe_b64decode(user_details.country_code if user_details.country_code else "")}
+    {safe_b64decode(user_details.mobile_number if user_details.mobile_number else "")}
+    {safe_b64decode(user_details.location if user_details.location else "")}
+    {safe_b64decode(user_details.nationality if user_details.nationality else "")}
+    {safe_b64decode(user_details.english_proficiency if user_details.english_proficiency else "")}
+    {safe_b64decode(user_details.arabic_proficiency if user_details.arabic_proficiency else "")}
+    {json.loads(base64.b64decode(skills).decode())}
+
+    Skills:
+    {skills}
+
+    Experience:
+    {experience}
+
+    Projects:
+    {projects}
+
+    Certifications:
+    {certifications}
+
+    Generate Summary
+    A LinkedIn summary, also known as the "About" section, has a maximum character limit of 2,600 characters, which is roughly equivalent to 370-400 words However, it's not necessary to use all the available space; a well-crafted summary can be effective within a shorter length, often between 250 to 500 words. The key is to be concise and engaging, highlighting your professional experience, skills, and achievements in a way that captures the reader's attention.
+
+    Generate Cover_Letter
+    Generate A cover letter to use it for LinkedIn should generally be between half a page and a full page in length, with a word count of 250-400 words, and consist of 3-6 paragraphs.This length ensures it's concise enough to hold the reader's attention while still providing enough detail about your qualifications and experience.
+    Dear Hiring Manager,
+    [Professional introduction and interest paragraph]
+    [Qualifications and experience paragraph(s)]
+    [Closing and call to action paragraph]
+    Sincerely,
+    [First Name] [Last Name]
+
+    Generate Headline 
+    Generate A CV headline, also known as a CV title or header, is a concise one-line summary of your professional profile that appears at the top of your CV, immediately below your name. It's designed to quickly capture a recruiter's attention and highlight your most relevant skills and experience for a specific job.
+
+    Generate job titles
+    And You are an AI agent expert in writing job titles to search from linkedin or other platforms
+    You need to make sure that the job titles are related to users skills and summary 
+    If a user is an AI developer you should go with the AI based jobs according to his experience
+    If he is a Buisness Analyst you will write job titles for a Buisness Analyst
+    Now You have this all information to write the keywords for searching.
+    Users Skills
+    Now the total experience is to be calaculated by adding the total jobs user has accomplished
+    User Experience
+    You also have to keep the user projects in mind and write job titles to search accordingly
+    Here are some of users projects Generate only five job tiltes 
+
+    Based on this information, generate a JSON object with the following fields:
+    - job_locations: only Saudi Arabia add.
+    - job_titles: list of preferred job titles
+    - current_salary: number (estimate if not provided)
+    - expected_salary: number (estimate if not provided)
+    - notice_period: string
+    - headline: string (short professional headline)
+    - cover_letter: string (short cover letter)
+    - summary: string (professional summary)
+    - ai_prediction: boolean (true if AI predicts a good fit for tech jobs)
+    - total_experience: string (e.g., "3 years")
+
+    Respond ONLY with a valid JSON object matching this schema.
+    """
+
+
