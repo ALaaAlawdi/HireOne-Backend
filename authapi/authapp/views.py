@@ -13,36 +13,30 @@ import dotenv
 import os
 import json
 import base64
+from .llms import openai_chat
+from .report_service import send_login_error_email , generate_manual_preferences_email
+from .crud.jobs import save_jobs_from_response , get_jobs_tiltes
+from .helpers import safe_b64decode , safe_b64encode
 from .utils import (
     build_response,
-    openai_chat,
     generate_reference,
     extract_valid_json,
-    save_jobs_from_response,
-    get_user_cv_text,
-    generate_report_html,
-    get_user_preferences_form_html,
-    get_jobs_tiltes,
     extract_and_save_resume_info,
     generate_user_preferences,
     automation_pipeline_user,
-    get_jobs_for_user,
     get_and_save_user_jobs,
-    safe_b64encode,
-    safe_b64decode,
-    save_jobs_from_response,
-    get_user_preferences_form_html,
     get_user_cv_text,
-    send_login_error_email,
-    generate_manual_preferences_email,
-    prepare_job_report_data
 )
+
+from .report_service import prepare_job_report_data , generate_report_html, send_login_error_email, get_user_preferences_form_html
+
 
 from .models import UserFiles, UserPreferences
 import re
 from django.conf import settings
 from django.core.mail import EmailMessage
 from rest_framework.permissions import IsAuthenticated
+
 from .models import (
     UserFiles,
     User,
@@ -81,18 +75,9 @@ from copy import copy
 import threading
 from .utils import (
     build_response,
-    openai_chat,
     generate_reference,
     extract_valid_json,
-    save_jobs_from_response,
-    get_user_preferences_form_html,
-    get_user_cv_text,
-    send_login_error_email,
-    generate_manual_preferences_email,
-    safe_b64encode,
-    safe_b64decode,
     automation_pipeline_user,
-    get_jobs_tiltes,
     generate_user_preferences,
     extract_and_save_resume_info,
     decode_url_encoded_data,
@@ -794,7 +779,7 @@ class JobNotEasyApplyView(APIView):
             "under_10_applicants": "true",
             "date_posted": "day",  # week , month
         }
-        
+
         try:
             response = requests.get(api_url, headers=headers, params=params, timeout=10)
             response.raise_for_status()
@@ -1542,12 +1527,12 @@ class ChatbotAPIView(APIView):
             ai_prediction = "ai"
 
         common_q = getPromptAnswerFromCV(common_questions=common_questions)
-    
+
         user_cv_text = None
         if ai_prediction == "ai":
             user_cv_text = get_user_cv_text(user_id, getAIPredictionPrompt())
         else:
-            user_cv_text = get_user_cv_text(user_id,common_q )
+            user_cv_text = get_user_cv_text(user_id , common_q )
         # Get user CV/profile text
         
         if not user_cv_text:
@@ -2850,7 +2835,6 @@ class UserAnalayticsView(APIView):
             )
 
 
-class EasyApplyLogoView(APIView):
 
     def get(self, request):
         file_path = os.path.join(settings.BASE_DIR, "authapp", "esay_apply_logo.png")

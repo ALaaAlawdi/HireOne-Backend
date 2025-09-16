@@ -1,8 +1,7 @@
 from django.utils import timezone
-from .utils import safe_b64decode
+from .helpers import safe_b64decode
 import json 
-import base64
-
+import base64 
 
 
 promptAnswerCv = f"""
@@ -493,7 +492,6 @@ def getPromptAnswerFromCV(common_questions=None ):
 def getAIPredictionPrompt():
     return promptAIPrediction
 
-
 def build_prompt_resume_extraction(resume_text: str) -> str:
     return f"""
     You are an expert extraction algorithm tasked with extracting relevant information from a provided resume and generating professional content based on that data. Follow these instructions precisely to ensure accurate extraction and high-quality, concise output. All generated content must be professional, aligned with the extracted data, and avoid any fabrication of information not present in the resume.
@@ -606,6 +604,7 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
     remove remove the ```json and ``` any alawys return a valid json
     """
 
+
 def build_prompt_user_preferences(
     user_details, skills, experience, projects, certifications
 ):
@@ -679,4 +678,101 @@ def build_prompt_user_preferences(
     Respond ONLY with a valid JSON object matching this schema.
     """
 
+
+def get_user_cvPrompt(user_details,user_preferences, user_experiences , user_projects, user_education , user_certifications, system_prompt):
+    lines = []
+
+    # User Details
+    lines.append("User Details:")
+    if user_details:
+        lines.append(f"  First name: {safe_b64decode(user_details.first_name)}")
+        lines.append(f"  Last name: {safe_b64decode(user_details.last_name)}")
+        lines.append(f"  Position: {safe_b64decode(user_details.position)}")
+        lines.append(f"  Location: {safe_b64decode(user_details.location)}")
+        lines.append(f"  Country code: {safe_b64decode(user_details.country_code)}")
+        lines.append(f"  Mobile number: {safe_b64decode(user_details.mobile_number)}")
+        lines.append(f"  Location: {safe_b64decode(user_details.location)}")
+        lines.append(f"  Nationality: {safe_b64decode(user_details.nationality)}")
+        lines.append(
+            f"  English proficiency: {safe_b64decode(user_details.english_proficiency)}"
+        )
+        lines.append(
+            f"  Arabic proficiency: {safe_b64decode(user_details.arabic_proficiency)}"
+        )
+        try:
+            decoded_skills = json.loads(
+                base64.b64decode(user_details.user_skills).decode()
+            )
+        except Exception:
+            decoded_skills = []
+
+        lines.append(f"  User skills: {', '.join(decoded_skills)}")
+    else:
+        lines.append("  No user details found.")
+
+    # User Preferences
+    lines.append("\nUser Preferences:")
+    if user_preferences:
+        lines.append(
+            f"  Job locations: {', '.join(user_preferences.job_locations) if user_preferences.job_locations else ''}"
+        )
+        lines.append(
+            f"  Job titles: {', '.join(user_preferences.job_titles) if user_preferences.job_titles else ''}"
+        )
+        # lines.append(f"  Current salary: {user_preferences.current_salary}")
+        # lines.append(f"  Expected salary: {user_preferences.expected_salary}")
+        # lines.append(f"  Notice period: {user_preferences.notice_period}")
+        lines.append(f"  Headline: {user_preferences.headline}")
+        lines.append(f"  Cover letter: {user_preferences.cover_letter}")
+        lines.append(f"  Summary: {user_preferences.summary}")
+        lines.append(f"  AI prediction: {user_preferences.ai_prediction}")
+        lines.append(f"  Total experience: {user_preferences.total_experience}")
+    else:
+        lines.append("  No user preferences found.")
+
+    # Experience
+    lines.append("\nExperience:")
+    if user_experiences.exists():
+        for exp in user_experiences:
+            lines.append(
+                f"  - Title: {exp.title}, Company: {exp.company}, Start: {exp.start_date}, End: {exp.end_date}, Description: {exp.description}"
+            )
+    else:
+        lines.append("  No experience found.")
+
+    # Projects
+    lines.append("\nProjects:")
+    if user_projects.exists():
+        for proj in user_projects:
+            lines.append(
+                f"  - Name: {proj.name}, Description: {proj.description}, Link: {proj.link}, Start: {proj.start_date}, End: {proj.end_date}"
+            )
+    else:
+        lines.append("  No projects found.")
+
+    # Education
+    lines.append("\nEducation:")
+    if user_education.exists():
+        for edu in user_education:
+            lines.append(
+                f"  - Institute: {edu.institute}, Major: {edu.major}, Start: {edu.start_date}, End: {edu.end_date}, Grade: {edu.grade}"
+            )
+    else:
+        lines.append("  No education found.")
+
+    # Certifications
+    lines.append("\nCertifications:")
+    if user_certifications.exists():
+        for cert in user_certifications:
+            lines.append(
+                f"  - Name: {cert.ceritification_name}, Link: {cert.certification_link}, Description: {cert.description}"
+            )
+    else:
+        lines.append("  No certifications found.")
+
+    lines.append("\nPrompt for AI Assistant:")
+    # add prompt keep lines in the list
+    lines.append(str(system_prompt))
+
+    return "\n".join(lines)
 

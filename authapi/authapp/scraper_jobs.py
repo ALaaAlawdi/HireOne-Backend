@@ -1,34 +1,41 @@
-from .models import UserLinkedInAccountCredentials, UserScraperLogs, UserDetails
+from .models import UserScraperLogs, UserDetails
 from django.contrib.auth.models import User
 import requests
 from django.utils import timezone
-from .utils import send_login_error_email
-import logging
 
-logger = logging.getLogger(__name__)
+from .report_service import send_login_error_email
+from logger import setup_logger
+import os
+import dotenv
+dotenv.load_dotenv()
+
+
+logger = setup_logger(__name__)
 
 def apply_for_user_jobs(user : User):
+
     if not user:
-        print(f"❌ No user object found for {user.pk}")
+        logger.error(f"apply_for_user_jobs no user object found for " , extra={"user_id": user.pk })
         return
     
-    flask_url = "http://127.0.0.1:5000/easy-apply"
+    flask_url = os.getenv("EASY_APPLY_FLASK_URL")
 
     payload = {"user_id": user.pk}
+    
     attempts = 3
     email_sent = False 
-    logger.info(f"[INIT] Starting job application process for User ID: {user.pk} | Payload: {payload}")
+    logger.info(f"apply_for_user_jobs Starting job application process for User ID: {user.pk} | Payload: {payload}")
  
     try:
         # Check for UserDetails existence
         if not UserDetails.objects.filter(user_id=user).exists():
-            logger.warning(f"❌ No UserDetails found for user_id={user.pk}.")
+            logger.warning(f"apply_for_user_jobs No UserDetails found for user_id={user.pk}.")
             return
 
         # Check for LinkedIn credentials
         linkedin_account = getattr(user, "userlinkedinaccountcredentials", None)
         if not linkedin_account or not linkedin_account.is_authorized:
-            print(f"❌ Invalid linkedin account credentials for {user.pk}")
+            logger.error(f"apply_for_user_jobs Invalid linkedin account credentials for {user.pk}")
             return 
         
         # Create empty log entry
@@ -42,7 +49,7 @@ def apply_for_user_jobs(user : User):
         for i in range(attempts):
             try:
                 error_flag = 0
-                print(f"👤 Starting job for user {user.username} Attempt #{i+1}...")
+                logger.info(f"apply_for_user_jobs Starting job for user {user.username} Attempt #{i+1}...")
                 response = requests.post(flask_url, json=payload)
              
                 data = response.json()
@@ -60,7 +67,7 @@ def apply_for_user_jobs(user : User):
                         log_entry.updated_at = timezone.now()
                         log_entry.number_of_retries = attempts
                         log_entry.save()
-                        print(f"✅ Finished job for {user.username} with no errors")
+                        logger.info(f"apply_for_user_jobs Finished job for {user.username} with no errors")
                         return   
 
                 elif data:
@@ -91,8 +98,8 @@ def apply_for_user_jobs(user : User):
         log_entry.save()
 
         send_login_error_email(user.email, error_logs)
-        print(f"✅ Finished job for {user.username} with errors")
+        logger.info(f"apply_for_user_jobs Finished job for {user.username} with errors")
         return
 
     except Exception as e:
-        print(f"[Error] Failed for user {user.pk}: {e}")
+        logger.error(f"apply_for_user_jobs Failed for user {user.pk}: {e}")

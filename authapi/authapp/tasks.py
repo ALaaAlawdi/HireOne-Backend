@@ -2,7 +2,9 @@ from celery import shared_task
 from django.contrib.auth.models import User
 from .models import UserApplyTurn,UserReports 
 from .views import GenerateReportView
-from .utils import get_jobs_tiltes, get_and_save_user_jobs
+from .utils import get_and_save_user_jobs
+from .crud.jobs import get_jobs_tiltes
+
 from django.utils import timezone
 from datetime import timedelta
 from threading import Thread
@@ -11,7 +13,6 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from .scraper_jobs import apply_for_user_jobs
 from redis import Redis
-import random
 from django.core.mail import EmailMessage
 import requests
 import os

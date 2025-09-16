@@ -1,7 +1,12 @@
 from playwright.sync_api import sync_playwright
+from .logger import setup_logger
 
+logger = setup_logger(__name__)
 
 def test_linkedin_credentials(email, password):
+
+    logger.info("test_linkedin_credentials Starting Test Linkedin Credentials")
+
     with sync_playwright() as p:
         try:
             browser = p.chromium.launch(headless=False)
@@ -22,7 +27,7 @@ def test_linkedin_credentials(email, password):
                         "wrong email or password" in text
                         or "enter a valid username" in text
                     ):
-                        print("❌ Login unsuccessful. User credentials are incorrect")
+                        logger.error(" test_linkedin_credentials Error Login unsuccessful. User credentials are incorrect")
                         return False
             except TimeoutError:
                 pass
@@ -30,11 +35,11 @@ def test_linkedin_credentials(email, password):
             page.wait_for_selector(
                 "h3.profile-card-name.text-heading-large", timeout=300000
             )
-            print("✅ Login successful. User credentials are correct")
+            logger.info("test_linkedin_credentials Login successful. User credentials are correct")
             return True
         except TimeoutError as e:
-            print(f"⚠️ Error when verifying user linkedin credentials, {e}")
+            logger.error(f"test_linkedin_credentials Error when verifying user linkedin credentials, {e}")
             return False
         except Exception as e:
-            print(f"⚠️ Error when verifying user linkedin credentials, {e}")
+            logger.error(f"test_linkedin_credentials Error when verifying user linkedin credentials, {e}")
             return False

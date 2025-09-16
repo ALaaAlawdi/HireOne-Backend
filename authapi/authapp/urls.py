@@ -75,20 +75,32 @@ urlpatterns = [
         JobNotEasyApplyView.as_view(),
         name="search-noteasyapply-jobs",
     ),
-    path("chatbot/", ChatbotAPIView.as_view(), name="easy-apply-chatbot"),
-
-    path("plans/", AddPlanView.as_view(), name="plans"),
-    path("plan/subscribe/", UserPlansSubscribingView.as_view(), name="subscribe"),
-    path("common-questions/", UserCommonQuestionsView.as_view(), name="common-questions"),
-
-
+    path(
+        "chatbot/", 
+        ChatbotAPIView.as_view(), 
+        name="easy-apply-chatbot"
+    ),
+    path(
+        "plans/",
+        AddPlanView.as_view(), 
+        name="plans"
+    ),
+    path(
+        "plan/subscribe/", 
+        UserPlansSubscribingView.as_view(),
+        name="subscribe"
+    ),
+    path(
+        "common-questions/",
+        UserCommonQuestionsView.as_view(),
+         name="common-questions"
+    ),
     # anlaystics 
-    path("anlaystics/" , UserAnalayticsView.as_view(),name="analytics"),
-
-    # easy apply logo 
-    path("easy-apply-logo/", EasyApplyLogoView.as_view() , name="easy_apply")
-
-
+    path(
+        "anlaystics/" , 
+        UserAnalayticsView.as_view(),
+        name="analytics"
+    ),
 
     
 ]

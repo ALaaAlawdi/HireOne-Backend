@@ -14,6 +14,20 @@ class DurationChoices(models.TextChoices):
     YEARLY = '12M', '12 Months'
 
 
+ANSWER_MODE = (
+        ("ai", "AI"),
+        ("semi", "Semi"),
+    )
+YES_NO_DEPENDS = (
+        ("yes", "Yes"),
+        ("no", "No"),
+        ("depends", "Depends"),
+    )
+YES_NO = (
+        ("yes", "Yes"),
+        ("no", "No"),
+    )
+
 class Plans(models.Model):
     name = models.TextField(max_length=100)
     description = models.TextField()
@@ -43,7 +57,6 @@ class UserFiles(models.Model):
     resumePath = models.CharField(max_length=255, null=False, blank=False)
     resumeName = models.CharField(max_length=255)
 
-
 class UserPreferences(models.Model):
     user_id = models.OneToOneField(User, on_delete=models.CASCADE)
     job_locations = models.JSONField()
@@ -56,7 +69,6 @@ class UserPreferences(models.Model):
     summary = models.TextField(null=True, blank=True)
     ai_prediction = models.BooleanField(default=True)
     total_experience = models.CharField(max_length=255, null=True, blank=True)
-
 
 class UserDetails(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -154,26 +166,8 @@ class AdditionalData(models.Model):
     data_and_label = models.JSONField()
 
 
+
 class UserCommonQuestions(models.Model):
-    ANSWER_MODE = (
-        ("ai", "AI"),
-        ("semi", "Semi"),
-    )
-    YES_NO_DEPENDS = (
-        ("yes", "Yes"),
-        ("no", "No"),
-        ("depends", "Depends"),
-    )
-    YES_NO = (
-        ("yes", "Yes"),
-        ("no", "No"),
-    )
-    TRAVEL = (
-        ("yes", "Yes"),
-        ("no", "No"),
-        ("occasionally", "Occasionally"),
-    )
-    
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="common_questions")
     answer_mode = models.CharField(max_length=10, choices=ANSWER_MODE, default="ai")
 
