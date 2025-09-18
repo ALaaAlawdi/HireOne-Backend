@@ -61,14 +61,10 @@ class UserPreferences(models.Model):
     user_id = models.OneToOneField(User, on_delete=models.CASCADE)
     job_locations = models.JSONField()
     job_titles = models.JSONField()
-    current_salary = models.DecimalField(max_digits=12, decimal_places=2)
-    expected_salary = models.DecimalField(max_digits=12, decimal_places=2)
-    notice_period = models.CharField(max_length=255, null=True, blank=True)
     headline = models.TextField(null=True, blank=True)
     cover_letter = models.TextField(null=True, blank=True)
     summary = models.TextField(null=True, blank=True)
-    ai_prediction = models.BooleanField(default=True)
-    total_experience = models.CharField(max_length=255, null=True, blank=True)
+
 
 class UserDetails(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)

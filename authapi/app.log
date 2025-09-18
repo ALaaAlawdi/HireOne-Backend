@@ -1,0 +1,843 @@
+2025-09-16 13:16:51 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-16 13:16:51 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-16 13:16:51 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\user_10\cv_aa9a6a56-43b6-430b-8244-1c668f1c9007.pdf 
+2025-09-16 13:16:52 - authapp.utils - utils.py - INFO: Info: Read File 
+2025-09-16 13:16:52 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2025-09-16 13:16:52 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2025-09-16 13:16:52 - authapp.utils - utils.py - INFO: Successfully reading file
+2025-09-16 13:16:52 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2025-09-16 13:17:56 - authapp.utils - utils.py - DEBUG: Extracting JSON from OpenAI response
+2025-09-16 13:17:56 - authapp.utils - utils.py - INFO: Saving extracted resume info 
+2025-09-16 13:17:57 - authapp.utils - utils.py - INFO: Resume info saved successfully
+2025-09-16 13:18:13 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-16 13:18:13 - authapp.utils - utils.py - INFO: generate_user_preferencs User preferences generated and saved successfully
+2025-09-16 13:18:13 - authapp.utils - utils.py - INFO: looking for  AI Systems Engineer in Saudi Arabia
+2025-09-16 13:18:15 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Systems Engineer
+2025-09-16 13:18:15 - authapp.utils - utils.py - INFO: looking for  LLM Solutions Architect in Saudi Arabia
+2025-09-16 13:18:24 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: LLM Solutions Architect
+2025-09-16 13:18:24 - authapp.utils - utils.py - INFO: looking for  Autonomous Systems Developer in Saudi Arabia
+2025-09-16 13:18:28 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Autonomous Systems Developer
+2025-09-16 13:18:28 - authapp.utils - utils.py - INFO: looking for  NLP Engineer in Saudi Arabia
+2025-09-16 13:18:32 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: NLP Engineer
+2025-09-16 13:18:32 - authapp.utils - utils.py - INFO: looking for  AI Workflow Automation Specialist in Saudi Arabia
+2025-09-16 13:18:40 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Workflow Automation Specialist
+2025-09-16 13:18:40 - authapp.utils - utils.py - INFO: Save Result Easy Apply Jobs : 
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:18:41 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alahaiderh
+2025-09-16 13:18:41 - authapp.utils - utils.py - INFO: looking for  AI Systems Engineer in Saudi Arabia
+2025-09-16 13:18:42 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Systems Engineer
+2025-09-16 13:18:42 - authapp.utils - utils.py - INFO: looking for  LLM Solutions Architect in Saudi Arabia
+2025-09-16 13:18:53 - authapp.utils - utils.py - ERROR: Unexpected error for title LLM Solutions Architect: HTTPSConnectionPool(host='linkedin-jobs-data-api.p.rapidapi.com', port=443): Read timed out. (read timeout=10)
+2025-09-16 13:18:53 - authapp.utils - utils.py - INFO: looking for  Autonomous Systems Developer in Saudi Arabia
+2025-09-16 13:18:58 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Autonomous Systems Developer
+2025-09-16 13:18:58 - authapp.utils - utils.py - INFO: looking for  NLP Engineer in Saudi Arabia
+2025-09-16 13:19:01 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: NLP Engineer
+2025-09-16 13:19:01 - authapp.utils - utils.py - INFO: looking for  AI Workflow Automation Specialist in Saudi Arabia
+2025-09-16 13:19:09 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Workflow Automation Specialist
+2025-09-16 13:19:09 - authapp.utils - utils.py - INFO: save External Apply Jobs
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-16 13:19:09 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alahaiderh
+2025-09-16 15:12:25 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-09-16 15:13:08 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Login successful. User credentials are correct
+2025-09-17 11:34:27 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 11:34:27 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 11:34:27 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_10\cv_7411ecb7-6caf-4ac1-a54d-76de1b46dab6.pdf 
+2025-09-17 11:34:27 - authapp.utils - utils.py - INFO: Info: Read File 
+2025-09-17 11:34:27 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2025-09-17 11:34:27 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2025-09-17 11:34:27 - authapp.utils - utils.py - INFO: Successfully reading file
+2025-09-17 11:34:27 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2025-09-17 11:35:31 - authapp.utils - utils.py - DEBUG: Extracting JSON from OpenAI response
+2025-09-17 11:35:31 - authapp.utils - utils.py - INFO: Saving extracted resume info 
+2025-09-17 11:35:31 - authapp.utils - utils.py - INFO: Resume info saved successfully
+2025-09-17 11:35:37 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-17 11:35:37 - authapp.utils - utils.py - INFO: generate_user_preferencs User preferences generated and saved successfully
+2025-09-17 11:35:37 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2025-09-17 11:35:41 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Solutions Architect
+2025-09-17 11:35:41 - authapp.utils - utils.py - INFO: looking for  Autonomous Systems Engineer in Saudi Arabia
+2025-09-17 11:35:42 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Autonomous Systems Engineer
+2025-09-17 11:35:42 - authapp.utils - utils.py - INFO: looking for  AI Chatbot Developer in Saudi Arabia
+2025-09-17 11:35:44 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Chatbot Developer
+2025-09-17 11:35:44 - authapp.utils - utils.py - INFO: looking for  NLP Specialist in Saudi Arabia
+2025-09-17 11:35:47 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: NLP Specialist
+2025-09-17 11:35:47 - authapp.utils - utils.py - INFO: looking for  AI Workflow Automation Engineer in Saudi Arabia
+2025-09-17 11:35:50 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Workflow Automation Engineer
+2025-09-17 11:35:50 - authapp.utils - utils.py - INFO: Save Result Easy Apply Jobs : 
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:35:50 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alahaiderh
+2025-09-17 11:35:50 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2025-09-17 11:35:54 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Solutions Architect
+2025-09-17 11:35:54 - authapp.utils - utils.py - INFO: looking for  Autonomous Systems Engineer in Saudi Arabia
+2025-09-17 11:35:55 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Autonomous Systems Engineer
+2025-09-17 11:35:55 - authapp.utils - utils.py - INFO: looking for  AI Chatbot Developer in Saudi Arabia
+2025-09-17 11:35:59 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Chatbot Developer
+2025-09-17 11:35:59 - authapp.utils - utils.py - INFO: looking for  NLP Specialist in Saudi Arabia
+2025-09-17 11:36:04 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: NLP Specialist
+2025-09-17 11:36:04 - authapp.utils - utils.py - INFO: looking for  AI Workflow Automation Engineer in Saudi Arabia
+2025-09-17 11:36:07 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Workflow Automation Engineer
+2025-09-17 11:36:07 - authapp.utils - utils.py - INFO: save External Apply Jobs
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 11:36:07 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alahaiderh
+2025-09-17 11:43:09 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 11:43:09 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 11:43:09 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_10\cv_8109bbe6-c4e8-48dd-b187-c533e2ef85dd.pdf 
+2025-09-17 11:43:10 - authapp.utils - utils.py - INFO: Info: Read File 
+2025-09-17 11:43:10 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2025-09-17 11:43:10 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2025-09-17 11:43:10 - authapp.utils - utils.py - INFO: Successfully reading file
+2025-09-17 11:43:10 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2025-09-17 11:44:11 - authapp.utils - utils.py - DEBUG: Extracting JSON from OpenAI response
+2025-09-17 11:44:11 - authapp.utils - utils.py - INFO: Saving extracted resume info 
+2025-09-17 11:44:11 - authapp.utils - utils.py - ERROR: Unexpected error while saving resume information
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\query.py", line 946, in get_or_create
+    return self.get(**kwargs), False
+           ^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\query.py", line 633, in get
+    raise self.model.DoesNotExist(
+authapp.models.UserProjects.DoesNotExist: UserProjects matching query does not exist.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.errors.StringDataRightTruncation: value too long for type character varying(255)
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\crud\user.py", line 68, in update_or_create_userProjects
+    UserProjects.objects.update_or_create(
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\query.py", line 988, in update_or_create
+    obj, created = self.select_for_update().get_or_create(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\query.py", line 953, in get_or_create
+    return self.create(**params), True
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\query.py", line 663, in create
+    obj.save(force_insert=True, using=self.db)
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\base.py", line 902, in save
+    self.save_base(
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\base.py", line 1008, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\base.py", line 1169, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\base.py", line 1210, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\query.py", line 1868, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1882, in execute_sql
+    cursor.execute(sql, params)
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.DataError: value too long for type character varying(255)
+
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 196, in save_extracted_resume_info
+    update_or_create_userProjects(user=user , extracted_info=extracted_info)
+  File "E:\ai_projects\hire1\authapi\authapp\crud\user.py", line 77, in update_or_create_userProjects
+    logger.exception("Failed to upsert UserProjects", extra={"user_id": user, "name": proj.get("name")})
+  File "C:\Users\a_a\AppData\Local\Programs\Python\Python312\Lib\logging\__init__.py", line 1574, in exception
+    self.error(msg, *args, exc_info=exc_info, **kwargs)
+  File "C:\Users\a_a\AppData\Local\Programs\Python\Python312\Lib\logging\__init__.py", line 1568, in error
+    self._log(ERROR, msg, args, **kwargs)
+  File "C:\Users\a_a\AppData\Local\Programs\Python\Python312\Lib\logging\__init__.py", line 1682, in _log
+    record = self.makeRecord(self.name, level, fn, lno, msg, args,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\a_a\AppData\Local\Programs\Python\Python312\Lib\logging\__init__.py", line 1656, in makeRecord
+    raise KeyError("Attempt to overwrite %r in LogRecord" % key)
+KeyError: "Attempt to overwrite 'name' in LogRecord"
+2025-09-17 12:42:55 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 12:42:56 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 12:42:56 - authapp.utils - utils.py - INFO: Read File E:/media/user_10/cv_1eb73eda-a29b-4cfa-bff6-339f2fc11bba.pdf 
+2025-09-17 12:42:56 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 12:42:56 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 12:42:56 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 102, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 141, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 110, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 12:58:02 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 12:58:02 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 12:58:02 - authapp.utils - utils.py - INFO: Read File E:/media/user_10/cv_3aa42f84-4aa9-46a1-a793-c69826695d58.pdf 
+2025-09-17 12:58:02 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 12:58:02 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 12:58:02 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 102, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 142, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 110, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:00:45 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:00:45 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:00:45 - authapp.utils - utils.py - INFO: Read File E:/media/user_10/cv_e7b8830b-90d4-4cbd-aa6b-33250f3afcf7.pdf 
+2025-09-17 13:00:45 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:00:45 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:00:45 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 102, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 143, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 110, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:04:50 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:04:50 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:04:50 - authapp.utils - utils.py - INFO: Read File E:/media/user_10/cv_b402f2b7-21e9-414d-9bb2-25493474dc96.pdf 
+2025-09-17 13:04:50 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:04:50 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:04:50 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 102, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 142, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 110, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:07:38 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:07:38 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:08:17 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:08:17 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:08:17 - authapp.utils - utils.py - INFO: Read File E:/media/user_10/cv_928654c9-fcd8-4e00-9dc2-3d04bc20a53d.pdf 
+2025-09-17 13:08:17 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:08:17 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:08:17 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 102, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 142, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 110, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:18:17 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_00461c5e-c564-4717-9d67-b95309e88911.pdf File path: E:/media/user_10\cv_00461c5e-c564-4717-9d67-b95309e88911.pdf
+2025-09-17 13:18:17 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:18:17 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:18:17 - authapp.utils - utils.py - INFO: Read File E:/media/user_10/cv_00461c5e-c564-4717-9d67-b95309e88911.pdf 
+2025-09-17 13:18:18 - authapp.utils - utils.py - INFO: Info: Read File 
+2025-09-17 13:18:18 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2025-09-17 13:18:18 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2025-09-17 13:18:18 - authapp.utils - utils.py - INFO: Successfully reading file
+2025-09-17 13:18:18 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2025-09-17 13:19:49 - authapp.utils - utils.py - DEBUG: Extracting JSON from OpenAI response
+2025-09-17 13:19:49 - authapp.utils - utils.py - INFO: Saving extracted resume info 
+2025-09-17 13:19:50 - authapp.utils - utils.py - INFO: Resume info saved successfully
+2025-09-17 13:20:02 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-17 13:20:02 - authapp.utils - utils.py - INFO: generate_user_preferencs User preferences generated and saved successfully
+2025-09-17 13:20:02 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2025-09-17 13:20:03 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Solutions Architect
+2025-09-17 13:20:03 - authapp.utils - utils.py - INFO: looking for  Autonomous Systems Engineer in Saudi Arabia
+2025-09-17 13:20:11 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Autonomous Systems Engineer
+2025-09-17 13:20:11 - authapp.utils - utils.py - INFO: looking for  NLP Specialist in Saudi Arabia
+2025-09-17 13:20:13 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: NLP Specialist
+2025-09-17 13:20:13 - authapp.utils - utils.py - INFO: looking for  AI Project Manager in Saudi Arabia
+2025-09-17 13:20:14 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Project Manager
+2025-09-17 13:20:14 - authapp.utils - utils.py - INFO: looking for  Machine Learning Engineer in Saudi Arabia
+2025-09-17 13:20:15 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Machine Learning Engineer
+2025-09-17 13:20:15 - authapp.utils - utils.py - INFO: Save Result Easy Apply Jobs : 
+2025-09-17 13:20:15 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:15 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:15 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:15 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:15 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:16 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:16 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:16 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alahaiderh
+2025-09-17 13:20:16 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2025-09-17 13:20:19 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Solutions Architect
+2025-09-17 13:20:19 - authapp.utils - utils.py - INFO: looking for  Autonomous Systems Engineer in Saudi Arabia
+2025-09-17 13:20:19 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Autonomous Systems Engineer
+2025-09-17 13:20:19 - authapp.utils - utils.py - INFO: looking for  NLP Specialist in Saudi Arabia
+2025-09-17 13:20:24 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: NLP Specialist
+2025-09-17 13:20:24 - authapp.utils - utils.py - INFO: looking for  AI Project Manager in Saudi Arabia
+2025-09-17 13:20:27 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Project Manager
+2025-09-17 13:20:27 - authapp.utils - utils.py - INFO: looking for  Machine Learning Engineer in Saudi Arabia
+2025-09-17 13:20:28 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Machine Learning Engineer
+2025-09-17 13:20:28 - authapp.utils - utils.py - INFO: save External Apply Jobs
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:28 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-17 13:20:29 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alahaiderh
+2025-09-17 13:24:04 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_89ee7523-4e72-4654-864a-cd0d950e3b88.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_89ee7523-4e72-4654-864a-cd0d950e3b88.pdf
+2025-09-17 13:24:04 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:24:04 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:24:04 - authapp.utils - utils.py - INFO: Read File E:/media/user_10/cv_89ee7523-4e72-4654-864a-cd0d950e3b88.pdf 
+2025-09-17 13:24:04 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:24:04 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:24:04 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 102, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 143, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 110, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:30:25 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_3cf2faf7-1513-4350-916b-bd1d12e0402b.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_3cf2faf7-1513-4350-916b-bd1d12e0402b.pdf
+2025-09-17 13:30:25 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:30:26 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:30:26 - authapp.utils - utils.py - INFO: Read File E:/media/user_10/cv_3cf2faf7-1513-4350-916b-bd1d12e0402b.pdf 
+2025-09-17 13:30:26 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:30:26 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:30:26 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 102, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 143, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 110, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:32:36 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_836cfb08-ec69-473c-8750-a9ebcffc0546.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_836cfb08-ec69-473c-8750-a9ebcffc0546.pdf
+2025-09-17 13:32:36 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:32:36 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:32:36 - authapp.utils - utils.py - INFO: Read File E:/media/user_10/cv_836cfb08-ec69-473c-8750-a9ebcffc0546.pdf 
+2025-09-17 13:32:36 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:32:36 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:32:36 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 102, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 143, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 110, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:34:09 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_c035ae5b-88a5-4c87-be9a-182a2f2a727d.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_c035ae5b-88a5-4c87-be9a-182a2f2a727d.pdf
+2025-09-17 13:34:09 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:34:09 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:34:09 - authapp.utils - utils.py - INFO: Read File /media/user_10/cv_c035ae5b-88a5-4c87-be9a-182a2f2a727d.pdf 
+2025-09-17 13:34:09 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:34:09 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:34:09 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 102, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 141, in extract_and_save_resume_info
+    text = read_pdf(file_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 110, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:35:00 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_084b9a08-5f74-4bf1-b9be-fea7d21e6423.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_084b9a08-5f74-4bf1-b9be-fea7d21e6423.pdf
+2025-09-17 13:35:00 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:35:00 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:35:00 - authapp.utils - utils.py - INFO: Read File E:/media/user_10/cv_084b9a08-5f74-4bf1-b9be-fea7d21e6423.pdf 
+2025-09-17 13:35:00 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:35:00 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:35:00 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 102, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 141, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 110, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:36:37 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_dc19e8a9-3000-48b6-881a-309344ffde29.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_dc19e8a9-3000-48b6-881a-309344ffde29.pdf
+2025-09-17 13:36:37 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:36:37 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:36:37 - authapp.utils - utils.py - INFO: Read File E:/media/user_10/cv_dc19e8a9-3000-48b6-881a-309344ffde29.pdf 
+2025-09-17 13:36:37 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:36:38 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:36:38 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 101, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 140, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 109, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:39:36 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_86a34618-84c5-4f21-848d-345df0c01f2f.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_86a34618-84c5-4f21-848d-345df0c01f2f.pdf
+2025-09-17 13:39:36 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:39:36 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:39:36 - authapp.utils - utils.py - INFO: Read File E:/media/user_10/cv_86a34618-84c5-4f21-848d-345df0c01f2f.pdf 
+2025-09-17 13:39:36 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:39:36 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:39:36 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 101, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 140, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 109, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:46:34 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_a141c6a4-fdad-45eb-9034-1f303e02df28.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_a141c6a4-fdad-45eb-9034-1f303e02df28.pdf
+2025-09-17 13:46:34 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:46:34 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:46:34 - authapp.utils - utils.py - INFO: Read File E:/media/user_10/cv_a141c6a4-fdad-45eb-9034-1f303e02df28.pdf 
+2025-09-17 13:46:34 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:46:34 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:46:34 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 101, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 143, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 109, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:48:31 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_41b64063-cbbf-4d66-934c-e34dc876401e.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_41b64063-cbbf-4d66-934c-e34dc876401e.pdf
+2025-09-17 13:48:31 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:48:31 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:48:31 - authapp.utils - utils.py - INFO: Read File //media/user_10/cv_41b64063-cbbf-4d66-934c-e34dc876401e.pdf 
+2025-09-17 13:48:33 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:48:33 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:48:33 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 101, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 143, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 109, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:52:28 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_c692a9c7-21e4-4a2d-813b-08acbe537679.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_c692a9c7-21e4-4a2d-813b-08acbe537679.pdf
+2025-09-17 13:52:28 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:52:30 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:52:30 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\media\user_10\cv_c692a9c7-21e4-4a2d-813b-08acbe537679.pdf 
+2025-09-17 13:52:30 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:52:30 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:52:30 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 102, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 146, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 110, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:53:30 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_a82cc7e6-930a-4150-998d-14e9c72e786b.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_a82cc7e6-930a-4150-998d-14e9c72e786b.pdf
+2025-09-17 13:53:30 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:53:30 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:53:30 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_10\cv_a82cc7e6-930a-4150-998d-14e9c72e786b.pdf 
+2025-09-17 13:53:31 - authapp.utils - utils.py - INFO: Info: Read File 
+2025-09-17 13:53:31 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2025-09-17 13:53:31 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2025-09-17 13:53:31 - authapp.utils - utils.py - INFO: Successfully reading file
+2025-09-17 13:53:31 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2025-09-17 13:54:37 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_944019cd-53f6-4c38-9f77-5f7e0c604b84.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_944019cd-53f6-4c38-9f77-5f7e0c604b84.pdf
+2025-09-17 13:54:37 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:54:37 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:54:37 - authapp.utils - utils.py - INFO: Read File E:\media\user_10\cv_944019cd-53f6-4c38-9f77-5f7e0c604b84.pdf 
+2025-09-17 13:54:37 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:54:37 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:54:37 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 102, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 146, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 110, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:55:07 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_f5e56f8d-2a96-47aa-ba3c-af7651ed7e68.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_f5e56f8d-2a96-47aa-ba3c-af7651ed7e68.pdf
+2025-09-17 13:55:07 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:55:07 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:55:07 - authapp.utils - utils.py - INFO: Read File E:\media\user_10\cv_f5e56f8d-2a96-47aa-ba3c-af7651ed7e68.pdf 
+2025-09-17 13:55:07 - authapp.utils - utils.py - ERROR: Error reading the file
+2025-09-17 13:55:07 - authapp.utils - utils.py - ERROR: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:55:07 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 102, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+                                    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'encoded_data' where it is not associated with a value
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 146, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 110, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : cannot access local variable 'encoded_data' where it is not associated with a value
+2025-09-17 13:56:01 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_9ca79d75-4bee-484b-99ca-d06bf1175c02.pdf File path: E:\ai_projects\hire1\authapi\media\user_10\cv_9ca79d75-4bee-484b-99ca-d06bf1175c02.pdf
+2025-09-17 13:56:01 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-09-17 13:56:01 - authapp.utils - utils.py - INFO: Full resume path resolved
+2025-09-17 13:56:01 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_10\cv_9ca79d75-4bee-484b-99ca-d06bf1175c02.pdf 
+2025-09-17 13:56:02 - authapp.utils - utils.py - INFO: Info: Read File 
+2025-09-17 13:56:02 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2025-09-17 13:56:02 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2025-09-17 13:56:02 - authapp.utils - utils.py - INFO: Successfully reading file
+2025-09-17 13:56:02 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2025-09-17 15:17:06 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-09-17 15:17:43 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Page.wait_for_selector: Target page, context or browser has been closed
+Call log:
+  - waiting for locator("h3.profile-card-name.text-heading-large") to be visible
+
+2025-09-17 15:17:45 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-09-17 15:18:04 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Login successful. User credentials are correct
+2025-09-17 15:18:51 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-09-17 15:19:21 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Page.wait_for_selector: Target page, context or browser has been closed
+Call log:
+  - waiting for locator("h3.profile-card-name.text-heading-large") to be visible
+
+2025-09-17 15:19:23 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-09-17 15:19:43 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Login successful. User credentials are correct
+2025-09-17 15:27:48 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-09-17 15:28:08 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Login successful. User credentials are correct
+2025-09-18 08:56:03 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-09-18 08:56:22 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Login successful. User credentials are correct
+2025-09-18 09:06:05 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-09-18 09:06:43 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Login successful. User credentials are correct
+2025-09-18 10:24:37 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-09-18 10:24:59 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Login successful. User credentials are correct

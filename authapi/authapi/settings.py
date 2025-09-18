@@ -35,9 +35,9 @@ DEBUG = True
 ALLOWED_HOSTS = ["*"]
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
+X_FRAME_OPTIONS = 'ALLOWALL'
 
 SESSION_ENGINE = "django.contrib.sessions.backends.db"  # or use cache or signed_cookies
-
 
 # Application definition
 
@@ -225,4 +225,9 @@ GOOGLE_SCOPES = [
     "https://www.googleapis.com/auth/userinfo.profile",
 ]
 
-MEDIA_ROOT = BASE_DIR
+MEDIA_URL = '/media/'
+
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+
+
+

@@ -666,14 +666,10 @@ def build_prompt_user_preferences(
     Based on this information, generate a JSON object with the following fields:
     - job_locations: only Saudi Arabia add.
     - job_titles: list of preferred job titles
-    - current_salary: number (estimate if not provided)
-    - expected_salary: number (estimate if not provided)
-    - notice_period: string
     - headline: string (short professional headline)
     - cover_letter: string (short cover letter)
     - summary: string (professional summary)
-    - ai_prediction: boolean (true if AI predicts a good fit for tech jobs)
-    - total_experience: string (e.g., "3 years")
+    
 
     Respond ONLY with a valid JSON object matching this schema.
     """
@@ -725,8 +721,7 @@ def get_user_cvPrompt(user_details,user_preferences, user_experiences , user_pro
         lines.append(f"  Headline: {user_preferences.headline}")
         lines.append(f"  Cover letter: {user_preferences.cover_letter}")
         lines.append(f"  Summary: {user_preferences.summary}")
-        lines.append(f"  AI prediction: {user_preferences.ai_prediction}")
-        lines.append(f"  Total experience: {user_preferences.total_experience}")
+        # lines.append(f"  Total experience: {user_preferences.total_experience}")
     else:
         lines.append("  No user preferences found.")
 

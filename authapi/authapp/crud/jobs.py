@@ -1,6 +1,8 @@
 from ..models import UserJobs, JobStatus, UserPreferences
+from ..logger import setup_logger
 
 
+logger = setup_logger(__name__)
 
 def save_jobs_from_response(user_id, response, is_easy_apply="true"):
     """
@@ -12,8 +14,8 @@ def save_jobs_from_response(user_id, response, is_easy_apply="true"):
     elif isinstance(response, dict):
         results = response.get("results", [])
     else:
+        logger.error(f"save_jobs_from_response Invalid response format")
         return False, "Invalid response format."
-
     
     jobs_saved = 0
     for result in results:
@@ -22,9 +24,11 @@ def save_jobs_from_response(user_id, response, is_easy_apply="true"):
             job_url = job.get("job_url", "")
 
             if not job_url:
+                logger.error(f"save_jobs_from_response no job_url found")
                 continue
 
             if UserJobs.objects.filter(user_id=user_id, job_url=job_url).exists():
+                logger.warning(f"save_jobs_from_response Duplicates jobs found")
                 continue  # skip duplicates
 
             try:
@@ -45,7 +49,6 @@ def save_jobs_from_response(user_id, response, is_easy_apply="true"):
                     
                 )
 
-                
                 if user_jobs.is_easy_apply is False:
                     user_jobs.status = "direct apply"
                 else:
@@ -53,8 +56,9 @@ def save_jobs_from_response(user_id, response, is_easy_apply="true"):
                 user_jobs.save()
                 jobs_saved += 1
             except Exception as e:
-                print(f"Failed to save job {job_url}: {e}")
+                logger.error(f"Failed to save job {job_url}: {e}")
 
+    logger.info(f"save_jobs_from_response Jobs saved for the user {user_id}")
     return True, f"{jobs_saved} jobs saved for user {user_id}."
 
 
@@ -64,6 +68,10 @@ def get_jobs_tiltes(user_id):
     form the user referecen model
     the jobs tiles  as list job from user perferences model
     """
+    if not user_id:
+        logger.error(f"get_jobs_tiltes no user id  exsit")
+        return [], [], False, False
+
     try:
         user_preferences = UserPreferences.objects.get(user_id=user_id)
         job_titles = user_preferences.job_titles
@@ -72,4 +80,5 @@ def get_jobs_tiltes(user_id):
         has_locations = bool(job_locations)
         return job_titles, job_locations, has_jobs, has_locations
     except UserPreferences.DoesNotExist:
+        logger.exception(f"get_jobs_tiltes No user Perferences found for this user",extra={"user_id": user_id})
         return [], [], False, False

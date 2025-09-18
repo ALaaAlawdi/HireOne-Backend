@@ -19,7 +19,7 @@ def get_user_details(user_id: int):
             )
     except Exception as e:
             return f"Error fetching user data: {str(e)}"
-    
+
 def get_or_update_userDetails(user:int , extracted_info: Dict[str, Any] ) -> None:
         try:
             UserDetails.objects.update_or_create(
@@ -28,7 +28,7 @@ def get_or_update_userDetails(user:int , extracted_info: Dict[str, Any] ) -> Non
                     "first_name": safe_b64encode(extracted_info.get("first_name", "")),
                     "last_name": safe_b64encode(extracted_info.get("last_name", "")),
                     "position": safe_b64encode(extracted_info.get("Job_title", "")),
-                    "location": safe_b64encode("Riyadh, Saudi Arabia"),
+                    "location": safe_b64encode("Saudi Arabia"),
                     "mobile_number": safe_b64encode(
                         extracted_info.get("telephone", "")
                     ),
@@ -112,26 +112,14 @@ def update_or_create_user_preferences(user: int, preferences: Dict[str, Any]) ->
             user_id=user,
             defaults={
                 "job_locations": [
-                    "Riyadh, Saudi Arabia",
-                    "Jeddah, Saudi Arabia",
-                    "Dammam, Saudi Arabia",
-                    "Khobar, Saudi Arabia",
-                    "Dhahran, Saudi Arabia",
-                    "Makkah, Saudi Arabia",
-                    "Madinah, Saudi Arabia",
+                    "Saudi Arabia"
                 ],
                 "job_titles": preferences.get("job_titles", []),
-                "current_salary": preferences.get("current_salary", 0),
-                "expected_salary": preferences.get("expected_salary", 0),
-                "notice_period": preferences.get("notice_period", ""),
                 "headline": preferences.get("headline", ""),
                 "cover_letter": preferences.get("cover_letter", ""),
                 "summary": preferences.get("summary", ""),
-                "ai_prediction": preferences.get("ai_prediction", True),
-                "total_experience": preferences.get("total_experience", ""),
+                
             },
         )
     except Exception:
         logger.exception("Failed to upsert UserPreferences", extra={"user_id": user})
-
-

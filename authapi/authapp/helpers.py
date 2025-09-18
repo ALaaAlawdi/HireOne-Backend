@@ -37,6 +37,7 @@ def format_to_yyyy_mm_dd(date_str):
             parsed_date = datetime.strptime(date_str, fmt)
             return parsed_date.strftime("%Y-%m-%d")
         except ValueError:
+            
             continue
-
+    
     return None

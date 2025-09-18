@@ -4,7 +4,7 @@ import requests
 from django.utils import timezone
 
 from .report_service import send_login_error_email
-from logger import setup_logger
+from .logger import setup_logger
 import os
 import dotenv
 dotenv.load_dotenv()
@@ -21,7 +21,7 @@ def apply_for_user_jobs(user : User):
     flask_url = os.getenv("EASY_APPLY_FLASK_URL")
 
     payload = {"user_id": user.pk}
-    
+
     attempts = 3
     email_sent = False 
     logger.info(f"apply_for_user_jobs Starting job application process for User ID: {user.pk} | Payload: {payload}")

@@ -24,7 +24,7 @@ dotenv.load_dotenv()
 redis_client = Redis(host='localhost', port=6379, db=0)
 
 
-# @shared_task
+@shared_task
 def run_job_search_for_all_users():
     #Get all the Users
     users = User.objects.all()
@@ -59,7 +59,7 @@ def safe_apply_for_user_jobs(user):
         print(f"🔓 Lock released for user {user.username}")
 
 
-# @shared_task
+@shared_task
 def run_single_scraper():
     """Run the job [application scraper for all users with global & per-user locking."""
     task_lock = redis_client.lock("global-scraper-task-lock", timeout=600)
@@ -119,7 +119,7 @@ def run_single_scraper():
         task_lock.release()
         print("✅ Global task lock released. Task complete.")
 
-# @shared_task
+@shared_task
 def reset_user_apply_turns():
     """Reset the remaining turns for all users every 24 hours."""
     users = UserApplyTurn.objects.all()

@@ -1,6 +1,7 @@
 from rest_framework.response import Response
 from rest_framework import status as http_status
 from .llms import openai_chat
+from pathlib import Path
 
 import os
 import re
@@ -87,7 +88,6 @@ def convert_to_markdown(text):
     return text
 
 def read_pdf(file_path: str) -> str:
-
     text = ""
     logger.info(f"Read File { file_path } ")
 
@@ -133,9 +133,10 @@ def extract_and_save_resume_info(user):
         logger.warning("Resume file path is empty", extra={"user_id": user.id})
         return False, "Resume file path is empty"
 
-    # Always join with MEDIA_ROOT
-    full_path = os.path.join(settings.MEDIA_ROOT, file_path)
-    logger.info("Full resume path resolved", extra={"user_id": user.id, "full_path": full_path})
+    print(f"settings medai: {settings.MEDIA_ROOT} settings: {settings.BASE_DIR}" )
+
+    rel_path = str(file_path).lstrip("/\\")
+    full_path = Path(settings.BASE_DIR) / rel_path
 
     # Step 1: Read PDF
     try:
@@ -251,22 +252,24 @@ def generate_reference(user_id, uploaded_file):
     user_folder_name = f"user_{user_id}"
     folder_path = os.path.join(settings.MEDIA_ROOT, user_folder_name)
     os.makedirs(folder_path, exist_ok=True)
-
+    
     file_name = f"cv_{uuid.uuid4()}.pdf"
     file_path = os.path.join(folder_path, file_name)
+
+    logger.info(f"generate_reference File Name : {file_name} File path: {file_path}")
 
     # Write file to disk
     try:
         with open(file_path, "wb") as destination:
             for chunk in uploaded_file.chunks():
                 destination.write(chunk)
+
     except Exception as e:
         logger.error("generate_reference Error writing file " , extra={"user_id": user_id , "message": e})
 
-    cv_path = os.path.join(user_folder_name, file_name)
     logger.info("generate_reference successfully writting file", extra={"file_path":file_path })
 
-    return cv_path
+    return f"{settings.MEDIA_URL}{user_folder_name}/{file_name}"
 
 
 def get_user_cv_text(user_id,  system_prompt ):
@@ -292,10 +295,10 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply="true"):
         return None
 
     # Prepare API request
-    api_url = "https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search"
+    api_url = os.getenv("LINKEDIN_JOBS_API_URL")
     headers = {
-        "x-rapidapi-key": os.getenv("api_key"),
-        "x-rapidapi-host": "linkedin-jobs-data-api.p.rapidapi.com",
+        "x-rapidapi-key": os.getenv("LINKEDIN_JOBS_API_KEY"),
+        "x-rapidapi-host": os.getenv("LINKEDIN_JOBS_API_HOST"),
     }
 
     results = []
@@ -306,7 +309,6 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply="true"):
     #     date_posted = "day"
     
     # location = "Saudi Arabia"
-
     date_posted= "week"
     # Loop through all job titles
     for i, title in enumerate(job_titles):
@@ -424,7 +426,7 @@ def automation_pipeline_user(user):
     if not user:
         logger.error("automation pipeline user called without user_id parameters")
         return
-        
+    
     success, msg = extract_and_save_resume_info(user)
     if not success:
         logger.error("Failed to generate extract resume", extra={"user_id": user.id , "message": msg})

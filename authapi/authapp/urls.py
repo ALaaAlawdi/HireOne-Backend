@@ -1,4 +1,6 @@
 from django.urls import path
+from django.conf.urls.static import static
+from django.conf import settings
 from .views import *
 
 urlpatterns = [
@@ -61,19 +63,9 @@ urlpatterns = [
         name="generate-reference",
     ),
     path(
-        "jobs/easyapply/",
-        JobSearchEasyApplyView.as_view(),
-        name="research-easyapply-jobs",
-    ),
-    path(
         "jobs/logs/",
         JobsLogs.as_view(),
         name="jobs-logs"
-    ),
-    path(
-        "jobs/noteasyapply/",
-        JobNotEasyApplyView.as_view(),
-        name="search-noteasyapply-jobs",
     ),
     path(
         "chatbot/", 
@@ -101,6 +93,11 @@ urlpatterns = [
         UserAnalayticsView.as_view(),
         name="analytics"
     ),
+    path(
+        "account-status/",
+        UserAccountStatusView.as_view(),
+        name="Account Status"
+    )
 
     
-]
+]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
