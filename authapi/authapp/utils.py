@@ -308,11 +308,11 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply="true"):
     # else:
     #     date_posted = "day"
     
-    # location = "Saudi Arabia"
+    location = "Saudi Arabia"
     date_posted= "week"
     # Loop through all job titles
     for i, title in enumerate(job_titles):
-        for location in jobs_locations:
+        # for location in jobs_locations:
             logger.info(f"looking for  {title} in {location}")
             print(i)
             params = {

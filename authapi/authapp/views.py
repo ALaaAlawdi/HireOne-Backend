@@ -870,7 +870,7 @@ class UpdateUserPrefrencesView(APIView):
             )
 
         try:
-            preferences = UserPreferences.objects.get(user_id=user)
+            preferences = UserPreferences.objects.get_or_create(user_id=user)
         except UserPreferences.DoesNotExist:
             return build_response(
                 message="User preferences not found. Please complete preferences first.",
@@ -1301,7 +1301,7 @@ class UpdateUserDetailsView(APIView):
             )
 
         try:
-            details = UserDetails.objects.filter(user_id=user).first()
+            details = UserDetails.objects.get(user_id=user)
         except UserDetails.DoesNotExist:
             return build_response(
                 message="User Details data not found",
@@ -1339,11 +1339,11 @@ class UpdateUserDetailsView(APIView):
 class ChatbotAPIView(APIView):
 
     def post(self, request):
+        print(request.data)
         question = request.data.get("question")
+        user_id = request.data.get("user_id")
         
-        user_id = request.user.id
-      
-
+        
         if not question or not user_id:
             return build_response(
                 message="Question is required",
@@ -1353,7 +1353,7 @@ class ChatbotAPIView(APIView):
             )
         
         try:
-            common_questions = UserCommonQuestions.objects.filter(user_id=user_id).first()
+            common_questions , created = UserCommonQuestions.objects.get_or_create(user_id=user_id)
         except UserCommonQuestions.DoesNotExist:
                 return build_response(
                     message="Question is required",
@@ -1950,7 +1950,6 @@ class UserReportsView(APIView):
         try:
             report = UserReports.objects.get(user_id=user)
         except UserReports.DoesNotExist:
-            if not report:
                 return build_response(
                     message="No report found for user",
                     status=False,
@@ -2738,7 +2737,6 @@ class UserAnalayticsView(APIView):
                 status_code=500,
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
-
 
 class UserAccountStatusView(APIView):
     authentication_classes = [TokenAuthentication]

@@ -64,7 +64,7 @@ class UserPreferences(models.Model):
     headline = models.TextField(null=True, blank=True)
     cover_letter = models.TextField(null=True, blank=True)
     summary = models.TextField(null=True, blank=True)
-
+    
 
 class UserDetails(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
