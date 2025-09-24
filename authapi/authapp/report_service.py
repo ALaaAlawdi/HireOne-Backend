@@ -16,8 +16,8 @@ def prepare_job_report_data(user_id, start_date):
     direct_apply = jobs.filter(is_easy_apply=False)
     applied_easy = easy_apply_jobs.filter(status=JobStatus.APPLIED).count()
     in_progress_easy = easy_apply_jobs.filter(status=JobStatus.IN_PROGRESS).count()
-    failed_easy = easy_apply_jobs.filter(status=JobStatus.ERROR).count()
-
+    failed_easy = easy_apply_jobs.filter(status="Retry Scheduled").count()
+    
     direct_jobs = jobs.filter(is_easy_apply=False)
 
     # Get easy_apply_jobs as list if full report is required later

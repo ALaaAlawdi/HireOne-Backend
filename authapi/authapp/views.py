@@ -674,7 +674,15 @@ class UserResumeView(APIView):
                 status_code=404,
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
-
+        
+        if cv is None:
+            return build_response(
+                message="No resume found for this user",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+        
         return build_response(
             message="Resume retrieved successfully",
             status=True,
@@ -682,6 +690,42 @@ class UserResumeView(APIView):
             response={"resume_name": cv.resumeName, "resume_reference": cv.resumePath},
             http_status_code=status.HTTP_200_OK,
         )
+    
+    def delete(self, request):
+        try:
+            cv = UserFiles.objects.filter(user_id=request.user).first()
+            if not cv:
+                return build_response(
+                    message="No resume found to delete",
+                    status=False,
+                    status_code=404,
+                    http_status_code=status.HTTP_404_NOT_FOUND,
+                )
+
+            # Delete file from disk
+            # root dir
+            file_path = cv.resumePath
+            full_path = os.path.join(settings.BASE_DIR, file_path)
+            if os.path.exists(full_path):
+                os.remove(full_path)
+
+            # Delete database record
+            cv.delete()
+
+            return build_response(
+                message="Resume deleted successfully",
+                status=True,
+                status_code=200,
+                http_status_code=status.HTTP_200_OK,
+            )
+        except Exception as e:
+            return build_response(
+                message="Failed to delete resume",
+                status=False,
+                status_code=500,
+                response={"error": str(e)},
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
 
 class ScraperViewToGetUserResume(APIView):
@@ -2644,13 +2688,16 @@ class UserAnalayticsView(APIView):
 
             successful_qs = easy_apply_qs.filter(status=JobStatus.APPLIED)
             in_progress_qs = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS)
-            failed_qs = easy_apply_qs.filter(status=JobStatus.ERROR)
+            failed_qs = easy_apply_qs.filter(status="Retry Scheduled")
 
+             # counts
+            
             successful = successful_qs.count()
             in_progress = in_progress_qs.count()
             failed = failed_qs.count()
             
-
+            print(f"Filter jobs: {filter_jobs} failed count: {failed} ") 
+            
             # pick queryset
             if filter_jobs == "total_jobs":
                 filtered_qs = qs
@@ -2662,7 +2709,7 @@ class UserAnalayticsView(APIView):
                 filtered_qs = successful_qs
             elif filter_jobs == "in_progress":
                 filtered_qs = in_progress_qs
-            elif filter_jobs == "failed":
+            elif filter_jobs == "Retry Scheduled":
                 filtered_qs = failed_qs
             else:
                 filtered_qs = qs

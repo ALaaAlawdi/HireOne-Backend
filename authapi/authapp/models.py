@@ -113,7 +113,7 @@ class JobStatus(models.TextChoices):
     NOT_APPLIED = "not applied", "Not Applied"
     IN_PROGRESS = "in_progress", "In Progress"
     APPLIED = "applied", "Applied"
-    ERROR = "error", "Error"
+    Retry_Scheduled = "retry scheduled", "Retry Scheduled"
 
 class UserJobs(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)

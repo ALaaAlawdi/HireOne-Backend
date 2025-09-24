@@ -340,7 +340,7 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply="true"):
                 logger.error(f"Unexpected error for title {title}: {str(e)}")
 
             if i+1>=20:
-                    time.sleep(60)
+                    time.sleep(80)
 
     return results if results else None
 

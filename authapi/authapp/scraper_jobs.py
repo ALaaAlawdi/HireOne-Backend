@@ -25,7 +25,7 @@ def apply_for_user_jobs(user : User):
     attempts = 3
     email_sent = False 
     logger.info(f"apply_for_user_jobs Starting job application process for User ID: {user.pk} | Payload: {payload}")
- 
+    
     try:
         # Check for UserDetails existence
         if not UserDetails.objects.filter(user_id=user).exists():
@@ -81,7 +81,7 @@ def apply_for_user_jobs(user : User):
                         email_sent = True
 
             except requests.exceptions.RequestException as e:
-                error_logs.append({f"error_at_attempt_{i+1}": "could not establish connection to scraper", "status": "failed", "is_system_failure" : True})
+                error_logs.append({f"error_at_attempt_{i+1}": "could not establish connection to scraper", "status": "Retry Scheduled", "is_system_failure" : True})
                 log_entry.updated_at = timezone.now()
                 log_entry.number_of_retries = i + 1
                 log_entry.save()

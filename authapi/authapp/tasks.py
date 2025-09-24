@@ -24,7 +24,7 @@ dotenv.load_dotenv()
 redis_client = Redis(host='localhost', port=6379, db=0)
 
 
-# @shared_task
+@shared_task
 def run_job_search_for_all_users():
     #Get all the Users
     users = User.objects.all()

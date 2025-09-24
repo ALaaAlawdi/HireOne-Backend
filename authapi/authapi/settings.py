@@ -176,15 +176,15 @@ CELERY_WORKER_DISABLE_RATE_LIMITS = True
 CELERY_WORKER_MAX_TASKS_PER_CHILD = 1000
 
 CELERY_BEAT_SCHEDULE = {
-    # "search_for_jobs_after_24_hours": {
-    #     "task": "authapp.tasks.run_job_search_for_all_users",
-    #     "schedule": 1000 ,
-    #     # "schedule": crontab(day_of_week="*", hour="0", minute="0"),
-    # },
+    "search_for_jobs_after_24_hours": {
+        "task": "authapp.tasks.run_job_search_for_all_users",
+        # "schedule": 140 ,
+        "schedule": crontab(day_of_week="*", hour="0", minute="0"), # Every day at midnight
+    },
     "apply_for_user_jobs_every_two_hours": {
         "task": "authapp.tasks.run_single_scraper",
-        # "schedule" : crontab(minute=0, hour="7, 9, 11, 13, 15, 17")
-        "schedule": 60,
+        "schedule" : crontab(minute=0, hour="7, 9, 11, 13, 15, 17")
+        # "schedule": 60,
         # "schedule": crontab(minute="*/5"),
     },
     "reset_user_apply_turns_daily": {
@@ -194,13 +194,11 @@ CELERY_BEAT_SCHEDULE = {
     "report_frequency": {
         "task": "authapp.tasks.report_frequency",
         # runs every 2 minutes
-        "schedule": 120
-        # or e.g. daily at 8 AM
-        # "schedule": crontab(hour=8, minute=0),
+        "schedule": crontab(minute=0, hour="*/2"),
     },
     "change_report_frequency":{
         "task":"authapp.tasks.change_report_frequency",
-        "schedule": 120,
+       "schedule": crontab(minute=0, hour="*/2"),
     }
     
 }
@@ -226,6 +224,3 @@ GOOGLE_SCOPES = [
 MEDIA_URL = '/media/'
 
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
-
-
-
