@@ -461,7 +461,7 @@ class UserLinkedInAccountView(APIView):
     def get(self, request):
 
         try:
-            account = UserLinkedInAccountCredentials.objects.get(user_id=request.user)
+            account = UserLinkedInAccountCredentials.objects.filter(user_id=request.user).first()
         except UserLinkedInAccountCredentials.DoesNotExist:
             return build_response(
                 message="No LinkedIn credentials found",
