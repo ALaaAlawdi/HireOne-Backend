@@ -1,5 +1,6 @@
 from playwright.sync_api import sync_playwright
 from .logger import setup_logger
+import random
 
 logger = setup_logger(__name__)
 
@@ -12,10 +13,20 @@ def test_linkedin_credentials(email, password):
             browser = p.chromium.launch(headless=False)
             page = browser.new_page()
             page.goto("https://www.linkedin.com/login", wait_until="load")
+
             page.wait_for_selector("input#username", timeout=10000)
-            page.fill("input#username", email)
-            page.fill("input#password", password)
-            page.click("button[type='submit']", force=True)
+            page.type("input#username", email, delay=random.randint(100, 150))
+            page.wait_for_timeout(random.randint(500, 1500))
+
+            page.type("input#password", password, delay=random.randint(100, 150))
+            page.wait_for_timeout(random.randint(500, 1500))
+
+
+            submit_btn = page.locator("button[type='submit']")
+            submit_btn.hover()
+            page.wait_for_timeout(random.randint(200, 800))
+            submit_btn.click()
+
             page.wait_for_timeout(timeout=5000)
 
             try:

@@ -16890,3 +16890,1189 @@ authapp.models.UserPreferences.DoesNotExist: UserPreferences matching query does
 2025-09-24 13:24:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
 2025-09-24 13:25:00 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
 2025-09-24 13:25:04 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-24 14:47:10 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-24 14:47:10 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-24 14:47:10 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-24 14:47:11 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-24 14:47:11 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-24 14:47:11 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-24 14:47:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-24 14:47:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-24 14:47:13 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-24 14:47:13 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-24 14:47:15 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-24 14:47:15 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-24 14:47:15 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 14:47:15 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-24 14:47:15 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-24 14:47:15 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-24 14:47:15 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-24 14:47:15 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-24 14:47:15 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 14:47:15 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-24 14:47:15 - authapp.utils - utils.py - INFO: looking for  AI Systems Engineer in Saudi Arabia
+2025-09-24 14:47:16 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Systems Engineer
+2025-09-24 14:47:16 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2025-09-24 14:47:18 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Solutions Architect
+2025-09-24 14:47:18 - authapp.utils - utils.py - INFO: looking for  Machine Learning Engineer in Saudi Arabia
+2025-09-24 14:47:20 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Machine Learning Engineer
+2025-09-24 14:47:20 - authapp.utils - utils.py - INFO: looking for  Senior AI Developer in Saudi Arabia
+2025-09-24 14:47:23 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Senior AI Developer
+2025-09-24 14:47:23 - authapp.utils - utils.py - INFO: looking for  NLP Specialist in Saudi Arabia
+2025-09-24 14:47:26 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: NLP Specialist
+2025-09-24 14:47:26 - authapp.utils - utils.py - INFO: Save Result Easy Apply Jobs : 
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:26 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alaalalwdi01
+2025-09-24 14:47:26 - authapp.utils - utils.py - INFO: looking for  AI Systems Engineer in Saudi Arabia
+2025-09-24 14:47:32 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Systems Engineer
+2025-09-24 14:47:32 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2025-09-24 14:47:36 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Solutions Architect
+2025-09-24 14:47:36 - authapp.utils - utils.py - INFO: looking for  Machine Learning Engineer in Saudi Arabia
+2025-09-24 14:47:39 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Machine Learning Engineer
+2025-09-24 14:47:39 - authapp.utils - utils.py - INFO: looking for  Senior AI Developer in Saudi Arabia
+2025-09-24 14:47:43 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Senior AI Developer
+2025-09-24 14:47:43 - authapp.utils - utils.py - INFO: looking for  NLP Specialist in Saudi Arabia
+2025-09-24 14:47:45 - authapp.utils - utils.py - INFO: looking for  AI Systems Engineer in Saudi Arabia
+2025-09-24 14:47:47 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Systems Engineer
+2025-09-24 14:47:47 - authapp.utils - utils.py - INFO: looking for  LLM Solutions Architect in Saudi Arabia
+2025-09-24 14:47:47 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: NLP Specialist
+2025-09-24 14:47:47 - authapp.utils - utils.py - INFO: save External Apply Jobs
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:47 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-09-24 14:47:48 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alaalalwdi01
+2025-09-24 14:47:49 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: LLM Solutions Architect
+2025-09-24 14:47:49 - authapp.utils - utils.py - INFO: looking for  Machine Learning Engineer in Saudi Arabia
+2025-09-24 14:47:50 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Machine Learning Engineer
+2025-09-24 14:47:50 - authapp.utils - utils.py - INFO: looking for  Data Scientist in Saudi Arabia
+2025-09-24 14:47:53 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Data Scientist
+2025-09-24 14:47:53 - authapp.utils - utils.py - INFO: looking for  AI Research Engineer in Saudi Arabia
+2025-09-24 14:47:56 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Research Engineer
+2025-09-24 14:47:56 - authapp.utils - utils.py - INFO: looking for  Autonomous Systems Developer in Saudi Arabia
+2025-09-24 14:47:58 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Autonomous Systems Developer
+2025-09-24 14:47:58 - authapp.utils - utils.py - INFO: looking for  Chatbot Developer in Saudi Arabia
+2025-09-24 14:48:00 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Chatbot Developer
+2025-09-24 14:48:00 - authapp.utils - utils.py - INFO: looking for  Deep Learning Specialist in Saudi Arabia
+2025-09-24 14:48:03 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Deep Learning Specialist
+2025-09-24 14:48:03 - authapp.utils - utils.py - INFO: looking for  Computer Vision Engineer in Saudi Arabia
+2025-09-24 14:48:06 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Computer Vision Engineer
+2025-09-24 14:48:06 - authapp.utils - utils.py - INFO: looking for  Natural Language Processing Engineer in Saudi Arabia
+2025-09-24 14:48:08 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Natural Language Processing Engineer
+2025-09-24 14:48:08 - authapp.utils - utils.py - INFO: looking for  AI Infrastructure Engineer in Saudi Arabia
+2025-09-24 14:48:11 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Infrastructure Engineer
+2025-09-24 14:48:11 - authapp.utils - utils.py - INFO: looking for  AI Product Manager in Saudi Arabia
+2025-09-24 14:48:20 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Product Manager
+2025-09-24 14:48:20 - authapp.utils - utils.py - INFO: looking for  Data Analytics Engineer in Saudi Arabia
+2025-09-24 14:48:22 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Data Analytics Engineer
+2025-09-24 14:48:22 - authapp.utils - utils.py - INFO: looking for  AI Integration Specialist in Saudi Arabia
+2025-09-24 14:48:25 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Integration Specialist
+2025-09-24 14:48:25 - authapp.utils - utils.py - INFO: looking for  AI Software Developer in Saudi Arabia
+2025-09-24 14:51:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-24 14:51:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-24 14:51:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-24 14:51:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-24 14:51:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-24 14:51:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-24 14:51:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-24 14:51:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-24 14:51:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-24 14:51:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-24 14:54:01 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-24 14:54:01 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-24 14:54:03 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-24 14:54:03 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-24 14:54:07 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-24 14:54:07 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-24 14:54:07 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-24 14:54:07 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-24 14:54:07 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-24 14:54:07 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-24 14:54:07 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-24 14:54:07 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-24 14:54:07 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-24 14:54:07 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-24 14:54:07 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-24 14:54:07 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-24 14:54:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-24 14:54:11 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-24 14:54:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-24 14:54:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-24 14:54:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-24 14:54:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 14:54:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-24 14:54:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-24 14:54:16 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-24 14:54:16 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-24 14:54:16 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 14:54:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-24 14:54:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-24 15:15:43 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-24 15:15:43 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-24 15:15:46 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-24 15:15:46 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-24 15:15:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-24 15:15:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-24 15:15:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-24 15:15:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-24 15:15:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-24 15:15:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-24 15:15:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-24 15:15:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-24 15:15:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-24 15:15:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-24 15:15:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-24 15:15:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-24 15:15:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-24 15:18:29 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-24 15:18:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-24 15:18:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-24 15:18:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-24 15:18:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-24 15:18:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-24 15:18:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-24 15:18:33 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-24 15:18:33 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-24 15:18:33 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-24 15:18:33 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-24 15:18:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-24 15:18:35 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-24 15:21:54 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-24 15:21:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-24 15:21:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-24 15:21:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-24 15:21:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-24 15:21:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-24 15:21:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-24 15:21:58 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-24 15:21:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-24 15:21:58 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-24 15:21:58 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-24 15:21:58 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-24 15:22:00 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-24 15:22:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-24 15:22:38 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-24 15:22:39 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-24 15:22:39 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-24 15:22:39 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-24 15:22:39 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-24 15:22:39 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 15:22:39 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-24 15:22:39 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-24 15:22:39 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-24 15:22:39 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 15:22:39 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-24 15:22:41 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-24 15:26:32 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-24 15:26:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-24 15:26:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-24 15:26:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 15:26:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-24 15:26:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-24 15:26:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-24 15:26:37 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-24 15:26:37 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 15:26:37 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-24 15:26:37 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-24 15:26:37 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-24 15:26:39 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-24 15:30:39 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-24 15:30:43 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-24 15:30:44 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-24 15:30:44 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 15:30:44 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-24 15:30:44 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-24 15:30:44 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-24 15:30:46 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-24 15:30:46 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-24 15:30:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-24 15:30:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-24 15:30:52 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-24 15:30:54 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-24 15:30:54 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-24 15:30:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-24 15:30:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-24 15:31:00 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-24 15:31:00 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-24 15:31:00 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-24 15:31:00 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-24 15:31:00 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-24 15:31:00 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-24 15:31:00 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-24 15:31:00 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-24 15:31:00 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-24 15:31:00 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-24 15:31:00 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-24 15:31:00 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-24 15:31:02 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-24 15:31:04 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-24 15:31:08 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-24 15:31:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-24 15:31:11 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-24 15:31:13 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-24 15:31:17 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-24 15:31:17 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-24 15:31:17 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-24 15:31:17 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-24 15:31:17 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-24 15:31:17 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-24 15:31:17 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-24 15:31:17 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-24 15:31:17 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-24 15:31:17 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-24 15:31:17 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-24 15:31:19 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-24 15:31:21 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-24 15:31:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-24 15:31:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-24 15:31:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-24 15:31:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-24 15:31:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-24 15:31:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-24 15:31:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-24 15:31:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-24 15:31:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-24 15:31:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-24 15:31:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-24 15:31:27 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-24 15:31:29 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-24 15:31:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-24 15:31:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-24 15:31:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-24 15:31:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-24 15:31:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 15:31:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-24 15:31:33 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-24 15:31:33 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-24 15:31:33 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-24 15:31:33 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 15:31:33 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-24 15:31:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-24 15:31:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-24 15:31:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-24 15:31:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-24 15:31:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-24 15:31:34 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-24 15:31:34 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-24 15:31:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-24 15:31:34 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-24 15:31:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-24 15:31:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-24 15:31:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-24 15:31:38 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-24 15:31:38 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-24 15:31:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-24 15:31:44 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-24 15:31:46 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-24 15:31:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-24 15:31:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-24 15:31:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-24 15:31:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-24 15:31:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-24 15:31:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-24 15:31:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-24 15:31:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-24 15:31:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-24 15:31:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-24 15:31:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 15:31:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-24 15:31:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-24 15:31:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-24 15:31:55 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-24 15:31:55 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-24 15:31:59 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-24 15:31:59 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-24 15:31:59 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-24 15:31:59 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-24 15:31:59 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-24 15:31:59 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-24 15:31:59 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 15:31:59 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-24 15:31:59 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-24 15:31:59 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 15:31:59 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-24 15:31:59 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-24 15:32:01 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-24 15:32:03 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-24 15:32:07 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-24 15:32:08 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-24 15:32:08 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-24 15:32:08 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-24 15:32:08 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-24 15:32:08 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 15:32:08 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-24 15:32:08 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-24 15:32:08 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-24 15:32:08 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-24 15:32:08 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 15:32:10 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-24 15:32:10 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-24 15:32:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-24 15:32:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-24 15:32:16 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-24 15:32:18 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-24 15:32:18 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-24 15:32:20 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-24 15:32:20 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-24 15:32:24 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-24 15:32:24 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-24 15:32:24 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-24 15:32:24 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-24 15:32:24 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-24 15:32:24 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-24 15:32:24 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-24 15:32:24 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-24 15:32:24 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-24 15:32:25 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-24 15:32:27 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-24 15:32:27 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-24 15:32:29 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-24 15:32:29 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-24 15:32:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-24 15:32:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-24 15:32:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-24 15:32:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-24 15:32:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-24 15:32:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-24 15:32:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-24 15:32:33 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-24 15:32:33 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-24 15:32:33 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-24 15:32:33 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-24 15:32:33 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-24 15:32:35 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-24 15:32:37 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-24 15:32:41 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-24 15:32:42 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-24 15:32:44 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-24 15:32:46 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-24 15:32:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-24 15:32:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-24 15:32:54 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-24 15:32:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-24 15:32:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-24 15:32:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-24 15:32:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-24 15:32:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-24 15:32:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-24 15:32:58 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-24 15:32:58 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-24 15:32:58 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-24 15:32:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-24 15:32:58 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-24 15:33:00 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-24 15:33:00 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-24 15:33:02 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-24 15:33:02 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-24 15:33:06 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-24 15:33:06 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-25 08:34:51 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-09-25 08:36:02 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Login successful. User credentials are correct
+2025-09-25 09:27:50 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-09-25 09:28:03 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Page.wait_for_timeout: Target page, context or browser has been closed
+2025-09-25 09:28:07 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-09-25 09:28:22 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Login successful. User credentials are correct
+2025-09-25 09:32:49 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-25 09:32:49 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-25 09:32:49 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-25 09:32:49 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-25 09:32:49 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-25 09:32:49 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-25 09:32:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-25 09:32:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-25 09:32:52 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-25 09:32:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-25 09:39:32 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-25 09:39:35 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-25 09:39:39 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-25 09:39:40 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-25 09:39:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-25 09:39:42 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-25 09:39:44 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-25 09:39:44 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-25 09:39:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-25 09:39:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-25 09:39:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-25 09:39:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-25 09:39:52 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-25 09:39:56 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-25 09:40:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-25 09:40:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-25 09:40:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-25 09:40:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-25 09:40:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-25 09:40:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-25 09:40:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-25 09:40:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-25 09:40:50 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-25 09:40:50 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-25 09:45:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-25 09:46:31 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 09:46:33 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 09:46:35 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 09:46:48 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 09:46:49 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 09:47:47 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 09:47:49 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 09:47:50 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 09:48:19 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 09:48:20 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 09:48:22 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 09:57:32 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-25 09:57:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-25 09:57:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-25 09:57:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-25 09:57:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-25 09:57:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-25 09:57:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-25 09:57:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-25 09:57:36 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-25 09:57:36 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-25 09:57:36 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-25 09:57:37 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-25 09:57:39 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-25 09:57:39 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-25 09:57:41 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-25 09:57:41 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-25 09:57:45 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-25 09:57:45 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-25 09:57:45 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-25 09:57:45 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-25 09:57:45 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-25 09:57:45 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-25 09:57:45 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-25 09:57:45 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-25 09:57:45 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-25 09:57:45 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-25 09:57:45 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-25 09:57:45 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-25 09:57:47 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-25 09:57:49 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-25 09:57:53 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-25 09:57:55 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-25 09:57:55 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-25 09:57:57 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-25 09:57:57 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-25 09:58:01 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-25 09:58:01 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-25 09:58:01 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-25 09:58:01 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-25 09:58:01 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-25 09:58:01 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-25 09:58:01 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-25 09:58:01 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-25 09:58:01 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-25 09:58:01 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-25 09:58:01 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-25 09:58:01 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-25 09:58:03 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-25 09:58:03 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-25 09:58:05 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-25 09:58:05 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-25 09:58:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-25 09:58:11 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-25 09:58:14 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-25 09:58:17 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-25 09:58:18 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-25 09:58:20 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-25 09:58:22 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-25 09:58:26 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-25 09:58:28 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-25 09:58:30 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 14 | Payload: {'user_id': 14}
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 14
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-25 09:58:34 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-25 09:58:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-25 09:58:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #2...
+2025-09-25 10:00:19 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:00:21 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:00:23 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:00:39 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:00:40 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:05:20 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:07:08 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-25 10:07:08 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #3...
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_1 with errors
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 13 | Payload: {'user_id': 13}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 7 | Payload: {'user_id': 7}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 13
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 7
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-25 10:07:12 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-25 10:07:15 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-25 10:07:36 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-25 10:07:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-25 10:07:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-25 10:07:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 1 | Payload: {'user_id': 1}
+2025-09-25 10:07:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-25 10:07:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 6 | Payload: {'user_id': 6}
+2025-09-25 10:07:48 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 2 | Payload: {'user_id': 2}
+2025-09-25 10:07:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-09-25 10:07:48 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-25 10:07:49 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-25 10:07:49 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 6
+2025-09-25 10:07:49 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #1...
+2025-09-25 10:07:51 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #2...
+2025-09-25 10:07:53 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user alawdisoft Attempt #3...
+2025-09-25 10:07:57 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for alawdisoft with errors
+2025-09-25 10:07:57 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 15 | Payload: {'user_id': 15}
+2025-09-25 10:07:57 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-25 10:07:57 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 10 | Payload: {'user_id': 10}
+2025-09-25 10:07:57 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-25 10:07:57 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-25 10:07:57 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 15
+2025-09-25 10:07:57 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-25 10:07:57 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-25 10:07:57 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-25 10:07:57 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-09-25 10:07:59 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-25 10:08:01 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-25 10:08:05 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-25 10:08:05 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 18 | Payload: {'user_id': 18}
+2025-09-25 10:08:05 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 17 | Payload: {'user_id': 17}
+2025-09-25 10:08:05 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 12 | Payload: {'user_id': 12}
+2025-09-25 10:08:05 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 9 | Payload: {'user_id': 9}
+2025-09-25 10:08:05 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 5 | Payload: {'user_id': 5}
+2025-09-25 10:08:05 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #1...
+2025-09-25 10:08:05 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 17
+2025-09-25 10:08:05 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 12
+2025-09-25 10:08:05 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 9
+2025-09-25 10:08:05 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 5
+2025-09-25 10:08:07 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #2...
+2025-09-25 10:08:09 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_17 Attempt #3...
+2025-09-25 10:08:13 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Finished job for user_17 with errors
+2025-09-25 10:08:13 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 4 | Payload: {'user_id': 4}
+2025-09-25 10:08:13 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 16 | Payload: {'user_id': 16}
+2025-09-25 10:08:13 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 3 | Payload: {'user_id': 3}
+2025-09-25 10:08:13 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 8 | Payload: {'user_id': 8}
+2025-09-25 10:08:13 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job application process for User ID: 11 | Payload: {'user_id': 11}
+2025-09-25 10:08:13 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-09-25 10:08:13 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 16
+2025-09-25 10:08:13 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 8
+2025-09-25 10:08:13 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-09-25 10:08:13 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 11
+2025-09-25 10:10:08 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:13:37 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:14:12 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:14:13 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:14:14 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:14:15 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:14:17 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:14:17 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:14:19 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:14:20 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:15:39 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:15:41 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:15:42 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:15:50 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:15:52 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:15:53 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:18:35 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:18:36 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:18:37 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:26:42 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:26:43 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:26:44 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 10:35:16 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 11:03:03 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 11:03:05 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 11:03:06 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 11:10:44 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 11:10:45 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 11:10:46 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 11:10:48 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 11:30:12 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 11:30:14 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 11:30:15 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 11:30:17 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 11:30:18 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 11:30:19 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:39:29 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:39:32 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:39:34 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:39:36 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:39:37 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:39:39 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:40:18 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:40:20 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:40:22 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:40:24 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:40:25 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:40:28 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:43:54 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:43:56 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:43:58 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:44:00 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:44:01 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:44:02 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:57:23 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:57:25 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:57:27 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:57:28 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:57:30 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 12:57:31 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 13:05:39 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 13:05:41 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 13:05:42 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 13:05:43 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-09-25 13:05:45 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences

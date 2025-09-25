@@ -2429,16 +2429,15 @@ class UserPlansSubscribingView(APIView):
         user = request.user
 
         # Get the active plan
-        try:
-            active_plan = UserPlans.objects.filter(user=user, is_active=True).first()
-        except UserPlans.DoesNotExist:
+        active_plan = UserPlans.objects.filter(user=user, is_active=True).first()
+        if not active_plan or not active_plan.plan:
             return build_response(
                 message="No active plan found for the user",
                 status=False,
                 status_code=404,
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
-
+        
         # Prepare response
         response_data = {
             "user_id": user.id,
