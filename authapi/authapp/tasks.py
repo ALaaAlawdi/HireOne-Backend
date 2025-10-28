@@ -119,6 +119,7 @@ def run_single_scraper():
         task_lock.release()
         print("✅ Global task lock released. Task complete.")
 
+
 @shared_task
 def reset_user_apply_turns():
     """Reset the remaining turns for all users every 24 hours."""
@@ -136,6 +137,7 @@ def report_frequency():
     Check reporting frequency for each user and send report email
     if the threshold since last delivery has passed.
     """
+    
     now = timezone.now()
     users = User.objects.all()
 

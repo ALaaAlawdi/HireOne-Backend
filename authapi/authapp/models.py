@@ -8,11 +8,14 @@ class PlanNames(Enum):
     STANDARD = 'Standard'
     PREMIUM = 'Premium'
     
-class DurationChoices(models.TextChoices):
-    MONTHLY = '1M', '1 Month'
-    QUARTERLY = '3M', '3 Months'
-    YEARLY = '12M', '12 Months'
+class LocationFilterChoices(models.TextChoices):
+    ALL = "all", "All Locations"
+    SELECTED = "selected", "Selected Locations"
 
+
+class DurationChoices(models.TextChoices):
+    DAILY = '1D', '1 Day'
+    MONTHLY = '1M', '1 Month'
 
 ANSWER_MODE = (
         ("ai", "AI"),
@@ -32,7 +35,7 @@ class Plans(models.Model):
     name = models.TextField(max_length=100)
     description = models.TextField()
     price = models.DecimalField(max_digits=8 , decimal_places=2)
-    duration = models.CharField(max_length=3 , choices=DurationChoices.choices)
+    duration = models.CharField(max_length=20 , choices=DurationChoices.choices)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -64,6 +67,7 @@ class UserPreferences(models.Model):
     headline = models.TextField(null=True, blank=True)
     cover_letter = models.TextField(null=True, blank=True)
     summary = models.TextField(null=True, blank=True)
+    location_filter = models.CharField(max_length=20 , choices=LocationFilterChoices.choices , default=LocationFilterChoices.ALL)
     
 
 class UserDetails(models.Model):
@@ -89,9 +93,9 @@ class UserExperience(models.Model):
 
 class UserProjects(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
-    name = models.CharField(max_length=255)
-    description = models.CharField(max_length=255, null=True, blank=True)
-    link = models.CharField(max_length=255, null=True, blank=True)
+    name = models.CharField(max_length=500)
+    description = models.CharField(max_length=1000, null=True, blank=True)
+    link = models.CharField(max_length=500, null=True, blank=True)
     start_date = models.CharField(max_length=255, null=True, blank=True)
     end_date = models.CharField(max_length=255, null=True, blank=True)
 
@@ -129,6 +133,7 @@ class UserJobs(models.Model):
     status = models.CharField(max_length=20, choices=JobStatus.choices, default=JobStatus.NOT_APPLIED,)
     apply_url = models.CharField(max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
     is_easy_apply = models.BooleanField()
 
 class ReportingFrequency(models.TextChoices):

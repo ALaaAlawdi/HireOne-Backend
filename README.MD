@@ -85,10 +85,12 @@ python manage.py runserver
 
 ### Celery Worker & Beat
 
+
 ```sh
-celery -A authapi worker --loglevel=info --pool=solo
 celery -A authapi beat --loglevel=info
+celery -A authapi worker --loglevel=info --pool=solo
 ```
+
 
 ### Database Access
 
@@ -96,6 +98,7 @@ celery -A authapi beat --loglevel=info
   ```sh
   psql -h localhost -U postgres -d postgres
   ```
+
 - Or via Docker:
   ```sh
   docker exec -it my_postgres psql -U postgres -d postgres
@@ -114,6 +117,7 @@ See [authapi/authapp/urls.py](authapi/authapp/urls.py) for a full list. Common e
 - `/api/jobs/easyapply/` – Easy apply jobs
 - `/api/jobs/noteasyapply/` – Non-easy apply jobs
 - `/api/report/` – Generate user report
+
 
 ## Frontend
 

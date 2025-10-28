@@ -146,6 +146,12 @@ promptAnswerCv = f"""
     If question is ambiguous: provide the most likely interpretation
     If CV quality is poor: work with available information and make reasonable assumptions
 
+    Add a small step to convert the joining date format before writing it into the form. If the chatbot returns a date like:
+        2025-02-01
+        convert it into:
+        02/01/2025
+        because LinkedIn forms require the format mm/dd/yyyy.
+
 
     Example Interactions
     Q: What is your email address?
@@ -307,6 +313,16 @@ promptAIPrediction = """
     Any relocation preferences stated
     Visa/work authorization status if mentioned
     - Otherwise, default to "Yes"
+
+    Add a small step to convert the joining date format before writing it into the form. If the chatbot returns a date like:
+        2025-02-01
+        convert it into:
+        02/01/2025
+        because LinkedIn forms require the format mm/dd/yyyy.
+
+        
+    for Fields "Achievements" and "Problem Example" fields require plain text sentences for this two Avoid special characters, emojis, or very short phrases and 
+    Each field should contain at least one full sentence (10 to 15+ chars).
 
     Decision Logic:
     If CV shows current residence in or near the location: "Yes"
@@ -661,7 +677,7 @@ def build_prompt_user_preferences(
     Now the total experience is to be calaculated by adding the total jobs user has accomplished
     User Experience
     You also have to keep the user projects in mind and write job titles to search accordingly
-    Here are some of users projects Generate only five job tiltes 
+    Here are some of users projects Generate only Ten job tiltes 
 
     Based on this information, generate a JSON object with the following fields:
     - job_locations: only Saudi Arabia add.

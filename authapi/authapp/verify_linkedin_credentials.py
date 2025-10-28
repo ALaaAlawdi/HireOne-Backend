@@ -26,6 +26,7 @@ def test_linkedin_credentials(email, password):
             submit_btn.hover()
             page.wait_for_timeout(random.randint(200, 800))
             submit_btn.click()
+            
 
             page.wait_for_timeout(timeout=5000)
 

@@ -29,7 +29,7 @@ from .utils import (
 from .report_service import prepare_job_report_data , generate_report_html, send_login_error_email, get_user_preferences_form_html
 
 
-from .models import UserFiles, UserPreferences
+from .models import UserFiles, UserPreferences , LocationFilterChoices, PlanNames, DurationChoices
 import re
 from django.conf import settings
 from django.core.mail import EmailMessage
@@ -828,6 +828,15 @@ class UserPreferencesView(APIView):
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
+        
+        job_titles = data.get("job_titles")
+        if isinstance(job_titles, list) and len(job_titles) > 20:
+            return build_response(
+                message="You can only add up to 20 job titles.",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
 
         try:
             UserPreferences.objects.update_or_create(
@@ -835,10 +844,11 @@ class UserPreferencesView(APIView):
                 defaults={
                     "job_locations": data.get("job_locations"),
                     "job_titles": data.get("job_titles"),
+                    "location_filter": data.get("location_filter"),
+
                 },
             )
 
-            
             return build_response(
                     message="Preferences successfully saved",
                     status=True,
@@ -869,9 +879,11 @@ class UserPreferencesView(APIView):
         data = {
             "job_locations": preferences.job_locations,
             "job_titles": preferences.job_titles,
-            "headline": preferences.headline,
-            "cover_letter": preferences.cover_letter,
-            "summary": preferences.summary,
+
+            # "headline": preferences.headline,
+            # "cover_letter": preferences.cover_letter,
+            # "summary": preferences.summary,
+            "location_filter": preferences.location_filter,
            
         }
 
@@ -1149,9 +1161,10 @@ class UpdateUserPrefrencesFromWebView(APIView):
         
         job_locations = data.get("job_locations", None)
         job_titles = data.get("job_titles", None)
-        headlines = data.get("headline", None)
-        summary = data.get("summary", None)
-        cover_letter = data.get("cover_letter", None)
+        location_filter = request.data.get("location_filter", "all")
+        # headlines = data.get("headline", None)
+        # summary = data.get("summary", None)
+        # cover_letter = data.get("cover_letter", None)
        
 
         if not job_locations:
@@ -1177,21 +1190,24 @@ class UpdateUserPrefrencesFromWebView(APIView):
             preferences = UserPreferences.objects.get(user_id=user)
             preferences.job_locations = job_locations
             preferences.job_titles = job_titles
+            preferences.location_filter = location_filter
+
+            preferences.save()
             
         except UserPreferences.DoesNotExist:
             preferences = UserPreferences.objects.create(
                 user_id=user,
                 job_locations=job_locations,
                 job_titles=job_titles,
-                
+                location_filter=location_filter
             )
 
        
-        preferences.headline = headlines if headlines else preferences.headline
-        preferences.summary = summary if summary else preferences.summary
-        preferences.cover_letter = (
-            cover_letter if cover_letter else preferences.cover_letter
-        )
+        # preferences.headline = headlines if headlines else preferences.headline
+        # preferences.summary = summary if summary else preferences.summary
+        # preferences.cover_letter = (
+        #     cover_letter if cover_letter else preferences.cover_letter
+        # )
         
         preferences.save()
 
@@ -1223,15 +1239,16 @@ class UpdateUserPrefrencesFromWebView(APIView):
                 status_code=404,
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
-
+        
         data = {
             "job_locations": preferences.job_locations,
             "job_titles": preferences.job_titles,
-            "headline": preferences.headline,
-            "summary": preferences.summary,
-            "cover_letter": preferences.cover_letter, 
+            "location_filter": preferences.location_filter,
+            # "headline": preferences.headline,
+            # "summary": preferences.summary,
+            # "cover_letter": preferences.cover_letter, 
         }
-
+        
         return build_response(
             message="User Preferences retrieved successfully",
             status=True,
@@ -1627,7 +1644,29 @@ class UserJobsView(APIView):
             )
         
         try:
-            jobs = UserJobs.objects.filter(user_id=user).order_by("-id")
+            jobs_qs = UserJobs.objects.filter(user_id=user).order_by("-id")
+            user_prefs = UserPreferences.objects.filter(user_id_id=user.id).first()
+                
+            if user_prefs and user_prefs.job_locations:
+                    locations = user_prefs.job_locations
+                    if isinstance(locations, str):
+                        try:
+                            locations = json.loads(locations)
+                        except Exception:
+                            locations = [locations]
+                    
+
+                    q_obj = Q()
+                    for loc in locations:
+                        if isinstance(loc, str) and loc.strip():
+                            q_obj |= Q(location__icontains=loc)
+
+
+                    if q_obj.children:
+                        jobs_qs = jobs_qs.filter(q_obj)
+                    else:
+                        jobs_qs = jobs_qs.none()
+
         except UserJobs.DoesNotExist:
             return build_response(
                 message="List of jobs not found",
@@ -1636,8 +1675,9 @@ class UserJobsView(APIView):
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
 
+        
         job_list = []
-        for job in jobs:
+        for job in jobs_qs:
             job_list.append(
                 {
                     "id": job.id,
@@ -1671,6 +1711,7 @@ class UserJobsView(APIView):
         job_id = data.get("job_id")
         new_status = data.get("status")
         user_id = data.get("user_id")
+    
 
         if not user_id:
             return build_response(
@@ -1699,6 +1740,7 @@ class UserJobsView(APIView):
             )
         
         job.status = new_status
+        job.updated_at = timezone.now()
         job.save()
 
         return build_response(
@@ -2198,6 +2240,8 @@ class AddPlanView(APIView):
         name = request.data.get("name")
         description = request.data.get("description")
         price = request.data.get("price")
+        duration = request.data.get("duration")
+        
       
         if not name or not description or price is None:
             return build_response(
@@ -2206,18 +2250,32 @@ class AddPlanView(APIView):
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
+        
+        valid_durations = [choice[0] for choice in DurationChoices.choices]
+
+        if duration not in valid_durations:
+            return build_response(
+                message=f"Invalid duration. Use one of: {valid_durations}",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
 
         try:
             plan = Plans.objects.create(
                 name=name,
                 description=description,
                 price=price,
+                duration=duration
             )
 
             response_data = {
                 "name": plan.name,
                 "description": plan.description,
                 "price": str(plan.price),
+                "duration": plan.duration,
+
             }
 
             return build_response(
@@ -2255,6 +2313,7 @@ class AddPlanView(APIView):
                     "name": pl.name,
                     "description": pl.description,
                     "price": pl.price,
+                    "duration": pl.duration,
                     
                 }
                 for pl in plan
@@ -2312,7 +2371,7 @@ class AddPlanView(APIView):
 class UserPlansSubscribingView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
-    from .models import PlanNames
+    
 
     def post(self, request):
         """
@@ -2352,9 +2411,28 @@ class UserPlansSubscribingView(APIView):
                 status_code=404,
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
+        
+        if plan.name.lower() == PlanNames.BASIC.value.lower():
+            used_free_before = UserPlans.objects.filter(
+                user=user, plan__name__iexact=PlanNames.BASIC.value
+            ).exists()
+
+            if used_free_before:
+                return build_response(
+                    message="You have already used the free plan once.",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+        
+        if plan.name.lower() == PlanNames.BASIC.value.lower():
+            duration = timedelta(days=1)
+        else:
+            duration = timedelta(days=30)
+
         # User is going to Upgrade
         if user_plans:
-            if user_plans.plan.name == self.PlanNames.PREMIUM.value:
+            if user_plans.plan.name == PlanNames.PREMIUM.value:
                 return build_response(
                     message="You are already on the highest plan",
                     status=False,
@@ -2364,9 +2442,9 @@ class UserPlansSubscribingView(APIView):
             # Prevent Downgrade or same plan subscription
             current_plan = user_plans.plan
             plan_order = {
-                self.PlanNames.BASIC.value: 1,
-                self.PlanNames.STANDARD.value: 2,
-                self.PlanNames.PREMIUM.value: 3,
+                PlanNames.BASIC.value: 1,
+                PlanNames.STANDARD.value: 2,
+                PlanNames.PREMIUM.value: 3,
             }
 
             current_order = plan_order[user_plans.plan.name]
@@ -2379,11 +2457,13 @@ class UserPlansSubscribingView(APIView):
                     status_code=400,
                     http_status_code=status.HTTP_400_BAD_REQUEST,
                 )
+            
             # Upgrade User's plan
             user_plans.plan = plan
 
             user_plans.start_date = timezone.now()
-            user_plans.end_date = timezone.now() + timedelta(days=30)
+            
+            user_plans.end_date = timezone.now() + duration
             user_plans.is_active = True
             user_plans.is_cancelled = False  # Reset cancellation on upgrade
             user_plans.save()
@@ -2395,7 +2475,7 @@ class UserPlansSubscribingView(APIView):
                 user=user,
                 plan=plan,
                 start_date=timezone.now(),
-                end_date=timezone.now() + timedelta(days=30),
+                end_date=timezone.now() + duration ,
                 is_active=True,
                 is_cancelled=False,
             )
@@ -2630,7 +2710,7 @@ class UserAnalayticsView(APIView):
         page = int(request.data.get("page", 1))
         page_size = int(request.data.get("page_size", 10))
         filter_jobs = str(request.data.get("filter_jobs", "total_jobs"))
-        filter_location = str(request.data.get("filter_location", "all"))
+        # filter_location = str(request.data.get("filter_location", "all"))
 
         if period not in {"all", "daily", "weekly", "monthly"}:
             return build_response(
@@ -2639,12 +2719,23 @@ class UserAnalayticsView(APIView):
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
-
+        
+        # get the filter location from the perference 
+        
         try:
-            
-            qs = UserJobs.objects.filter(user_id=user.id)  # ensure you use .id not instance
+            user_prefs = UserPreferences.objects.filter(user_id=user.id).first()
 
-            if filter_location == "selected":
+            # Default to "all" if no preference exists
+            filter_location = (
+                user_prefs.location_filter
+                if user_prefs and user_prefs.location_filter
+                else "all"
+            )
+            
+            print(filter_location)
+            qs = UserJobs.objects.filter(user_id=user.id)  # ensure you use .id not instance
+            
+            if filter_location == LocationFilterChoices.SELECTED.value : # "selected":
                 
                 user_prefs = UserPreferences.objects.filter(user_id_id=user.id).first()
                 
@@ -2669,13 +2760,13 @@ class UserAnalayticsView(APIView):
             
             now = timezone.now()
             if period == "daily":
-                qs = qs.filter(created_at__date=now.date())
+                qs = qs.filter(updated_at__date=now.date())
             elif period == "weekly":
                 start_of_week = now - timedelta(days=7)
-                qs = qs.filter(created_at__gte=start_of_week)
+                qs = qs.filter(updated_at__gte=start_of_week)
             elif period == "monthly":
                 start_of_month = now.replace(day=1)
-                qs = qs.filter(created_at__gte=start_of_month)
+                qs = qs.filter(updated_at__gte=start_of_month)
             
             
             total_jobs = qs.count()
@@ -2820,9 +2911,119 @@ class UserAccountStatusView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
+from incogniton import IncognitonClient
+import asyncio
 
+class CreateWebProfileView(APIView):
 
+    def post(self, request):
+        # name_profile = request.data.get("name_profile")
 
+        client = IncognitonClient()
 
+        try:
+            async def create_profile():
+                return await client.profile.add({
+                    "profileData": {               # 👈 wrap your details here
+                        "profile_name": "New Profile",
+                        "platform": "windows",
+                        "userAgent": "Mozilla/5.0"
+                    }
+                })
 
+            response = asyncio.run(create_profile())
 
+            return build_response(
+                message="Profile created successfully",
+                status=True,
+                status_code=200,
+                response=response,
+                http_status_code=status.HTTP_200_OK
+            )
+        except Exception as e:
+            print("Exception in CreateWebProfileView:", e)
+            return build_response(
+                message=f"Exception occurred: {e}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+        
+    def get(self, request):
+        # we recive profile id as parametrs 
+        profile_id = request.query_params.get("profile_id", None)
+
+        client = IncognitonClient()
+        print(profile_id)
+        if not profile_id:
+            return build_response(
+                message="profile_id is required as query parameter",
+                status=False,
+                status_code=400,
+
+                http_status_code=status.HTTP_400_BAD_REQUEST
+            )
+        
+
+        # get profile details
+        try:
+            async def get_profile():
+                return await client.profile.get(
+                 profile_id
+                )
+
+            response = asyncio.run(get_profile())
+
+            return build_response(
+                message="Profile details fetched successfully",
+                status=True,
+                status_code=200,
+                response=response,
+                http_status_code=status.HTTP_200_OK
+            )
+        except Exception as e: 
+            return build_response(
+                message=f"Exception occurred: {e}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+            
+
+class StartProfileView(APIView):
+
+    def post(self, request):
+        profile_id = request.data.get("profile_id", None)
+
+        client = IncognitonClient()
+
+        if not profile_id:
+            return build_response(
+                message="profile_id is required in body",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST
+            ) 
+        
+        try:
+            async def start_profile():
+                return await client.profile.launch(
+                   profile_id
+                )
+            response = asyncio.run(start_profile())
+            
+            return build_response(
+                message="Profile started successfully",
+                status=True,
+                status_code=200,
+                response=response,
+                http_status_code=status.HTTP_200_OK
+            ) 
+        
+        except Exception as e:
+            return build_response(
+                message=f"Exception occurred: {e}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )

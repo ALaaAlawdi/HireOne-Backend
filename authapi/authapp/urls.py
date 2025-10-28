@@ -97,7 +97,11 @@ urlpatterns = [
         "account-status/",
         UserAccountStatusView.as_view(),
         name="Account Status"
-    )
+    ),
+    path(
+        "create-webprofile/", CreateWebProfileView.as_view(), name="create-webprofile"),
+    path( "start-web-browser/", StartProfileView.as_view(), name="start-web-browser"
+    ),
 
     
 ]+ static( settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
