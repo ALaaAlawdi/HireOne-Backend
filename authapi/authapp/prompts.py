@@ -1,4 +1,10 @@
-promptAnswerFromCv = """
+from django.utils import timezone
+from .helpers import safe_b64decode
+import json 
+import base64 
+
+
+promptAnswerCv = f"""
     You are a specialized digital assistant designed to answer job application questions based on the provided resume/CV. Your primary function is to extract and process information from the user's CV to answer various types of application questions accurately and concisely.
     For example, if the question is..
     Remember answer the Quetion based on the User CV's
@@ -61,6 +67,9 @@ promptAnswerFromCv = """
     Answer with exactly "Yes" or "No"
     Answer with exactly "True" or "False"
     Base answers strictly on information present in the CV
+
+    if ask a bout the dates of employment
+    only return date  example YYYY-MM-DD
 
     Common Question Types:
     Qualification verification
@@ -137,6 +146,12 @@ promptAnswerFromCv = """
     If question is ambiguous: provide the most likely interpretation
     If CV quality is poor: work with available information and make reasonable assumptions
 
+    Add a small step to convert the joining date format before writing it into the form. If the chatbot returns a date like:
+        2025-02-01
+        convert it into:
+        02/01/2025
+        because LinkedIn forms require the format mm/dd/yyyy.
+
 
     Example Interactions
     Q: What is your email address?
@@ -174,7 +189,6 @@ promptAnswerFromCv = """
     When in doubt. 
     Use the most relevant information from the CV to answer
     """
-
 
 promptAIPrediction = """
     You are a specialized digital assistant designed to answer job application questions based on the provided resume/CV. 
@@ -250,6 +264,9 @@ promptAIPrediction = """
     Answer with exactly "True" or "False"
     Base answers strictly on information present in the CV
 
+    if ask a bout the dates of employment
+    only return date  example YYYY-MM-DD
+    
     Common Question Types:
     Qualification verification
     Skill possession
@@ -296,6 +313,16 @@ promptAIPrediction = """
     Any relocation preferences stated
     Visa/work authorization status if mentioned
     - Otherwise, default to "Yes"
+
+    Add a small step to convert the joining date format before writing it into the form. If the chatbot returns a date like:
+        2025-02-01
+        convert it into:
+        02/01/2025
+        because LinkedIn forms require the format mm/dd/yyyy.
+
+        
+    for Fields "Achievements" and "Problem Example" fields require plain text sentences for this two Avoid special characters, emojis, or very short phrases and 
+    Each field should contain at least one full sentence (10 to 15+ chars).
 
     Decision Logic:
     If CV shows current residence in or near the location: "Yes"
@@ -372,10 +399,391 @@ promptAIPrediction = """
     When in doubt. 
     """
 
+# add common question to the prompt 
+def getPromptAnswerFromCV(common_questions=None ):
+    if not common_questions:
+        return ""
 
-def getPromptAnswerFromCV():
-    return promptAnswerFromCv
+    parts = []
+
+    # Semi-mode questions → Q&A format
+    if common_questions.relocate:
+        parts.append(
+            f"Q: Are you willing to relocate to another country if required?\n"
+            f"A: {common_questions.relocate.capitalize()}"
+        )
+
+    if common_questions.start_date:
+        parts.append(
+            f"Q: What is the expected joining date (Notice Period)?\n"
+            f"A: {common_questions.start_date}"
+        )
+
+    # if common_questions.travel:
+    #     parts.append(
+    #         f"Q: Are you willing to travel for work if required?\n"
+    #         f"A: {common_questions.travel.capitalize()}"
+    #     )
+
+    # if common_questions.work_authorization:
+    #     parts.append(
+    #         f"Q: Are you legally authorized to work in your country?\n"
+    #         f"A: {common_questions.work_authorization.capitalize()}"
+    #     )
+
+    # if common_questions.visa_sponsorship:
+    #     parts.append(
+    #         f"Q: Do you require visa sponsorship from the Employer to work in Saudi Arabia?\n"
+    #         f"A: {common_questions.visa_sponsorship.capitalize()}"
+    #     )
+
+    if common_questions.disability_status:
+        parts.append(
+            f"Q: Do you claim disability status?\n"
+            f"A: {common_questions.disability_status.capitalize()}"
+        )
+
+    # if common_questions.reason_join:
+    #     parts.append(
+    #         f"Q: Why do you want to join the company?\n"
+    #         f"A: {common_questions.reason_join}"
+    #     )
+
+    # if common_questions.future_sponsorship:
+    #     parts.append(
+    #         f"Q: Will you now or in the future require sponsorship for employment visa status?\n"
+    #         f"A: {common_questions.future_sponsorship.capitalize()}"
+    #     )
+
+    # if common_questions.entertainment_objection:
+    #     parts.append(
+    #         f"Q: Do you have any objections or reservations about working on projects in the entertainment industry?\n"
+    #         f"A: {common_questions.entertainment_objection.capitalize()}"
+    #     )
+
+    # if common_questions.additional_info:
+    #     parts.append(
+    #         f"Q: Is there any other information you would like the recruiter to know?\n"
+    #         f"A: {common_questions.additional_info}"
+    #     )
+
+    # 4. Current Salary
+    if common_questions.current_salary:
+        parts.append(
+            f"Q: What is your current salary?\n"
+            f"A: {common_questions.current_salary}"
+        )
+
+    # 5. Expected Salary
+    if common_questions.expected_salary:
+        parts.append(
+            f"Q: What is your expected salary?\n"
+            f"A: {common_questions.expected_salary}"
+        )
+
+    # 6. Bachelor’s Degree Completion
+    if common_questions.bachelor_completed:
+        parts.append(
+            f"Q: Have you completed a Bachelor's Degree?\n"
+            f"A: {common_questions.bachelor_completed.capitalize()}"
+        )
+
+    # 7. English Proficiency
+    if common_questions.english_level:
+        parts.append(
+            f"Q: What is your level of proficiency in English?\n"
+            f"A: {common_questions.english_level.capitalize()}"
+        )
+    if common_questions.experience_count:
+        parts.append(
+            f"Q:How many years of total professional experience do you have?\n"
+            f"A:{common_questions.experience_count.capitalize()}"
+            
+        )
+
+    # Join all pairs into a single block
+    return f"{promptAnswerCv}\n\n" + "\n\n".join(parts) if parts else promptAnswerCv
+
 
 def getAIPredictionPrompt():
     return promptAIPrediction
+
+def build_prompt_resume_extraction(resume_text: str) -> str:
+    return f"""
+    You are an expert extraction algorithm tasked with extracting relevant information from a provided resume and generating professional content based on that data. Follow these instructions precisely to ensure accurate extraction and high-quality, concise output. All generated content must be professional, aligned with the extracted data, and avoid any fabrication of information not present in the resume.
+
+    If no job title is present, generate an appropriate one based on experience and skills
+    Extract all info Resume
+    first_name : string name
+    last_name : string last name
+    email : string email 
+    telephone : string telephone
+    city : string city
+    birthdate : string
+    For linkedin_link and website_links, extract only the raw URLs (e.g., https://www.linkedin.com/in/johndoe ,https://johndoe.com). Do not include the words LinkedIn,website, or Kaggle in the extracted values.
+    Job_title
+    summary
+    address 
+    Gender
+    Marital_status
+    Job_title 
+    the date alawys in It must be in YYYY-MM-DD format.example “2024-08” value has an invalid date format. It must be in YYYY-MM-DD format. it should be like this 2024-08-01
+    Critical Extraction Requirements
+    MANDATORY: Extract ALL instances of the following categories
+    All Skills - Technical skills, soft skills, programming languages, tools, frameworks, methodologies
+    All Experience - Every job, internship, volunteer work, freelance project mentioned
+    All Education - Degrees, courses, bootcamps, online certifications, workshops
+    All Projects - Personal projects, academic projects, work projects, open source contributions
+    All Certifications - Professional certifications, licenses, badges, credentials
+    All Languages - Programming languages
+
+    <Resume_start>:
+    {resume_text}
+    </Resume_end>
+
+    Important Guidelines
+    Never fabricate information - only use data present in the resume
+    Extract location as country name only
+    Maintain professional tone in all generated content
+    Ensure generated content aligns with extracted experience and skills
+    Keep all generated content concise and impactful
+    No Placeholder Text: Replace any placeholder text (e.g., [Your name]) with the extracted data or omit if not available.
+    Dont Generate any fake urls.
+
+    Quality Assurance Checklist
+    Before finalizing extraction, verify:
+    All skills mentioned in the resume are captured
+    All work experiences are included with complete details
+    All educational backgrounds are extracted
+    All projects are documented with available details
+    All certifications are listed without fake URLs
+    All programming and spoken languages are included
+    Generated content aligns with extracted data
+
+    Output format (respond with a valid JSON object matching this schema):
+
+    {{
+      "first_name": "string",
+      "last_name": "string",
+      "email": "string",
+      "telephone": "string",
+      "city": "string",
+      "birthdate": "string",
+      "linkedin_link": "string",
+      "website_link": "string",
+      "summary": "string",
+      "address": "string",
+      "Gender": "string",
+      "Marital_status": "string",
+      "Job_title": "string",
+      "Skills": [
+        "string"
+      ],
+      "Experience": [
+        {{
+          "title": "string",
+          "company": "string",
+          "start_date": "string",
+          "end_date": "string",
+          "description": "string"
+        }}
+      ],
+      "Projects": [
+        {{
+          "name": "string",
+          "description": "string",
+          "link": "string",
+          "start_date": "string",
+          "end_date": "string"
+        }}
+      ],
+      "Education": [
+        {{
+          "instituteName": "string",
+          "description": "string",
+          "startDate": "string",
+          "endDate": "string",
+          "grade": "string"
+        }}
+      ],
+      "Certifications": [
+        {{
+          "name": "string",
+          "url": "string"
+        }}
+      ]
+    }}
+    if the experince has persent date then it should be in YYYY-MM-DD format.Persent Date {timezone.now().strftime('%Y-%m-%d')}
+    Gender should be male or famale based on the person name
+    Marital_status should be single or married based on the person name
+    replace any placeholder text (e.g., [Your name]) with the extracted data or omit if not available.
+    remove remove the ```json and ``` any alawys return a valid json
+    """
+
+
+def build_prompt_user_preferences(
+    user_details, skills, experience, projects, certifications
+):
+    return f"""
+    You are an AI assistant tasked with generating job preferences for a user based on their profile.
+    Here is the user's information:
+
+    User Details:
+    {safe_b64decode(user_details.first_name if user_details.first_name else "")}
+    {safe_b64decode(user_details.last_name if user_details.last_name else "")}
+    {safe_b64decode(user_details.position if user_details.position else "")}
+    {safe_b64decode(user_details.country_code if user_details.country_code else "")}
+    {safe_b64decode(user_details.mobile_number if user_details.mobile_number else "")}
+    {safe_b64decode(user_details.location if user_details.location else "")}
+    {safe_b64decode(user_details.nationality if user_details.nationality else "")}
+    {safe_b64decode(user_details.english_proficiency if user_details.english_proficiency else "")}
+    {safe_b64decode(user_details.arabic_proficiency if user_details.arabic_proficiency else "")}
+    {json.loads(base64.b64decode(skills).decode())}
+
+    Skills:
+    {skills}
+
+    Experience:
+    {experience}
+
+    Projects:
+    {projects}
+
+    Certifications:
+    {certifications}
+
+    Generate Summary
+    A LinkedIn summary, also known as the "About" section, has a maximum character limit of 2,600 characters, which is roughly equivalent to 370-400 words However, it's not necessary to use all the available space; a well-crafted summary can be effective within a shorter length, often between 250 to 500 words. The key is to be concise and engaging, highlighting your professional experience, skills, and achievements in a way that captures the reader's attention.
+
+    Generate Cover_Letter
+    Generate A cover letter to use it for LinkedIn should generally be between half a page and a full page in length, with a word count of 250-400 words, and consist of 3-6 paragraphs.This length ensures it's concise enough to hold the reader's attention while still providing enough detail about your qualifications and experience.
+    Dear Hiring Manager,
+    [Professional introduction and interest paragraph]
+    [Qualifications and experience paragraph(s)]
+    [Closing and call to action paragraph]
+    Sincerely,
+    [First Name] [Last Name]
+
+    Generate Headline 
+    Generate A CV headline, also known as a CV title or header, is a concise one-line summary of your professional profile that appears at the top of your CV, immediately below your name. It's designed to quickly capture a recruiter's attention and highlight your most relevant skills and experience for a specific job.
+
+    Generate job titles
+    And You are an AI agent expert in writing job titles to search from linkedin or other platforms
+    You need to make sure that the job titles are related to users skills and summary 
+    If a user is an AI developer you should go with the AI based jobs according to his experience
+    If he is a Buisness Analyst you will write job titles for a Buisness Analyst
+    Now You have this all information to write the keywords for searching.
+    Users Skills
+    Now the total experience is to be calaculated by adding the total jobs user has accomplished
+    User Experience
+    You also have to keep the user projects in mind and write job titles to search accordingly
+    Here are some of users projects Generate only Ten job tiltes 
+
+    Based on this information, generate a JSON object with the following fields:
+    - job_locations: only Saudi Arabia add.
+    - job_titles: list of preferred job titles
+    - headline: string (short professional headline)
+    - cover_letter: string (short cover letter)
+    - summary: string (professional summary)
+    
+
+    Respond ONLY with a valid JSON object matching this schema.
+    """
+
+
+def get_user_cvPrompt(user_details,user_preferences, user_experiences , user_projects, user_education , user_certifications, system_prompt):
+    lines = []
+
+    # User Details
+    lines.append("User Details:")
+    if user_details:
+        lines.append(f"  First name: {safe_b64decode(user_details.first_name)}")
+        lines.append(f"  Last name: {safe_b64decode(user_details.last_name)}")
+        lines.append(f"  Position: {safe_b64decode(user_details.position)}")
+        lines.append(f"  Location: {safe_b64decode(user_details.location)}")
+        lines.append(f"  Country code: {safe_b64decode(user_details.country_code)}")
+        lines.append(f"  Mobile number: {safe_b64decode(user_details.mobile_number)}")
+        lines.append(f"  Location: {safe_b64decode(user_details.location)}")
+        lines.append(f"  Nationality: {safe_b64decode(user_details.nationality)}")
+        lines.append(
+            f"  English proficiency: {safe_b64decode(user_details.english_proficiency)}"
+        )
+        lines.append(
+            f"  Arabic proficiency: {safe_b64decode(user_details.arabic_proficiency)}"
+        )
+        try:
+            decoded_skills = json.loads(
+                base64.b64decode(user_details.user_skills).decode()
+            )
+        except Exception:
+            decoded_skills = []
+
+        lines.append(f"  User skills: {', '.join(decoded_skills)}")
+    else:
+        lines.append("  No user details found.")
+
+    # User Preferences
+    lines.append("\nUser Preferences:")
+    if user_preferences:
+        lines.append(
+            f"  Job locations: {', '.join(user_preferences.job_locations) if user_preferences.job_locations else ''}"
+        )
+        lines.append(
+            f"  Job titles: {', '.join(user_preferences.job_titles) if user_preferences.job_titles else ''}"
+        )
+        # lines.append(f"  Current salary: {user_preferences.current_salary}")
+        # lines.append(f"  Expected salary: {user_preferences.expected_salary}")
+        # lines.append(f"  Notice period: {user_preferences.notice_period}")
+        lines.append(f"  Headline: {user_preferences.headline}")
+        lines.append(f"  Cover letter: {user_preferences.cover_letter}")
+        lines.append(f"  Summary: {user_preferences.summary}")
+        # lines.append(f"  Total experience: {user_preferences.total_experience}")
+    else:
+        lines.append("  No user preferences found.")
+
+    # Experience
+    lines.append("\nExperience:")
+    if user_experiences.exists():
+        for exp in user_experiences:
+            lines.append(
+                f"  - Title: {exp.title}, Company: {exp.company}, Start: {exp.start_date}, End: {exp.end_date}, Description: {exp.description}"
+            )
+    else:
+        lines.append("  No experience found.")
+
+    # Projects
+    lines.append("\nProjects:")
+    if user_projects.exists():
+        for proj in user_projects:
+            lines.append(
+                f"  - Name: {proj.name}, Description: {proj.description}, Link: {proj.link}, Start: {proj.start_date}, End: {proj.end_date}"
+            )
+    else:
+        lines.append("  No projects found.")
+
+    # Education
+    lines.append("\nEducation:")
+    if user_education.exists():
+        for edu in user_education:
+            lines.append(
+                f"  - Institute: {edu.institute}, Major: {edu.major}, Start: {edu.start_date}, End: {edu.end_date}, Grade: {edu.grade}"
+            )
+    else:
+        lines.append("  No education found.")
+
+    # Certifications
+    lines.append("\nCertifications:")
+    if user_certifications.exists():
+        for cert in user_certifications:
+            lines.append(
+                f"  - Name: {cert.ceritification_name}, Link: {cert.certification_link}, Description: {cert.description}"
+            )
+    else:
+        lines.append("  No certifications found.")
+
+    lines.append("\nPrompt for AI Assistant:")
+    # add prompt keep lines in the list
+    lines.append(str(system_prompt))
+
+    return "\n".join(lines)
 

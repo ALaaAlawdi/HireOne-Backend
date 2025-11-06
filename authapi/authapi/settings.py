@@ -35,9 +35,9 @@ DEBUG = True
 ALLOWED_HOSTS = ["*"]
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
+X_FRAME_OPTIONS = 'ALLOWALL'
 
 SESSION_ENGINE = "django.contrib.sessions.backends.db"  # or use cache or signed_cookies
-
 
 # Application definition
 
@@ -64,6 +64,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    
 ]
 
 ROOT_URLCONF = "authapi.urls"
@@ -103,6 +104,7 @@ DATABASES = {
         "PASSWORD": DATABASE_PASSWORD,
         "HOST": DATABASE_HOST,
         "PORT": DATABASE_PORT,
+        "CONN_MAX_AGE": 60,
     }
 }
 
@@ -174,17 +176,33 @@ CELERY_WORKER_DISABLE_RATE_LIMITS = True
 CELERY_WORKER_MAX_TASKS_PER_CHILD = 1000
 
 CELERY_BEAT_SCHEDULE = {
-    "search_for_jobs_after_24_hours": {
-        "task": "authapp.tasks.run_job_search_for_all_users",
-        # every 30 seconds
-        "schedule": 30,
-        # "schedule": crontab(day_of_week="*", hour="0", minute="0"),
-    },
-    # "apply_for_user_jobs_every_two_hours": {
-    #     "task": "authapp.tasks.run_single_scraper",
-    #     # "schedule" : crontab(minute=0, hour="7, 9, 11, 13, 15, 17")
-    #     "schedule": crontab(minute="*/5"),
+    # "search_for_jobs_after_24_hours": {
+    #     "task": "authapp.tasks.run_job_search_for_all_users",
+    #     "schedule": 500 ,
+    # #     # "schedule": crontab(day_of_week="*", hour="0", minute="0"), # Every day at midnight
     # },
+    "apply_for_user_jobs_every_two_hours": {
+        "task": "authapp.tasks.run_single_scraper",
+        # "schedule" : crontab(minute=0, hour="7, 9, 11, 13, 15, 17")
+        # "schedule": 60,
+        "schedule": crontab(minute="*/1"),
+    },
+    "reset_user_apply_turns_daily": {
+        "task": "authapp.tasks.reset_user_apply_turns",
+        "schedule": crontab(hour=0, minute=0),  # Every day at midnight
+    },
+    "report_frequency": {
+        "task": "authapp.tasks.report_frequency",
+        # runs every 2 minutes
+        # "schedule": 60,
+        "schedule": crontab(minute=0, hour="*/2"),
+    },
+    "change_report_frequency":{
+        "task":"authapp.tasks.change_report_frequency",
+        # "schedule": 60,
+       "schedule": crontab(minute=0, hour="*/2"),
+    }
+    
 }
 
 # Email backend configuration
@@ -205,4 +223,6 @@ GOOGLE_SCOPES = [
     "https://www.googleapis.com/auth/userinfo.profile",
 ]
 
-MEDIA_ROOT = BASE_DIR
+MEDIA_URL = '/media/'
+
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")

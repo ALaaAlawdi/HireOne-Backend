@@ -1,4 +1,6 @@
 from django.urls import path
+from django.conf.urls.static import static
+from django.conf import settings
 from .views import *
 
 urlpatterns = [
@@ -22,15 +24,15 @@ urlpatterns = [
     path(
         "resume/get/",
         ScraperViewToGetUserResume.as_view(),
-        name="scraper-view-to-get-user-resume",
+        name="scraper-view-to-get-user-resume", 
     ),
     path("preferences/", UserPreferencesView.as_view(), name="user-preferences"),
-    path("details/", UpdateUserDetailsView.as_view(), name="user_details"),
+    path("details/", UpdateUserDetailsView.as_view(), name="user_details"), 
     path(
         "preferences/update/",
         UpdateUserPrefrencesView.as_view(),
         name="update-user-preferences",
-    ),
+    ), 
     path(
         "update_preferences/",
         UpdateUserPrefrencesFromWebView.as_view(),
@@ -42,6 +44,7 @@ urlpatterns = [
         name="update-user-preferences-form",
     ),
     path("jobs/", UserJobsView.as_view(), name="user-jobs"),
+    path("jobs_for_web/", GetUSerJobsForWebView.as_view(), name="user-jobs_for_web"),
     path(
         "user/report-frequency/",
         UserReportsView.as_view(),
@@ -60,14 +63,45 @@ urlpatterns = [
         name="generate-reference",
     ),
     path(
-        "jobs/easyapply/",
-        JobSearchEasyApplyView.as_view(),
-        name="research-easyapply-jobs",
+        "jobs/logs/",
+        JobsLogs.as_view(),
+        name="jobs-logs"
     ),
     path(
-        "jobs/noteasyapply/",
-        JobNotEasyApplyView.as_view(),
-        name="search-noteasyapply-jobs",
+        "chatbot/", 
+        ChatbotAPIView.as_view(), 
+        name="easy-apply-chatbot"
     ),
-    path("chatbot/", ChatbotAPIView.as_view(), name="easy-apply-chatbot"),
-]
+    path(
+        "plans/",
+        AddPlanView.as_view(), 
+        name="plans"
+    ),
+    path(
+        "plan/subscribe/", 
+        UserPlansSubscribingView.as_view(),
+        name="subscribe"
+    ),
+    path(
+        "common-questions/",
+        UserCommonQuestionsView.as_view(),
+         name="common-questions"
+    ),
+    # anlaystics 
+    path(
+        "anlaystics/" , 
+        UserAnalayticsView.as_view(),
+        name="analytics"
+    ),
+    path(
+        "account-status/",
+        UserAccountStatusView.as_view(),
+        name="Account Status"
+    ),
+    path(
+        "create-webprofile/", CreateWebProfileView.as_view(), name="create-webprofile"),
+    path( "start-web-browser/", StartProfileView.as_view(), name="start-web-browser"
+    ),
+
+    
+]+ static( settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
