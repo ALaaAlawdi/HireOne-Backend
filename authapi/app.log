@@ -67352,3 +67352,6 @@ Call log:
 2025-11-06 11:16:12 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
 2025-11-06 11:16:12 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
 2025-11-06 11:16:12 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-11-06 11:17:02 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-11-06 11:17:02 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-11-06 11:17:02 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user sirealbayan Attempt #1...
