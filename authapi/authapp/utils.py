@@ -135,9 +135,9 @@ def extract_and_save_resume_info(user):
 
     print(f"settings medai: {settings.MEDIA_ROOT} settings: {settings.BASE_DIR}" )
 
-    rel_path = str(file_path).lstrip("/\\")
+    rel_path = str(file_path)# .lstrip("/\\")
     full_path = Path(settings.BASE_DIR) / rel_path
-
+    
     # Step 1: Read PDF
     try:
         text = read_pdf(full_path)
@@ -249,7 +249,8 @@ def generate_reference(user_id, uploaded_file):
         logger.error("generate_reference the user_id or uploaded_file not exsits")
         return None
     
-    user_folder_name = f"user_{user_id}"
+    user_folder_name = f"user_{str(user_id).strip()}"
+    
     folder_path = os.path.join(settings.MEDIA_ROOT, user_folder_name)
     os.makedirs(folder_path, exist_ok=True)
     
@@ -270,7 +271,6 @@ def generate_reference(user_id, uploaded_file):
     logger.info("generate_reference successfully writting file", extra={"file_path":file_path })
 
     return f"{settings.MEDIA_URL}{user_folder_name}/{file_name}"
-
 
 def get_user_cv_text(user_id,  system_prompt ):
     """
@@ -343,7 +343,6 @@ def get_jobs_for_user(jobs_locations, job_titles, easy_apply="true"):
                     time.sleep(80)
 
     return results if results else None
-
 
 def get_and_save_user_jobs(job_titles, jobs_locations, user):
     # Call API for easy apply
@@ -456,3 +455,38 @@ def decode_url_encoded_data(encoded_data):
     except Exception as e:
         print(f"Error decoding URL-encoded data: {e}")
         return None
+    
+def extract_code_linkedin_message(messages):
+
+    messages_text = ""
+    for m in messages:
+            messages_text += f"From: {m.get('from')}\nSubject: {m.get('subject')}\nSnippet: {m.get('snippet')}\n\n"
+
+    # Build the GPT prompt
+    prompt = f"""
+        You are a data extraction assistant. 
+        Given the following recent Gmail messages, find if there is any message from LinkedIn (e.g. "security-noreply@linkedin.com") 
+        containing a 6-digit verification code. 
+
+        Return ONLY a JSON object in this exact format:
+        {{
+        "code": "123456"
+        }}
+
+        If no LinkedIn code is found, return:
+        {{
+        "code": null
+        }}
+
+        Here are the messages:
+        {messages_text}
+        """
+    
+    try:
+        response_text = openai_chat(prompt)
+        result = extract_valid_json(response_text)
+    except Exception as e:
+        result = {"code": None, "error": str(e)}
+
+    return result
+

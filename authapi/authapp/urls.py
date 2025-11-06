@@ -7,6 +7,8 @@ urlpatterns = [
     path("auth/signup/", UserSignupView.as_view(), name="signup"),
     path("google/signin/", GoogleSignInView.as_view(), name="google-signin"),
     path("google/callback/", GoogleSignInView.as_view(), name="google-callback"),
+     path("google/gmail/authorize/", GoogleEmailAccessView.as_view(), name="gmail-authorize"),
+    path("google/gmail/callback/", GoogleEmailAccessView.as_view(), name="gmail-callback"),
     path("signup/", UserSignupView.as_view(), name="signup"),
     path("login/", UserLoginView.as_view(), name="login"),
     path("email/", GetUserEmailView.as_view(), name="email"),
@@ -99,9 +101,21 @@ urlpatterns = [
         name="Account Status"
     ),
     path(
-        "create-webprofile/", CreateWebProfileView.as_view(), name="create-webprofile"),
-    path( "start-web-browser/", StartProfileView.as_view(), name="start-web-browser"
-    ),
+        "get-message-code/",
+          GmailMessagesView.as_view(),
+            name="message-code"),
 
+    path("gmail/status/" ,
+          GmailStatusView.as_view(),
+            name="gmail-status"),
+
+    path("user-stats/",
+          UserStatsView.as_view(),
+                 name="user-stats"),
+    path("admin-users/", 
+         AdminUsersView.as_view(), 
+         name="admin-users"),
+
+    
     
 ]+ static( settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
