@@ -22,7 +22,17 @@ def create_session(proxy_location: str = "RIYADH", solve_cap: bool = True, sessi
         },
         # Uncomment to use Steel's proxy network
         solve_captcha=solve_cap,  # Uncomment to enable automatic CAPTCHA solving
-        timeout=session_timeout,  # Session timeout in ms
+        timeout=session_timeout,  # Session timeout in ms,
+        extra_body={
+            "browserLaunchArgs": [
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+                "--disable-extensions",
+                "--headless=new"
+            ]}
+
+        
     )
     return session
 
