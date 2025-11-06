@@ -32,7 +32,7 @@ YES_NO = (
     )
 
 class Plans(models.Model):
-    name = models.TextField(max_length=100)
+    name = models.TextField(max_length=100, default=PlanNames.BASIC.value)
     description = models.TextField()
     price = models.DecimalField(max_digits=8 , decimal_places=2)
     duration = models.CharField(max_length=20 , choices=DurationChoices.choices)
@@ -153,7 +153,6 @@ class UserReports(models.Model):
     delivered_on = models.DateTimeField(null=True, blank=True, default=None)
     is_pending = models.BooleanField(default=True)
 
-    
 class UserScraperLogs(models.Model):
     user_linkedin_account = models.ForeignKey(UserLinkedInAccountCredentials, on_delete=models.CASCADE)
     scraper_logs = models.JSONField(null=True, blank=True, default=None)
@@ -200,3 +199,16 @@ class UserApplyTurn(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.remaining_turns} turns left"
+    
+
+class GoogleAccount(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="google_account")
+    access_token = models.CharField(max_length=512)
+    refresh_token = models.CharField(max_length=512, blank=True, null=True)
+    token_expiry = models.DateTimeField(blank=True, null=True)
+    scope = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"GoogleAccount(user={self.user.email})"

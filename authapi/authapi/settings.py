@@ -176,16 +176,15 @@ CELERY_WORKER_DISABLE_RATE_LIMITS = True
 CELERY_WORKER_MAX_TASKS_PER_CHILD = 1000
 
 CELERY_BEAT_SCHEDULE = {
-    # "search_for_jobs_after_24_hours": {
-    #     "task": "authapp.tasks.run_job_search_for_all_users",
-    #     "schedule": 500 ,
-    # #     # "schedule": crontab(day_of_week="*", hour="0", minute="0"), # Every day at midnight
-    # },
+    "search_for_jobs_after_24_hours": {
+        "task": "authapp.tasks.run_job_search_for_all_users",
+        "schedule": crontab(minute=0, hour="9,18"),
+    #    # "schedule": crontab(day_of_week="*", hour="0", minute="0"), # Every day at midnight
+    },
     "apply_for_user_jobs_every_two_hours": {
         "task": "authapp.tasks.run_single_scraper",
-        # "schedule" : crontab(minute=0, hour="7, 9, 11, 13, 15, 17")
-        # "schedule": 60,
-        "schedule": crontab(minute="*/1"),
+        # "schedule": crontab(minute="30", hour="9,14,20"),
+        "schedule": 50 ,
     },
     "reset_user_apply_turns_daily": {
         "task": "authapp.tasks.reset_user_apply_turns",
@@ -217,10 +216,25 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
 GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_CALLBACK")
+FRONTEND_URL= os.getenv("FRONTEND_URL")
+FRONTEND_CONNECT_LINKEDIN_TAP=os.getenv("FRONTEND_CONNECT_LINKEDIN_TAP")
+GOOGLE_REDIRECT_URI_EMAIL=os.getenv("GOOGLE_REDIRECT_URI_EMAIL")
+STEEL_API_KEY=os.getenv("STEEL_API_KEY")
+HIREONE_API=os.getenv("HIREONE_API")
+
 GOOGLE_SCOPES = [
     "openid",
     "https://www.googleapis.com/auth/userinfo.email",
     "https://www.googleapis.com/auth/userinfo.profile",
+    "https://www.googleapis.com/auth/gmail.readonly",
+
+]
+
+GOOGLE_GMAIL_SCOPES = [
+    "openid",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/userinfo.profile",
+    "https://www.googleapis.com/auth/gmail.readonly",
 ]
 
 MEDIA_URL = '/media/'

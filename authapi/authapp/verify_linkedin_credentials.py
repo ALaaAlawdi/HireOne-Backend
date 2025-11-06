@@ -1,34 +1,239 @@
 from playwright.sync_api import sync_playwright
 from .logger import setup_logger
 import random
+from dotenv import load_dotenv
+from playwright.sync_api import sync_playwright, TimeoutError
+from steel import Steel
+from django.conf import settings
+import requests  # ✅ Added missing import
+
+load_dotenv()
+steel_client = Steel(steel_api_key=settings.STEEL_API_KEY)
+HIREONE_API = settings.HIREONE_API
 
 logger = setup_logger(__name__)
 
-def test_linkedin_credentials(email, password):
+
+def create_session(proxy_location: str = "RIYADH", solve_cap: bool = True, session_timeout: float = 1800000):
+    session = steel_client.sessions.create(
+        # use_proxy=True,
+        use_proxy={
+            "geolocation": {"city": proxy_location}
+        },
+        # Uncomment to use Steel's proxy network
+        solve_captcha=solve_cap,  # Uncomment to enable automatic CAPTCHA solving
+        timeout=session_timeout,  # Session timeout in ms
+    )
+    return session
+
+
+# check login if error
+def check_login_error(page, user_id=None):  # ✅ added user_id param
+    # --- ✅ Check for CAPTCHA challenge ---
+    try:
+        # Detect main CAPTCHA indicators
+        captcha_iframe = page.locator("iframe#captcha-internal")
+        captcha_form = page.locator("form#captcha-challenge")
+        captcha_heading = page.locator("h1")
+
+        # Determine if CAPTCHA is currently active
+        captcha_detected = (
+            captcha_iframe.count() > 0
+            or captcha_form.count() > 0
+            or (
+                captcha_heading.count() > 0
+                and "security check" in captcha_heading.inner_text().strip().lower()
+            )
+            or "captcha" in page.url.lower()
+        )
+
+        if captcha_detected:
+            logger.warning("⚠️ CAPTCHA challenge detected — please solve it manually in the browser window.")
+            solved = False
+
+            # Perform up to 3 checks, every 40 seconds
+            for attempt in range(1, 4):
+                logger.info(f"⏳ Waiting 40s before check #{attempt} to see if CAPTCHA is solved...")
+                page.wait_for_timeout(40000)
+
+                # Re-evaluate CAPTCHA state
+                still_has_iframe = captcha_iframe.count() > 0
+                still_has_form = captcha_form.count() > 0
+                still_has_url = "captcha" in page.url.lower()
+
+                if not (still_has_iframe or still_has_form or still_has_url):
+                    solved = True
+                    logger.info(f"✅ CAPTCHA solved after {attempt} check(s). Continuing login flow.")
+                    break
+                else:
+                    logger.info(f"🔁 CAPTCHA still visible (attempt {attempt}/3).")
+
+            # Final result
+            if not solved:
+                logger.warning("⏰ CAPTCHA not solved after 3 checks (~2 minutes). Continuing anyway.")
+
+        else:
+            logger.info("✅ No CAPTCHA detected — continuing login flow normally.")
+
+    except Exception as e:
+        logger.warning(f"⚠️ CAPTCHA detection error: {e}")
+
+    try:
+        form_exists = page.locator("form#email-pin-challenge").count()
+        if form_exists == 0:
+            logger.info("No email verification form found - continuing login flow ")
+        else:
+            logger.warning("🔐 LinkedIn is asking for email verification PIN.")
+
+            PIN_INPUT = "#input__email_verification_pin"
+            SUBMIT_BTN = "#email-pin-submit-button"
+
+            page.wait_for_selector(PIN_INPUT, timeout=10000)
+
+            # --- 🔄 Fetch the code automatically from HireOne API (GET version) ---
+            if not user_id:
+                raise Exception("❌ Missing user_id for verification code fetch")
+
+            endpoint = f"{HIREONE_API}/get-message-code/?user_id={user_id}"  # ✅ fixed variable name
+            logger.info(f"🌐 Requesting verification code from {endpoint} ...")
+
+            # ✅ internal Django request to HireOne API
+            resp = requests.get(endpoint, timeout=100)
+            resp.raise_for_status()
+            data = resp.json()
+
+            verification_code = data.get("response", {}).get("code")
+
+            if not verification_code:
+                raise Exception("No verification code found in HireOne response")
+
+            page.fill(PIN_INPUT, verification_code)
+            page.wait_for_timeout(500)
+            page.click(SUBMIT_BTN)
+
+            # Wait for response or next page
+            logger.info("⏳ Waiting for LinkedIn to process the verification code...")
+            page.wait_for_load_state("networkidle", timeout=20000)
+
+            if page.locator("form#email-pin-challenge").count() == 0:
+                logger.info("✅ Email verification code accepted.")
+            else:
+                logger.warning("⚠️ Verification form still visible — might be wrong code or slow page.")
+                page.wait_for_timeout(5000)
+
+            return  # IMPORTANT: exit after handling the challenge
+
+    except Exception as e:
+        raise Exception(f"Email verification handling failed: {e}")
+
+    # --- Check for wrong email/password error ---
+    try:
+        alerts = page.locator("div[role='alert']")
+        count = alerts.count()
+        for i in range(count):
+            text = alerts.nth(i).inner_text().strip().lower()
+            if "wrong email or password" in text:
+                raise Exception("Login failed: Wrong email or password.")
+    except TimeoutError:
+        pass
+
+    # --- Check for security captcha challenge ---
+    try:
+        error_locator = page.locator("h1")
+        error_locator.wait_for(state="visible", timeout=5000)
+        heading_text = error_locator.inner_text().strip()
+        if "security check" in heading_text:
+            raise Exception("Login failed: Security Captcha Required")
+    except TimeoutError:
+        pass
+
+    # --- Check for SMS two factor authentication ---
+    try:
+        error_locator = page.locator("h1")
+        error_locator.wait_for(state="visible", timeout=5000)
+        heading_text = error_locator.inner_text().strip()
+        if "check your linkedin app" in heading_text:
+            raise Exception("Login failed: Two Factor SMS Authentication is enabled")
+    except TimeoutError:
+        pass
+
+    # --- Check for Authenticator App two factor authentication ---
+    try:
+        error_locator = page.locator("h1")
+        error_locator.wait_for(state="visible", timeout=5000)
+        heading_text = error_locator.inner_text().strip()
+        if "authenticator app" in heading_text:
+            raise Exception("Login failed: Two Factor Authentication App is enabled")
+    except TimeoutError:
+        pass
+
+    return  # --- return and proceed as normal if no error found ---
+
+
+# login function
+def login_linkedin(page, email, password, user_id=None):  # ✅ added user_id param
+    try:
+        logger.info("Logging in to LinkedIn...")
+        page.goto("https://www.linkedin.com/login", wait_until="load")
+
+        page.wait_for_selector("input#username", timeout=10000)
+        page.type("input#username", email, delay=random.randint(100, 150))
+        page.wait_for_timeout(random.randint(500, 1500))
+
+        page.type("input#password", password, delay=random.randint(100, 150))
+        page.wait_for_timeout(random.randint(500, 1500))
+
+        submit_btn = page.locator("button[type='submit']")
+        submit_btn.hover()
+        page.wait_for_timeout(random.randint(200, 800))
+        submit_btn.click()
+
+        page.wait_for_timeout(random.randint(300, 500))
+
+        # ✅ Pass user_id
+        check_login_error(page, user_id)
+
+        page.wait_for_load_state("domcontentloaded", timeout=30000)
+        logger.info("✅ Login successful.")
+        return True
+    except Exception as e:
+        raise Exception(e)
+
+
+def safe_release(session):
+    try:
+        if session:
+            steel_client.sessions.release(session.id)
+            logger.info("Released Steel session")
+    except Exception as e:
+        logger.warning(f"Failed to release Steel session: {e}")
+
+        
+def test_linkedin_credentials(email, password, user_id):  # ✅ user_id passed through
+    # config steel browser
+    session = create_session()
 
     logger.info("test_linkedin_credentials Starting Test Linkedin Credentials")
 
     with sync_playwright() as p:
         try:
-            browser = p.chromium.launch(headless=False)
-            page = browser.new_page()
-            page.goto("https://www.linkedin.com/login", wait_until="load")
+            # browser = p.chromium.launch(headless=False)
+            browser = p.chromium.connect_over_cdp(
+                f"wss://connect.steel.dev?apiKey={settings.STEEL_API_KEY}&sessionId={session.id}"
+            )
 
-            page.wait_for_selector("input#username", timeout=10000)
-            page.type("input#username", email, delay=random.randint(100, 150))
-            page.wait_for_timeout(random.randint(500, 1500))
+            if browser.contexts:
+                context = browser.contexts[0]  # for steel browser
+            else:
+                context = browser.new_context()  # <-- create one if empty
 
-            page.type("input#password", password, delay=random.randint(100, 150))
-            page.wait_for_timeout(random.randint(500, 1500))
+            if context.pages:
+                page = context.pages[0]
+            else:
+                page = context.new_page()
 
-
-            submit_btn = page.locator("button[type='submit']")
-            submit_btn.hover()
-            page.wait_for_timeout(random.randint(200, 800))
-            submit_btn.click()
-            
-
-            page.wait_for_timeout(timeout=5000)
+            # ✅ Fixed: added missing arguments
+            login_linkedin(page, email, password, user_id)  # ✅ fixed missing args
 
             try:
                 alerts = page.locator("div[role='alert']")
@@ -44,9 +249,7 @@ def test_linkedin_credentials(email, password):
             except TimeoutError:
                 pass
 
-            page.wait_for_selector(
-                "h3.profile-card-name.text-heading-large", timeout=300000
-            )
+            page.wait_for_selector("h3.profile-card-name.text-heading-large", timeout=300000)
             logger.info("test_linkedin_credentials Login successful. User credentials are correct")
             return True
         except TimeoutError as e:
@@ -55,3 +258,5 @@ def test_linkedin_credentials(email, password):
         except Exception as e:
             logger.error(f"test_linkedin_credentials Error when verifying user linkedin credentials, {e}")
             return False
+        finally:
+            safe_release(session)

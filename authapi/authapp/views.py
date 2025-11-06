@@ -16,7 +16,13 @@ import base64
 from .llms import openai_chat
 from .report_service import send_login_error_email , generate_manual_preferences_email
 from .helpers import safe_b64decode , safe_b64encode
+from rest_framework.pagination import PageNumberPagination
+from django.db.models import Case, When, Value, IntegerField
+from django.db.models import Sum
+from django.utils.timezone import now
+
 from .utils import (
+
     build_response,
     generate_reference,
     extract_valid_json,
@@ -24,12 +30,14 @@ from .utils import (
     generate_user_preferences,
     automation_pipeline_user,
     get_user_cv_text,
+    extract_code_linkedin_message
 )
 
 from .report_service import prepare_job_report_data , generate_report_html, send_login_error_email, get_user_preferences_form_html
 
 
-from .models import UserFiles, UserPreferences , LocationFilterChoices, PlanNames, DurationChoices
+from .models import UserFiles, UserPreferences , LocationFilterChoices, PlanNames, DurationChoices , GoogleAccount
+from .google_oauth import get_flow , list_gmail_messages
 import re
 from django.conf import settings
 from django.core.mail import EmailMessage
@@ -88,6 +96,12 @@ import time
 from .prompts import getAIPredictionPrompt, getPromptAnswerFromCV
 from django.db.models import Q
 import json, traceback
+from django.contrib.auth import get_user_model
+import warnings
+from datetime import datetime, timedelta
+from google.oauth2.credentials import Credentials
+from google.auth.transport.requests import Request   # ✅ FIXED
+from googleapiclient.discovery import build
 
 
 GOOGLE_SCOPES = settings.GOOGLE_SCOPES
@@ -113,6 +127,7 @@ class GoogleSignInView(APIView):
                 include_granted_scopes="true",
                 prompt="select_account",
             )
+
         except Exception as e:
             return build_response(
                 message="Failed to generate authorization URL",
@@ -224,7 +239,101 @@ class GoogleSignInView(APIView):
         #     response={"token": token.key},
         #     http_status_code=status.HTTP_201_CREATED,
         # )
+
         return redirect(f"http://localhost:5173/login?success=true&token={token}")
+
+
+class GoogleEmailAccessView(APIView):
+    """
+    Used when a logged-in user wants to connect their Gmail (no session required).
+    Stateless: encodes the user ID inside the OAuth state.
+    """
+
+    def post(self, request):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return Response({"error": "Authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
+
+        # Encode user ID safely inside state
+        state_payload = {"user_id": user.id}
+        encoded_state = base64.urlsafe_b64encode(json.dumps(state_payload).encode()).decode()
+
+        flow = Flow.from_client_config(
+            {
+                "web": {
+                    "client_id": settings.GOOGLE_CLIENT_ID,
+                    "client_secret": settings.GOOGLE_CLIENT_SECRET,
+                    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                    "token_uri": "https://oauth2.googleapis.com/token",
+                }
+            },
+            scopes=settings.GOOGLE_GMAIL_SCOPES,
+            redirect_uri=settings.GOOGLE_REDIRECT_URI_EMAIL,  # e.g. http://localhost:8000/api/google/email/callback/
+        )
+
+        # Generate authorization URL with encoded state
+        auth_url, _ = flow.authorization_url(
+            access_type="offline",
+            include_granted_scopes="true",
+            prompt="consent",
+            state=encoded_state,
+        )
+
+        return Response({"auth_url": auth_url}, status=status.HTTP_200_OK)
+
+    def get(self, request):
+        # Extract OAuth code + encoded state
+        state = request.GET.get("state")
+        code = request.GET.get("code")
+
+        if not code or not state:
+            return Response({"error": "Missing state or code"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Decode user_id from state (no session)
+        try:
+            decoded_json = base64.urlsafe_b64decode(state.encode()).decode()
+            state_payload = json.loads(decoded_json)
+            user_id = state_payload["user_id"]
+        except Exception as e:
+            return Response({"error": f"Invalid state data: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Exchange the code for tokens
+        flow = Flow.from_client_config(
+            {
+                "web": {
+                    "client_id": settings.GOOGLE_CLIENT_ID,
+                    "client_secret": settings.GOOGLE_CLIENT_SECRET,
+                    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                    "token_uri": "https://oauth2.googleapis.com/token",
+                }
+            },
+            scopes=settings.GOOGLE_GMAIL_SCOPES,
+            redirect_uri=settings.GOOGLE_REDIRECT_URI_EMAIL,
+        )
+
+        flow.fetch_token(code=code)
+        creds = flow.credentials
+
+        # Fetch user from DB
+        User = get_user_model()
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        # Save or update Gmail credentials
+        GoogleAccount.objects.get_or_create(
+            user=user,
+            defaults={
+                "access_token": creds.token,
+                "refresh_token": getattr(creds, "refresh_token", None),
+                "token_expiry": creds.expiry if creds.expiry else None,
+                "scope": " ".join(settings.GOOGLE_GMAIL_SCOPES),
+            },
+        )
+        print("successfully save", user_id)
+        # Redirect to dashboard success page
+        return redirect(f"{settings.FRONTEND_URL}/dashboard?tab=secure-auto-apply")
 
 
 class UserSignupView(APIView):
@@ -424,7 +533,7 @@ class UserLinkedInAccountView(APIView):
             )
 
         try:
-            if test_linkedin_credentials(data["linkedin_email"], data["linkedin_password"]):
+            if test_linkedin_credentials(data["linkedin_email"], data["linkedin_password"], request.user.id ):
                 account, _ = UserLinkedInAccountCredentials.objects.get_or_create(
                     user_id=request.user
                 )
@@ -1229,16 +1338,17 @@ class UpdateUserPrefrencesFromWebView(APIView):
                 status_code=404,
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
+            
+        preferences = UserPreferences.objects.filter(user_id=user).first()
         
-        try:
-            preferences = UserPreferences.objects.filter(user_id=user).first()
-        except UserPreferences.DoesNotExist:
+        if not preferences:
             return build_response(
-                message="User Perference data not found",
+                message="User Preferences not found",
                 status=False,
                 status_code=404,
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
+        
         
         data = {
             "job_locations": preferences.job_locations,
@@ -1457,21 +1567,36 @@ class ChatbotAPIView(APIView):
             "Answer in JSON format with the key 'answer'.\n"
             'Output as:  {"answer": { "string" }}'
         )
+        
         # Get answer from OpenAI
         try:
-            answer = openai_chat(prompt)
-            # validate the answer format
-            answer = extract_valid_json(answer)
-            return build_response(
-                message="Chatbot response generated successfully",
-                status=True,
-                status_code=200,
-                response={"answer": answer},
-                http_status_code=status.HTTP_200_OK,
-            )
+            MAX_RETRIES = 3
+            RETRY_DELAY = 3  # seconds
+
+            for attempt in range(1, MAX_RETRIES + 1):
+                try:
+                    answer = openai_chat(prompt)
+                    # validate the answer format
+                    answer = extract_valid_json(answer)
+
+                    return build_response(
+                        message="Chatbot response generated successfully",
+                        status=True,
+                        status_code=200,
+                        response={"answer": answer},
+                        http_status_code=status.HTTP_200_OK,
+                    )
+
+                except Exception as e:
+                    if attempt < MAX_RETRIES:
+                        # logger.warning(f"Attempt {attempt} failed: {e}. Retrying...")
+                        time.sleep(RETRY_DELAY)
+                    else:
+                        raise e
+
         except Exception as e:
             return build_response(
-                message=f"Failed to generate chatbot response: {str(e)}",
+                message=f"Failed to generate chatbot response after retries: {str(e)}",
                 status=False,
                 status_code=500,
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -2261,7 +2386,15 @@ class AddPlanView(APIView):
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
 
-
+        # ---- ✅ Duplicate name check ----
+        if Plans.objects.filter(name__iexact=name).exists():
+            return build_response(
+                message=f"A plan with the name '{name}' already exists.",
+                status=False,
+                status_code=409,  # Conflict
+                http_status_code=status.HTTP_409_CONFLICT,
+            )
+        
         try:
             plan = Plans.objects.create(
                 name=name,
@@ -2294,19 +2427,31 @@ class AddPlanView(APIView):
                 response={"error": str(e)},
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
-        
-
+ 
     # get all plans
     def get(self, request):
-        plan = Plans.objects.filter()
-        if not plan:
-            return build_response(
-                message="No plans available",
-                status=True,
-                status_code=200,
-                http_status_code=status.HTTP_404_NOT_FOUND,
-            )
         try:
+            # Define custom order (Basic → Standard → Premium)
+            ordering = Case(
+                When(name="Basic", then=Value(1)),
+                When(name="Standard", then=Value(2)),
+                When(name="Premium", then=Value(3)),
+                default=Value(99),
+                output_field=IntegerField(),
+            )
+
+            # Apply ordering
+            plans = Plans.objects.all().order_by(ordering)
+
+            if not plans.exists():
+                return build_response(
+                    message="No plans available",
+                    status=True,
+                    status_code=200,
+                    http_status_code=status.HTTP_404_NOT_FOUND,
+                )
+
+            # Serialize response
             data = [
                 {
                     "id": pl.id,
@@ -2314,26 +2459,27 @@ class AddPlanView(APIView):
                     "description": pl.description,
                     "price": pl.price,
                     "duration": pl.duration,
-                    
                 }
-                for pl in plan
+                for pl in plans
             ]
+
             return build_response(
-                message="Plan fetched successfully",
+                message="Plans fetched successfully (ordered)",
                 status=True,
                 status_code=200,
                 response=data,
                 http_status_code=status.HTTP_200_OK,
             )
+
         except Exception as e:
             return build_response(
-                message="Failed to fetch plan",
+                message=f"Failed to fetch plans: {str(e)}",
                 status=False,
                 status_code=500,
                 response={"error": str(e)},
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
-        
+    
     def delete(self, request):
         plan_id = request.data.get("plan_id")
         if not plan_id:
@@ -2367,7 +2513,74 @@ class AddPlanView(APIView):
                 response={"error": str(e)},
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
-     
+    
+    def put(self, request):
+        """
+        Edit an existing plan.
+        JSON:
+        {
+            "plan_id": 1,
+            "name": "Premium Plus",
+            "description": "All features included",
+            "price": 59.99,
+            "duration": "1M"
+        }
+        """
+        plan_id = request.data.get("plan_id")
+        if not plan_id:
+            return build_response(
+                message="plan_id is required for update",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            plan = Plans.objects.get(id=plan_id)
+        except Plans.DoesNotExist:
+            return build_response(
+                message="Plan not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        name = request.data.get("name", plan.name)
+        description = request.data.get("description", plan.description)
+        price = request.data.get("price", plan.price)
+        duration = request.data.get("duration", plan.duration)
+
+        valid_durations = [choice[0] for choice in DurationChoices.choices]
+        if duration not in valid_durations:
+            return build_response(
+                message=f"Invalid duration. Use one of: {valid_durations}",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        plan.name = name
+        plan.description = description
+        plan.price = price
+        plan.duration = duration
+        plan.save()
+
+        data = {
+            "id": plan.id,
+            "name": plan.name,
+            "description": plan.description,
+            "price": str(plan.price),
+            "duration": plan.duration,
+        }
+        return build_response(
+            message="Plan updated successfully",
+            status=True,
+            status_code=200,
+            response=data,
+            http_status_code=status.HTTP_200_OK,
+        )
+
+
 class UserPlansSubscribingView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
@@ -2765,8 +2978,8 @@ class UserAnalayticsView(APIView):
                 start_of_week = now - timedelta(days=7)
                 qs = qs.filter(updated_at__gte=start_of_week)
             elif period == "monthly":
-                start_of_month = now.replace(day=1)
-                qs = qs.filter(updated_at__gte=start_of_month)
+                 start_of_period = now - timedelta(days=30)
+                 qs = qs.filter(updated_at__gte=start_of_period)
             
             
             total_jobs = qs.count()
@@ -2911,119 +3124,400 @@ class UserAccountStatusView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-from incogniton import IncognitonClient
-import asyncio
+class GmailMessagesView(APIView):
+    # authentication_classes = [TokenAuthentication]
+    # permission_classes = [IsAuthenticated]
 
-class CreateWebProfileView(APIView):
+    def get(self , request):
 
-    def post(self, request):
-        # name_profile = request.data.get("name_profile")
-
-        client = IncognitonClient()
-
+        user_id = request.query_params.get("user_id")
+        
+        if user_id:
+            # Admin or system call: fetch by user_id
+            try:
+                user = User.objects.get(id=user_id)
+            except User.DoesNotExist:
+                 return build_response(
+                        message="Missing user_id parameter",
+                        status=False,
+                        status_code=400,
+                        http_status_code=status.HTTP_400_BAD_REQUEST
+                    )
+            
+        
         try:
-            async def create_profile():
-                return await client.profile.add({
-                    "profileData": {               # 👈 wrap your details here
-                        "profile_name": "New Profile",
-                        "platform": "windows",
-                        "userAgent": "Mozilla/5.0"
+            google_account = GoogleAccount.objects.get(user=user)
+        except GoogleAccount.DoesNotExist:
+            return build_response(
+                message="Gmail account not connected",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND
+            )
+        
+        # Step 2: Rebuild credentials
+        creds_data = {
+            "token": google_account.access_token,
+            "refresh_token": google_account.refresh_token,
+            "token_uri": "https://oauth2.googleapis.com/token",
+            "client_id": settings.GOOGLE_CLIENT_ID,
+            "client_secret": settings.GOOGLE_CLIENT_SECRET,
+            "scopes": settings.GOOGLE_GMAIL_SCOPES,
+        }
+
+
+        creds = Credentials(**creds_data)
+
+        # Step 3: Refresh token if expired
+        if creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+            # update DB
+            google_account.access_token = creds.token
+            google_account.token_expiry = creds.expiry
+            google_account.save(update_fields=["access_token", "token_expiry"])
+
+        # Step 4: Connect to Gmail API
+        try:
+            service = build("gmail", "v1", credentials=creds)
+            results = (
+                service.users()
+                .messages()
+                .list(userId="me", maxResults=5, labelIds=["INBOX"])
+                .execute()
+            )
+
+            messages = results.get("messages", [])
+
+            if not messages:
+                return build_response(
+                    message="No messages Found",
+                    status=False,
+                    status_code=200,
+                    response={"message": [] },
+                    http_status_code=status.HTTP_200_OK
+                )
+            
+        except Exception as e:
+            return build_response(
+                message=f"Gmail API error: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+        
+        # Step 5: Fetch details for each message
+        final_messages = []
+        for msg in messages:
+            try:
+                message_data = (
+                    service.users()
+                    .messages()
+                    .get(userId="me", id=msg["id"], format="metadata", metadataHeaders=["Subject", "From", "Date"])
+                    .execute()
+                )
+
+                headers = message_data.get("payload", {}).get("headers", [])
+                msg_info = {h["name"]: h["value"] for h in headers}
+                snippet = message_data.get("snippet", "")
+
+                final_messages.append(
+                    {
+                        "id": msg["id"],
+                        "subject": msg_info.get("Subject", "(No subject)"),
+                        "from": msg_info.get("From", "Unknown sender"),
+                        "date": msg_info.get("Date", ""),
+                        "snippet": snippet,
                     }
-                })
-
-            response = asyncio.run(create_profile())
-
-            return build_response(
-                message="Profile created successfully",
-                status=True,
-                status_code=200,
-                response=response,
-                http_status_code=status.HTTP_200_OK
-            )
-        except Exception as e:
-            print("Exception in CreateWebProfileView:", e)
-            return build_response(
-                message=f"Exception occurred: {e}",
-                status=False,
-                status_code=500,
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+                )
+            except Exception:
+                continue
         
+        # Extract the LinkedIn verification code
+        linkedin_code_result = extract_code_linkedin_message(final_messages)
+
+        return build_response(
+            message="Successfully get the code",
+            status=True,
+            status_code=200,
+            response=linkedin_code_result,
+            http_status_code=status.HTTP_200_OK
+            )
+    
+    
+class GmailStatusView(APIView):
+
     def get(self, request):
-        # we recive profile id as parametrs 
-        profile_id = request.query_params.get("profile_id", None)
+        user = request.user
 
-        client = IncognitonClient()
-        print(profile_id)
-        if not profile_id:
-            return build_response(
-                message="profile_id is required as query parameter",
-                status=False,
-                status_code=400,
-
-                http_status_code=status.HTTP_400_BAD_REQUEST
-            )
-        
-
-        # get profile details
         try:
-            async def get_profile():
-                return await client.profile.get(
-                 profile_id
+            google_account = GoogleAccount.objects.get(user=user)
+        except GoogleAccount.DoesNotExist:
+            return build_response(
+                message="Gmail account not connected",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND
+            )
+
+        now = timezone.now()
+        token_expiry = google_account.token_expiry
+
+        if token_expiry and token_expiry <= now:
+            expired = True
+        elif token_expiry and (token_expiry - now).total_seconds() < 300:
+            expired = True
+        else:
+            expired = False
+
+        # ✅ Always define creds_data
+        creds_data = {
+            "token": google_account.access_token,
+            "refresh_token": google_account.refresh_token,
+            "token_uri": "https://oauth2.googleapis.com/token",
+            "client_id": settings.GOOGLE_CLIENT_ID,
+            "client_secret": settings.GOOGLE_CLIENT_SECRET,
+            "scopes": settings.GOOGLE_GMAIL_SCOPES,
+        }
+
+        creds = Credentials(**creds_data)
+
+        # ✅ Refresh only if expired
+        if expired and google_account.refresh_token:
+            try:
+                creds.refresh(Request())
+                google_account.access_token = creds.token
+                google_account.token_expiry = creds.expiry
+                google_account.save(update_fields=["access_token", "token_expiry"])
+                expired = False
+            except Exception as e:
+                return build_response(
+                    message=f"Token refresh failed: {str(e)}",
+                    status=False,
+                    status_code=500,
+                    http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
                 )
 
-            response = asyncio.run(get_profile())
-
-            return build_response(
-                message="Profile details fetched successfully",
-                status=True,
-                status_code=200,
-                response=response,
-                http_status_code=status.HTTP_200_OK
-            )
-        except Exception as e: 
-            return build_response(
-                message=f"Exception occurred: {e}",
-                status=False,
-                status_code=500,
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
-            
-
-class StartProfileView(APIView):
-
-    def post(self, request):
-        profile_id = request.data.get("profile_id", None)
-
-        client = IncognitonClient()
-
-        if not profile_id:
-            return build_response(
-                message="profile_id is required in body",
-                status=False,
-                status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST
-            ) 
-        
+        # ✅ Return status response
+        return build_response(
+            message="Gmail token status checked",
+            status=True,
+            status_code=200,
+            response={
+                "connected": True,
+                "expired": expired,
+                "expiry_time": google_account.token_expiry.isoformat() if google_account.token_expiry else None
+            },
+            http_status_code=status.HTTP_200_OK
+        )
+    
+    # ✅ NEW: DELETE endpoint to remove Gmail access
+    def delete(self, request):
+        user = request.user
         try:
-            async def start_profile():
-                return await client.profile.launch(
-                   profile_id
-                )
-            response = asyncio.run(start_profile())
-            
+            google_account = GoogleAccount.objects.get(user=user)
+        except GoogleAccount.DoesNotExist:
             return build_response(
-                message="Profile started successfully",
+                message="No Gmail account found for this user",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND
+            )
+
+        google_account.delete()
+        return build_response(
+            message="Gmail access has been successfully disconnected and data deleted",
+            status=True,
+            status_code=200,
+            http_status_code=status.HTTP_200_OK
+        )
+
+
+class UserStatsView(APIView):
+    """
+    Return simple analytics for admin dashboard
+    """
+
+    def get(self, request):
+        try:
+            # --- User stats ---
+            total_users = User.objects.count()
+            subscribed_users = UserPlans.objects.filter(is_active=True).values("user").distinct().count()
+            unsubscribed_users = total_users - subscribed_users
+
+            # --- Monthly revenue (current month only) ---
+            today = now()
+            start_of_month = today.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+            monthly_revenue = (
+                UserPlans.objects.filter(
+                    is_active=True,
+                    created_at__gte=start_of_month,
+                    created_at__lte=today,
+                )
+                .aggregate(total=Sum("plan__price"))
+                .get("total") or 0
+            )
+
+            stats = {
+                "total_users": total_users,
+                "subscribed_users": subscribed_users,
+                "unsubscribed_users": unsubscribed_users,
+                "monthly_revenue": float(monthly_revenue),
+            }
+
+            return build_response(
+                message="Admin stats fetched successfully",
                 status=True,
                 status_code=200,
-                response=response,
-                http_status_code=status.HTTP_200_OK
-            ) 
-        
+                response=stats,
+                http_status_code=status.HTTP_200_OK,
+            )
+
         except Exception as e:
             return build_response(
-                message=f"Exception occurred: {e}",
+                message=f"Failed to fetch admin stats: {str(e)}",
                 status=False,
                 status_code=500,
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                response={"error": str(e)},
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+
+class AdminUserPagination(PageNumberPagination):
+    """Paginate users 10 per page"""
+    page_size = 10
+    page_size_query_param = "page_size"
+    max_page_size = 100
+
+
+class AdminUsersView(APIView):
+    """
+    Admin endpoint for managing users
+
+    GET /api/admin/users/?search=ali&page=1
+    DELETE /api/admin/users/   { "user_id": 5 }
+    """
+
+    def get(self, request):
+        """List users with joined UserDetails & UserPlans info"""
+        try:
+            search = request.GET.get("search", "")
+            users = User.objects.select_related().order_by("-date_joined")
+
+            # Optional search
+            if search:
+                users = users.filter(
+                    Q(email__icontains=search)
+                    | Q(userdetails__first_name__icontains=search)
+                    | Q(userdetails__last_name__icontains=search)
+                ).distinct()
+
+            paginator = AdminUserPagination()
+            page = paginator.paginate_queryset(users, request)
+
+            user_data = []
+            for user in page:
+                # Get user details (name)
+                details = UserDetails.objects.filter(user_id=user).first()
+
+                if details:
+                    try:
+                        first_name = safe_b64decode(details.first_name) if details.first_name else ""
+                        last_name = safe_b64decode(details.last_name) if details.last_name else ""
+                    except Exception:
+                        # fallback if string isn’t actually base64
+                        first_name = details.first_name or ""
+                        last_name = details.last_name or ""
+                else:
+                    first_name = ""
+                    last_name = ""
+
+                full_name = f"{first_name} {last_name}".strip() or "—"
+                
+                # first_name = details.first_name if details else ""
+                # last_name = details.last_name if details else ""
+                # full_name = f"{first_name} {last_name}".strip() or "—"
+                
+                # Get active plan
+                user_plan = (
+                    UserPlans.objects.select_related("plan")
+                    .filter(user=user)
+                    .order_by("-created_at")
+                    .first()
+                )
+
+                if user_plan:
+
+                    plan_info = {
+                        "plan_name": user_plan.plan.name,
+                        "price": str(user_plan.plan.price),
+                        "duration": user_plan.plan.duration,
+                        "is_active": user_plan.is_active if user_plan.is_active else "Deactive" ,
+                        "is_cancelled": user_plan.is_cancelled,
+                        "end_date": user_plan.end_date,
+                    }
+                else:
+                    plan_info = None
+
+                user_data.append(
+                    {
+                        "id": user.id,
+                        "email": user.email,
+                        "name": full_name,
+                        "is_active": user.is_active,
+                        "date_joined": user.date_joined,
+                        "plan": plan_info,
+                    }
+                )
+
+            return paginator.get_paginated_response(user_data)
+
+        except Exception as e:
+            return build_response(
+                message=f"Failed to fetch users: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+    def delete(self, request):
+        """Delete a user by ID (and cascade all related data)"""
+        try:
+            user_id = request.data.get("user_id") or request.GET.get("user_id")
+            if not user_id:
+                return build_response(
+                    message="Missing user_id",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+
+            user = User.objects.filter(id=user_id).first()
+            if not user:
+                return build_response(
+                    message="User not found",
+                    status=False,
+                    status_code=404,
+                    http_status_code=status.HTTP_404_NOT_FOUND,
+                )
+
+            # Delete cascades to UserPlans and UserDetails due to FK
+            user_email = user.email
+            user.delete()
+
+            return build_response(
+                message=f"User '{user_email}' and related data deleted successfully",
+                status=True,
+                status_code=200,
+                http_status_code=status.HTTP_200_OK,
+            )
+
+        except Exception as e:
+            return build_response(
+                message=f"Failed to delete user: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        
+
+
