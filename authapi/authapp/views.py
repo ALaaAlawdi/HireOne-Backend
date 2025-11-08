@@ -14,7 +14,7 @@ import os
 import json
 import base64
 from .llms import openai_chat
-from .report_service import send_login_error_email , generate_manual_preferences_email
+from .report_service import send_login_error_email 
 from .helpers import safe_b64decode , safe_b64encode
 from rest_framework.pagination import PageNumberPagination
 from django.db.models import Case, When, Value, IntegerField
@@ -22,7 +22,6 @@ from django.db.models import Sum
 from django.utils.timezone import now
 
 from .utils import (
-
     build_response,
     generate_reference,
     extract_valid_json,
@@ -37,7 +36,6 @@ from .report_service import prepare_job_report_data , generate_report_html, send
 
 
 from .models import UserFiles, UserPreferences , LocationFilterChoices, PlanNames, DurationChoices , GoogleAccount
-from .google_oauth import get_flow , list_gmail_messages
 import re
 from django.conf import settings
 from django.core.mail import EmailMessage
@@ -3127,7 +3125,6 @@ class UserAccountStatusView(APIView):
 class GmailMessagesView(APIView):
     # authentication_classes = [TokenAuthentication]
     # permission_classes = [IsAuthenticated]
-
     def get(self , request):
 
         user_id = request.query_params.get("user_id")
@@ -3242,8 +3239,7 @@ class GmailMessagesView(APIView):
             response=linkedin_code_result,
             http_status_code=status.HTTP_200_OK
             )
-    
-    
+
 class GmailStatusView(APIView):
 
     def get(self, request):

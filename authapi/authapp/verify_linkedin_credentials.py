@@ -22,7 +22,18 @@ def create_session(proxy_location: str = "RIYADH", solve_cap: bool = True, sessi
         },
         # Uncomment to use Steel's proxy network
         solve_captcha=solve_cap,  # Uncomment to enable automatic CAPTCHA solving
-        timeout=session_timeout,  # Session timeout in ms
+        timeout=session_timeout,  # Session timeout in ms,
+        extra_body={
+            "browserLaunchArgs": [
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+                "--disable-extensions",
+                "--headless=new",
+                "--remote-allow-origins=*"
+            ]}
+
+        
     )
     return session
 
@@ -90,12 +101,16 @@ def check_login_error(page, user_id=None):  # ✅ added user_id param
 
             page.wait_for_selector(PIN_INPUT, timeout=10000)
 
+            page.wait_for_timeout(5000)
+            
+
             # --- 🔄 Fetch the code automatically from HireOne API (GET version) ---
             if not user_id:
                 raise Exception("❌ Missing user_id for verification code fetch")
 
             endpoint = f"{HIREONE_API}/get-message-code/?user_id={user_id}"  # ✅ fixed variable name
             logger.info(f"🌐 Requesting verification code from {endpoint} ...")
+            
 
             # ✅ internal Django request to HireOne API
             resp = requests.get(endpoint, timeout=100)
@@ -104,16 +119,19 @@ def check_login_error(page, user_id=None):  # ✅ added user_id param
 
             verification_code = data.get("response", {}).get("code")
 
+            logger.info(f"The code {verification_code}")
+
             if not verification_code:
                 raise Exception("No verification code found in HireOne response")
 
             page.fill(PIN_INPUT, verification_code)
             page.wait_for_timeout(500)
+
             page.click(SUBMIT_BTN)
 
             # Wait for response or next page
             logger.info("⏳ Waiting for LinkedIn to process the verification code...")
-            page.wait_for_load_state("networkidle", timeout=20000)
+            page.wait_for_load_state("networkidle", timeout=10000)
 
             if page.locator("form#email-pin-challenge").count() == 0:
                 logger.info("✅ Email verification code accepted.")
@@ -217,7 +235,8 @@ def test_linkedin_credentials(email, password, user_id):  # ✅ user_id passed t
 
     with sync_playwright() as p:
         try:
-            # browser = p.chromium.launch(headless=False)
+            
+            
             browser = p.chromium.connect_over_cdp(
                 f"wss://connect.steel.dev?apiKey={settings.STEEL_API_KEY}&sessionId={session.id}"
             )
