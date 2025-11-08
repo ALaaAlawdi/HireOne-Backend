@@ -3125,7 +3125,6 @@ class UserAccountStatusView(APIView):
 class GmailMessagesView(APIView):
     # authentication_classes = [TokenAuthentication]
     # permission_classes = [IsAuthenticated]
-
     def get(self , request):
 
         user_id = request.query_params.get("user_id")
@@ -3240,8 +3239,7 @@ class GmailMessagesView(APIView):
             response=linkedin_code_result,
             http_status_code=status.HTTP_200_OK
             )
-    
-    
+
 class GmailStatusView(APIView):
 
     def get(self, request):

@@ -67490,3 +67490,104 @@ Call log:
 2025-11-06 12:20:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
 2025-11-06 12:20:31 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
 2025-11-06 12:20:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-11-06 14:15:32 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-11-06 14:15:42 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Logging in to LinkedIn...
+2025-11-06 14:16:16 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ No CAPTCHA detected — continuing login flow normally.
+2025-11-06 14:16:17 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: No email verification form found - continuing login flow 
+2025-11-06 14:16:17 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Login failed: Wrong email or password.
+2025-11-06 14:16:21 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-11-06 14:16:44 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-11-06 14:16:48 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Logging in to LinkedIn...
+2025-11-06 14:17:28 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ No CAPTCHA detected — continuing login flow normally.
+2025-11-06 14:17:28 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - WARNING: 🔐 LinkedIn is asking for email verification PIN.
+2025-11-06 14:17:29 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🌐 Requesting verification code from http://127.0.0.1:8000/api/get-message-code/?user_id=2 ...
+2025-11-06 14:17:29 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Email verification handling failed: 404 Client Error: Not Found for url: http://127.0.0.1:8000/api/get-message-code/?user_id=2
+2025-11-06 14:17:30 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-11-06 14:18:09 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-11-06 14:18:13 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Logging in to LinkedIn...
+2025-11-06 14:19:37 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ No CAPTCHA detected — continuing login flow normally.
+2025-11-06 14:19:38 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - WARNING: 🔐 LinkedIn is asking for email verification PIN.
+2025-11-06 14:19:44 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🌐 Requesting verification code from http://127.0.0.1:8000/api/get-message-code/?user_id=2 ...
+2025-11-06 14:19:44 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Email verification handling failed: 404 Client Error: Not Found for url: http://127.0.0.1:8000/api/get-message-code/?user_id=2
+2025-11-06 14:19:45 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-11-06 14:24:45 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-11-06 14:24:48 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Logging in to LinkedIn...
+2025-11-06 14:25:25 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ No CAPTCHA detected — continuing login flow normally.
+2025-11-06 14:25:25 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - WARNING: 🔐 LinkedIn is asking for email verification PIN.
+2025-11-06 14:25:26 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🌐 Requesting verification code from http://127.0.0.1:8000/api/get-message-code/?user_id=2 ...
+2025-11-06 14:25:30 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-11-06 14:25:34 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ⏳ Waiting for LinkedIn to process the verification code...
+2025-11-06 14:25:54 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Email verification handling failed: Timeout 20000ms exceeded.
+=========================== logs ===========================
+"domcontentloaded" event fired
+"load" event fired
+============================================================
+2025-11-06 14:25:54 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-11-06 14:39:22 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-11-06 14:39:26 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Logging in to LinkedIn...
+2025-11-06 14:40:00 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ No CAPTCHA detected — continuing login flow normally.
+2025-11-06 14:40:00 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - WARNING: 🔐 LinkedIn is asking for email verification PIN.
+2025-11-06 14:40:01 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🌐 Requesting verification code from http://127.0.0.1:8000/api/get-message-code/?user_id=2 ...
+2025-11-06 14:40:02 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Email verification handling failed: No verification code found in HireOne response
+2025-11-06 14:40:03 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-11-06 14:41:56 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-11-06 14:42:00 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Logging in to LinkedIn...
+2025-11-06 14:42:43 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ No CAPTCHA detected — continuing login flow normally.
+2025-11-06 14:42:43 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - WARNING: 🔐 LinkedIn is asking for email verification PIN.
+2025-11-06 14:42:45 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🌐 Requesting verification code from http://127.0.0.1:8000/api/get-message-code/?user_id=2 ...
+2025-11-06 14:42:46 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Email verification handling failed: No verification code found in HireOne response
+2025-11-06 14:42:46 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-11-06 14:44:17 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-11-06 14:44:20 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Logging in to LinkedIn...
+2025-11-06 14:44:55 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ No CAPTCHA detected — continuing login flow normally.
+2025-11-06 14:44:55 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - WARNING: 🔐 LinkedIn is asking for email verification PIN.
+2025-11-06 14:45:01 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🌐 Requesting verification code from http://127.0.0.1:8000/api/get-message-code/?user_id=2 ...
+2025-11-06 14:45:03 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Email verification handling failed: No verification code found in HireOne response
+2025-11-06 14:45:05 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-11-06 14:47:16 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-11-06 14:47:19 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Logging in to LinkedIn...
+2025-11-06 14:47:53 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ No CAPTCHA detected — continuing login flow normally.
+2025-11-06 14:47:54 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - WARNING: 🔐 LinkedIn is asking for email verification PIN.
+2025-11-06 14:47:59 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🌐 Requesting verification code from http://127.0.0.1:8000/api/get-message-code/?user_id=2 ...
+2025-11-06 14:48:01 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Email verification handling failed: No verification code found in HireOne response
+2025-11-06 14:48:01 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-11-06 14:49:45 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-11-06 14:49:49 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Logging in to LinkedIn...
+2025-11-06 14:50:25 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ No CAPTCHA detected — continuing login flow normally.
+2025-11-06 14:50:25 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - WARNING: 🔐 LinkedIn is asking for email verification PIN.
+2025-11-06 14:50:31 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🌐 Requesting verification code from http://127.0.0.1:8000/api/get-message-code/?user_id=2 ...
+2025-11-06 14:50:34 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-11-06 14:50:34 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: The code None
+2025-11-06 14:50:34 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Email verification handling failed: No verification code found in HireOne response
+2025-11-06 14:50:34 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-11-06 14:52:37 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-11-06 14:52:41 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Logging in to LinkedIn...
+2025-11-06 14:53:21 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ No CAPTCHA detected — continuing login flow normally.
+2025-11-06 14:53:21 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - WARNING: 🔐 LinkedIn is asking for email verification PIN.
+2025-11-06 14:53:27 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🌐 Requesting verification code from http://127.0.0.1:8000/api/get-message-code/?user_id=2 ...
+2025-11-06 14:53:30 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-11-06 14:53:30 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: The code None
+2025-11-06 14:53:30 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Email verification handling failed: No verification code found in HireOne response
+2025-11-06 14:53:31 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-11-06 14:54:20 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-11-06 14:54:24 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Logging in to LinkedIn...
+2025-11-06 14:54:59 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ No CAPTCHA detected — continuing login flow normally.
+2025-11-06 14:54:59 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - WARNING: 🔐 LinkedIn is asking for email verification PIN.
+2025-11-06 14:55:05 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🌐 Requesting verification code from http://127.0.0.1:8000/api/get-message-code/?user_id=2 ...
+2025-11-06 14:55:08 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-11-06 14:55:08 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: The code None
+2025-11-06 14:55:08 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Email verification handling failed: No verification code found in HireOne response
+2025-11-06 14:55:08 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-11-06 15:00:04 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-11-06 15:00:07 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Logging in to LinkedIn...
+2025-11-06 15:00:40 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ No CAPTCHA detected — continuing login flow normally.
+2025-11-06 15:00:40 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - WARNING: 🔐 LinkedIn is asking for email verification PIN.
+2025-11-06 15:00:46 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🌐 Requesting verification code from http://127.0.0.1:8000/api/get-message-code/?user_id=2 ...
+2025-11-06 15:00:49 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-11-06 15:00:49 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: The code 745633
+2025-11-06 15:00:54 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ⏳ Waiting for LinkedIn to process the verification code...
+2025-11-06 15:02:13 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ Email verification code accepted.
+2025-11-06 15:02:13 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ Login successful.
+2025-11-06 15:02:14 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Login successful. User credentials are correct
+2025-11-06 15:02:16 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-11-06 20:40:37 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
