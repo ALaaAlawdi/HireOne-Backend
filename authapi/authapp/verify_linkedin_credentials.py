@@ -32,7 +32,6 @@ def create_session(proxy_location: str = "RIYADH", solve_cap: bool = True, sessi
                 "--headless=new",
                 "--remote-allow-origins=*"
             ]}
-
         
     )
     return session

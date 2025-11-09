@@ -158,8 +158,15 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Cors Handling
 
 CORS_ALLOWED_ORIGINS = [
-    "http://127.0.0.1:5500",  # Your HTML preview server
+    "https://cleverwayai.com",
+    "https://www.cleverwayai.com",
+    "http://127.0.0.1:5500",
     "http://localhost:5500",
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://cleverwayai.com",
+    "https://www.cleverwayai.com",
 ]
 
 CELERY_BROKER_URL = "redis://localhost:6379/0"
