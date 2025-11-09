@@ -36,7 +36,8 @@ DEBUG = False
 ALLOWED_HOSTS = ["cleverwayai.com", "www.cleverwayai.com"]
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
-SECURE_SSL_REDIRECT = False
+SECURE_SSL_REDIRECT = True
+
 
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
@@ -165,8 +166,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CORS_ALLOWED_ORIGINS = [
     "https://cleverwayai.com",
     "https://www.cleverwayai.com",
-    "http://127.0.0.1:5500",
-    "http://localhost:5500",
+    # "http://127.0.0.1:5500",
+    # "http://localhost:5500",
 ]
 
 CSRF_TRUSTED_ORIGINS = [
