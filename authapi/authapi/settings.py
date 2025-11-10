@@ -32,15 +32,14 @@ SECRET_KEY = "django-insecure-&-xp*(oe&j($s+k70*+112-92(m-mgon+%bw4$wr8mb0&wou_(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-# ALLOWED_HOSTS = ["*"]
-ALLOWED_HOSTS = ["cleverwayai.com", "www.cleverwayai.com"]
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
-SECURE_SSL_REDIRECT = True
+ALLOWED_HOSTS = ["*"]
+# ALLOWED_HOSTS = ["cleverwayai.com", "www.cleverwayai.com"]
+# SESSION_COOKIE_SECURE = True
+# CSRF_COOKIE_SECURE = True
+# SECURE_SSL_REDIRECT = True
 
-
-CORS_ALLOW_ALL_ORIGINS = True
-CORS_ALLOW_CREDENTIALS = True
+# CORS_ALLOW_ALL_ORIGINS = True
+# CORS_ALLOW_CREDENTIALS = True
 X_FRAME_OPTIONS = 'ALLOWALL'
 
 SESSION_ENGINE = "django.contrib.sessions.backends.db"  # or use cache or signed_cookies
@@ -166,14 +165,19 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CORS_ALLOWED_ORIGINS = [
     "https://cleverwayai.com",
     "https://www.cleverwayai.com",
-    # "http://127.0.0.1:5500",
-    # "http://localhost:5500",
+    "http://localhost:5173",       # ✅ Your React app
+    "http://127.0.0.1:5173",       # ✅ Same React app via 127.0.0.1
+    "http://127.0.0.1:5500",       # optional
+    "http://localhost:5500",       # optional
 ]
 
 CSRF_TRUSTED_ORIGINS = [
     "https://cleverwayai.com",
     "https://www.cleverwayai.com",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
 ]
+
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 

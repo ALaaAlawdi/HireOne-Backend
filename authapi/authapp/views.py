@@ -411,6 +411,7 @@ class UserSignupView(APIView):
 
 
 class UserLoginView(APIView):
+    
     def post(self, request):
         email = request.data.get("email")
         password = request.data.get("password")
@@ -442,6 +443,60 @@ class UserLoginView(APIView):
             status=False,
             status_code=400,
             http_status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    
+    def get(self , request):
+        email = request.query_params.get("email")
+        password = request.query_params.get("password")
+
+        if not email or not password:
+            return build_response(
+                message="Email and password are required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        
+        try:
+            user = User.objects.get(email=email)
+        except User.DoesNotExist:
+            return build_response(
+                message="Invalid email or user not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND
+            )
+        
+        # 🔐 Authenticate user
+        user = authenticate(username=user.username, password=password)
+        if not user:
+            return build_response(
+                message="Incorrect password",
+                status=False,
+                status_code=401,
+                http_status_code=status.HTTP_401_UNAUTHORIZED,
+            )
+        
+
+        # 🧠 Check admin privileges
+        if user.is_staff or user.is_superuser:
+                token, _ = Token.objects.get_or_create(user=user)
+                return build_response(
+                    message="Login successful",
+                    status=True,
+                    status_code=200,
+                    response={
+                        "token": token.key,
+                    },
+                    http_status_code=status.HTTP_200_OK,
+                )
+        
+        return build_response(
+            message="Access denied - not an admin",
+            status=False,
+            status_code=403,
+            response={"email": user.email, "is_admin": False},
+            http_status_code=status.HTTP_403_FORBIDDEN,
         )
 
 
