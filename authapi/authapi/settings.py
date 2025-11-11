@@ -36,11 +36,16 @@ DEBUG = False
 ALLOWED_HOSTS = ["cleverwayai.com", "www.cleverwayai.com"]
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
-SECURE_SSL_REDIRECT = False
+SECURE_SSL_REDIRECT = True
+SECURE_HSTS_SECONDS = 31536000  # one year
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 
+SECURE_HSTS_PRELOAD = True
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
 X_FRAME_OPTIONS = 'ALLOWALL'
+X_FRAME_OPTIONS = 'DENY'
+
 
 SESSION_ENGINE = "django.contrib.sessions.backends.db"  # or use cache or signed_cookies
 
