@@ -96,7 +96,8 @@ def read_pdf(file_path: str) -> str:
             encoded_data = f.read()
     except Exception as e:
         logger.error("Error reading the file", extra={"file_path": file_path})
-
+        raise ValueError(f"Failed to open file {file_path}: {e}")
+    
     try:
         # Use BytesIO to simulate a file in memory
         with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
@@ -183,7 +184,7 @@ def extract_and_save_resume_info(user):
     if check:
         logger.info("Resume info saved successfully", extra={"user_id": user.id})
     else:
-        logger.error("Failed to save extracted resume info", extra={"user_id": user.id, "message": message})
+        logger.error("Failed to save extracted resume info", extra={"user_id": user.id, "detail": message})
     return check, message
 
 # Function to save extracted resume information into the database
@@ -266,7 +267,7 @@ def generate_reference(user_id, uploaded_file):
                 destination.write(chunk)
 
     except Exception as e:
-        logger.error("generate_reference Error writing file " , extra={"user_id": user_id , "message": e})
+        logger.error("generate_reference Error writing file " , extra={"user_id": user_id , "detail": e})
 
     logger.info("generate_reference successfully writting file", extra={"file_path":file_path })
 
@@ -356,7 +357,7 @@ def get_and_save_user_jobs(job_titles, jobs_locations, user):
         # Save Jobs in Database
         success, msg = save_jobs_from_response(user, results, is_easy_apply="true")
         if not success:
-            logger.error("Could not save jobs in db for user ", extra={"message": msg, "email": user.email })
+            logger.error("Could not save jobs in db for user ", extra={"detail": msg, "email": user.email })
     else:
         logger.info(
             "No EASY APPLY jOBS FOOUND FOR USER: ",
@@ -380,7 +381,7 @@ def get_and_save_user_jobs(job_titles, jobs_locations, user):
         if not non_easy_apply_success:
             logger.info(
                 "Could not save non Easy Apply jobs in db for user: ",
-                extra={"email": user.email , "message": msg_non_easy_apply}
+                extra={"email": user.email , "detail": msg_non_easy_apply}
             )
     else:
         logger.info("No NON EASY aPPLY jOBS FOUND FOR USER: ",extra={"user_email": user.email } )
@@ -428,13 +429,13 @@ def automation_pipeline_user(user):
     
     success, msg = extract_and_save_resume_info(user)
     if not success:
-        logger.error("Failed to generate extract resume", extra={"user_id": user.id , "message": msg})
+        logger.error("Failed to generate extract resume", extra={"user_id": user.id , "detail": msg})
         return
 
     # 2. Generate user preferences
     success, msg = generate_user_preferences(user)
     if not success:
-        logger.error(f"Failed to generate preferences for user " , extra={"user_id" : user.id , "message": msg })
+        logger.error(f"Failed to generate preferences for user " , extra={"user_id" : user.id , "detail": msg })
         return
 
     # # 3. Search for jobs (easy apply)
