@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "rest_framework.authtoken",
     "corsheaders",
     "authapp",
+    "django_extensions",
 ]
 
 MIDDLEWARE = [
