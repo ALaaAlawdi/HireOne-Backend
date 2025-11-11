@@ -32,14 +32,14 @@ SECRET_KEY = "django-insecure-&-xp*(oe&j($s+k70*+112-92(m-mgon+%bw4$wr8mb0&wou_(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ["*"]
-# ALLOWED_HOSTS = ["cleverwayai.com", "www.cleverwayai.com"]
-# SESSION_COOKIE_SECURE = True
-# CSRF_COOKIE_SECURE = True
-# SECURE_SSL_REDIRECT = True
+# ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ["cleverwayai.com", "www.cleverwayai.com"]
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_SSL_REDIRECT = True
 
-# CORS_ALLOW_ALL_ORIGINS = True
-# CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_CREDENTIALS = True
 X_FRAME_OPTIONS = 'ALLOWALL'
 
 SESSION_ENGINE = "django.contrib.sessions.backends.db"  # or use cache or signed_cookies
