@@ -136,7 +136,7 @@ def extract_and_save_resume_info(user):
 
     print(f"settings medai: {settings.MEDIA_ROOT} settings: {settings.BASE_DIR}" )
 
-    rel_path = str(file_path)# .lstrip("/\\")
+    rel_path = str(file_path).lstrip("/\\")
     full_path = Path(settings.BASE_DIR) / rel_path
     
     # Step 1: Read PDF
