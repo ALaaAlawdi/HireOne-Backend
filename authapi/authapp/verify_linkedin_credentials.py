@@ -98,9 +98,9 @@ def check_login_error(page, user_id=None):  # ✅ added user_id param
             PIN_INPUT = "#input__email_verification_pin"
             SUBMIT_BTN = "#email-pin-submit-button"
 
-            page.wait_for_selector(PIN_INPUT, timeout=10000)
+            page.wait_for_selector(PIN_INPUT, timeout=15000)
 
-            page.wait_for_timeout(5000)
+            page.wait_for_timeout(10000)
             
 
             # --- 🔄 Fetch the code automatically from HireOne API (GET version) ---
