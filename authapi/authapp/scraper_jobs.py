@@ -67,6 +67,7 @@ def apply_for_user_jobs(user : User):
              
                 data = response.json()
                 if response.status_code == 200 and data and "results" in data:
+                    logger.info("Successfully Get the code ")
                     for job in data["results"]:
                         if "error" in job:
                             error_logs.append({

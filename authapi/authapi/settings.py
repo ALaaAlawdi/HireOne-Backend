@@ -202,6 +202,7 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1  # Reduce prefetch for Windows
 CELERY_WORKER_DISABLE_RATE_LIMITS = True
 CELERY_WORKER_MAX_TASKS_PER_CHILD = 1000
 
+
 CELERY_BEAT_SCHEDULE = {
     "search_for_jobs_after_24_hours": {
         "task": "authapp.tasks.run_job_search_for_all_users",
@@ -210,7 +211,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     "apply_for_user_jobs_every_two_hours": {
         "task": "authapp.tasks.run_single_scraper",
-        # "schedule": crontab(minute="30", hour="9,14,20"),
+        "schedule": crontab(minute="30", hour="9,14,20"),
         "schedule": 50 ,
     },
     "reset_user_apply_turns_daily": {

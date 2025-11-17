@@ -148,7 +148,7 @@ def report_frequency():
 
         delivered_on = user_report.delivered_on
         reporting_frequency = user_report.reporting_frequency
-
+        
         # If no report was ever delivered
         if not delivered_on:
             user_report.is_pending = True

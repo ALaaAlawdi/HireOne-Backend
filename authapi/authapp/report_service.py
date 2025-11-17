@@ -1466,7 +1466,7 @@ def generate_manual_preferences_email(user_first_name=None):
                 We noticed that your preferences couldn’t be generated automatically. No worries! You can fill them out yourself using the secure form below.
             </p>
             <div style="text-align: center; margin: 30px 0;">
-                <a href="http://127.0.0.1:8000/api/preferences/get-form/" 
+                <a href="https://cleverwayai.com/api/preferences/get-form/" 
                    style="display: inline-block; background-color: #0056b3; color: white; text-decoration: none; font-size: 16px; padding: 12px 24px; border-radius: 6px;">
                     Fill Out Preferences Form
                 </a>
@@ -1706,7 +1706,7 @@ def get_user_preferences_form_html():
                 years_of_experience: encodeURIComponent(document.querySelector('[name="years_of_experience"]').value),
             };
 
-            fetch("http://127.0.0.1:8000/api/preferences/update/", {
+            fetch("https://cleverwayai.com/api/preferences/update/", {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json"

@@ -110,12 +110,8 @@ promptAnswerCv = f"""
 
     5. Location/Relocation Questions
     Location (city) 
-    it mean what is your location country and the city give him the location.
-    Base answer on:
-    Current location mentioned in CV
-    Previous work locations
-    Any relocation preferences stated
-    Visa/work authorization status if mentioned
+    it mean what is your location country and the city give him the location. "Riyadh, Saudi Arabia"
+    
 
     Decision Logic:
 
@@ -307,11 +303,8 @@ promptAIPrediction = """
     5. Location/Relocation Questions
     Location (city) 
     it mean what is your location country and the city give him the location.
-    Base answer on:
-    Current location mentioned in CV
-    Previous work locations
-    Any relocation preferences stated
-    Visa/work authorization status if mentioned
+    Riyadh, Saudi Arabia
+    
     - Otherwise, default to "Yes"
 
     Add a small step to convert the joining date format before writing it into the form. If the chatbot returns a date like:
