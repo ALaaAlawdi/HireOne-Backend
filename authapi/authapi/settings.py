@@ -207,12 +207,11 @@ CELERY_BEAT_SCHEDULE = {
     "search_for_jobs_after_24_hours": {
         "task": "authapp.tasks.run_job_search_for_all_users",
         "schedule": crontab(minute=0, hour="9,18"),
-    #    # "schedule": crontab(day_of_week="*", hour="0", minute="0"), # Every day at midnight
+    
     },
     "apply_for_user_jobs_every_two_hours": {
         "task": "authapp.tasks.run_single_scraper",
-        "schedule": crontab(minute="30", hour="9,14,20"),
-        "schedule": 50 ,
+        "schedule": crontab(minute="30"),
     },
     "reset_user_apply_turns_daily": {
         "task": "authapp.tasks.reset_user_apply_turns",
