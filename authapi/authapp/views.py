@@ -160,7 +160,7 @@ class GoogleSignInView(APIView):
             #     http_status_code=status.HTTP_400_BAD_REQUEST,
             # )
             return redirect(
-                f"http://localhost:5173/login?success=false@reason=oauth-callback-missing-code"
+                f"https://cleverwayai.com/login?success=false@reason=oauth-callback-missing-code"
             )
 
         if not state:
@@ -171,7 +171,7 @@ class GoogleSignInView(APIView):
             #     http_status_code=status.HTTP_400_BAD_REQUEST,
             # )
             return redirect(
-                f"http://localhost:5173/login?success=false@reason=oauth-callback-missing-state"
+                f"https://cleverwayai.com/login?success=false@reason=oauth-callback-missing-state"
             )
 
         time.sleep(5)
@@ -210,7 +210,7 @@ class GoogleSignInView(APIView):
                     time.sleep(retry_delay)
                 else:
                     return redirect(
-                        f"http://localhost:5173/login?success=false@reason={str(e)}"
+                        f"https://cleverwayai.com/login?success=false@reason={str(e)}"
                     )
 
         # Extract profile info
@@ -227,18 +227,16 @@ class GoogleSignInView(APIView):
                 "last_name": last_name,
             },
         )
-
+        
         token, _ = Token.objects.get_or_create(user=user)
+        # Decide redirect based on new or existing user
+        redirect_base = "https://cleverwayai.com"
 
-        # return build_response(
-        #     message="Signup successful",
-        #     status=True,
-        #     status_code=201,
-        #     response={"token": token.key},
-        #     http_status_code=status.HTTP_201_CREATED,
-        # )
+        if created:
+            return redirect(f"{redirect_base}/upload-resume?success=true&token={token.key}&new_user=true")
+        else:
+            return redirect(f"{redirect_base}/dashboard?success=true&token={token.key}&new_user=false")
 
-        return redirect(f"http://localhost:5173/login?success=true&token={token}")
 
 
 class GoogleEmailAccessView(APIView):
