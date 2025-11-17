@@ -206,27 +206,22 @@ CELERY_WORKER_MAX_TASKS_PER_CHILD = 1000
 CELERY_BEAT_SCHEDULE = {
     "search_for_jobs_after_24_hours": {
         "task": "authapp.tasks.run_job_search_for_all_users",
-        "schedule": crontab(minute=0, hour="9,18"),
-    #    # "schedule": crontab(day_of_week="*", hour="0", minute="0"), # Every day at midnight
+        "schedule": crontab(minute="5"),
     },
-    "apply_for_user_jobs_every_two_hours": {
-        "task": "authapp.tasks.run_single_scraper",
-        "schedule": crontab(minute="30", hour="9,14,20"),
-        "schedule": 50 ,
-    },
+    # "apply_for_user_jobs_every_two_hours": {
+    #     "task": "authapp.tasks.run_single_scraper",
+    #     "schedule": crontab(minute="30"),
+    # },
     "reset_user_apply_turns_daily": {
         "task": "authapp.tasks.reset_user_apply_turns",
-        "schedule": crontab(hour=0, minute=0),  # Every day at midnight
+        "schedule": crontab(hour=0, minute=0),
     },
     "report_frequency": {
         "task": "authapp.tasks.report_frequency",
-        # runs every 2 minutes
-        # "schedule": 60,
         "schedule": crontab(minute=0, hour="*/2"),
     },
     "change_report_frequency":{
         "task":"authapp.tasks.change_report_frequency",
-        # "schedule": 60,
        "schedule": crontab(minute=0, hour="*/2"),
     }
     
