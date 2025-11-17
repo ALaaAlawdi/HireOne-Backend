@@ -59,7 +59,7 @@ def safe_apply_for_user_jobs(user):
         print(f"🔓 Lock released for user {user.username}")
 
 
-# @shared_task
+@shared_task
 def run_single_scraper():
     """Run the job [application scraper for all users with global & per-user locking."""
     task_lock = redis_client.lock("global-scraper-task-lock", timeout=600)
