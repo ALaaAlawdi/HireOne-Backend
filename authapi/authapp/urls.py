@@ -83,6 +83,11 @@ urlpatterns = [
         "plan/subscribe/", 
         UserPlansSubscribingView.as_view(),
         name="subscribe"
+    ),  
+    path(
+        "public/plans/",
+        PublicPlansView.as_view(),
+        name="public-plans"
     ),
     path(
         "common-questions/",

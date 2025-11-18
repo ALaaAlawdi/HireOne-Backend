@@ -2413,6 +2413,41 @@ class JobsLogs(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
+class PublicPlansView(APIView):
+    permission_classes = []  # Public or Token-based
+    authentication_classes = []
+
+    def get(self, request):
+        try:
+            plans = Plans.objects.all().order_by("id")
+
+            data = [
+                {
+                    "id": pl.id,
+                    "name": pl.name,
+                    "description": pl.description,
+                    "price": pl.price,
+                    "duration": pl.duration,
+                }
+                for pl in plans
+            ]
+
+            return build_response(
+                message="Plans fetched successfully",
+                status=True,
+                status_code=200,
+                response=data,
+                http_status_code=status.HTTP_200_OK,
+            )
+
+        except Exception as e:
+            return build_response(
+                message=f"Failed to fetch plans: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 # Create a plane filll by admin
 class AddPlanView(APIView):
     """
@@ -2430,12 +2465,13 @@ class AddPlanView(APIView):
             "price": 49.99
         }
         """
+        
         name = request.data.get("name")
         description = request.data.get("description")
         price = request.data.get("price")
         duration = request.data.get("duration")
         
-      
+
         if not name or not description or price is None:
             return build_response(
                 message="All fields (name, description, price) are required",
@@ -2495,59 +2531,7 @@ class AddPlanView(APIView):
                 response={"error": str(e)},
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
- 
-    # get all plans
-    def get(self, request):
-        try:
-            # Define custom order (Basic → Standard → Premium)
-            ordering = Case(
-                When(name="Basic", then=Value(1)),
-                When(name="Standard", then=Value(2)),
-                When(name="Premium", then=Value(3)),
-                default=Value(99),
-                output_field=IntegerField(),
-            )
 
-            # Apply ordering
-            plans = Plans.objects.all().order_by(ordering)
-
-            if not plans.exists():
-                return build_response(
-                    message="No plans available",
-                    status=True,
-                    status_code=200,
-                    http_status_code=status.HTTP_404_NOT_FOUND,
-                )
-
-            # Serialize response
-            data = [
-                {
-                    "id": pl.id,
-                    "name": pl.name,
-                    "description": pl.description,
-                    "price": pl.price,
-                    "duration": pl.duration,
-                }
-                for pl in plans
-            ]
-
-            return build_response(
-                message="Plans fetched successfully (ordered)",
-                status=True,
-                status_code=200,
-                response=data,
-                http_status_code=status.HTTP_200_OK,
-            )
-
-        except Exception as e:
-            return build_response(
-                message=f"Failed to fetch plans: {str(e)}",
-                status=False,
-                status_code=500,
-                response={"error": str(e)},
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
-    
     def delete(self, request):
         plan_id = request.data.get("plan_id")
         if not plan_id:
