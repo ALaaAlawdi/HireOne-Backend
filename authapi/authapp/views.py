@@ -1341,6 +1341,23 @@ class UpdateUserPrefrencesFromWebView(APIView):
                 status_code=400,
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
+        
+        if len(job_titles) > 20:
+            return build_response(
+                message="You can only add up to 20 job titles.",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if len(job_locations) > 20:
+            return build_response(
+                message="You can only add up to 20 job locations.",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
        
         for job in job_titles:
             print(job)
