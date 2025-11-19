@@ -470,6 +470,7 @@ def extract_code_linkedin_message(messages):
         - Read the provided Gmail message summaries.
         - Detect if ANY email is from LinkedIn security (sender contains: "security-noreply@linkedin.com" OR subject contains "verification code").
         - Extract ONLY the 6-digit verification code inside that email.
+        plz take the last message if multiple linkedin messages found based on the time daate
 
         STRICT RULES:
         - The output MUST be a valid JSON object.
