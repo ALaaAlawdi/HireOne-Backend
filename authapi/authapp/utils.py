@@ -465,23 +465,34 @@ def extract_code_linkedin_message(messages):
 
     # Build the GPT prompt
     prompt = f"""
-        You are a data extraction assistant. 
-        Given the following recent Gmail messages, find if there is any message from LinkedIn (e.g. "security-noreply@linkedin.com") 
-        containing a 6-digit verification code. 
+        You are an intelligent data-extraction assistant.
 
-        Return ONLY a JSON object in this exact format:
+        Your task:
+        - Read the provided Gmail message summaries.
+        - Detect if ANY email is from LinkedIn security (sender contains: "security-noreply@linkedin.com" OR subject contains "verification code").
+        - Extract ONLY the 6-digit verification code inside that email.
+
+        STRICT RULES:
+        - The output MUST be a valid JSON object.
+        - No explanations, no extra text, no comments.
+        - If a code is found, return:
         {{
-        "code": "123456"
+            "code": "XXXXXX"
+        }}
+        - If NO code is found, return:
+        {{
+            "code": null
         }}
 
-        If no LinkedIn code is found, return:
-        {{
-        "code": null
-        }}
+        Requirements:
+        - Only extract digits (0–9).
+        - Must be exactly 6 digits.
+        - Choose the most recent code if multiple exist.
 
         Here are the messages:
         {messages_text}
-        """
+    """
+
     
     try:
         response_text = openai_chat(prompt)
