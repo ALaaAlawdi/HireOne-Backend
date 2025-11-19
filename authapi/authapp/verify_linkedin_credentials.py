@@ -126,6 +126,7 @@ def check_login_error(page, user_id=None):  # ✅ added user_id param
             page.wait_for_timeout(500)
             
             page.click(SUBMIT_BTN)
+            page.wait_for_timeout(10000)
 
             # Wait for response or next page
             logger.info("⏳ Waiting for LinkedIn to process the verification code...")
