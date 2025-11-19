@@ -202,7 +202,6 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1  # Reduce prefetch for Windows
 CELERY_WORKER_DISABLE_RATE_LIMITS = True
 CELERY_WORKER_MAX_TASKS_PER_CHILD = 1000
 
-
 CELERY_BEAT_SCHEDULE = {
     "search_for_jobs_after_24_hours": {
         "task": "authapp.tasks.run_job_search_for_all_users",
