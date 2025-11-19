@@ -14,7 +14,7 @@ HIREONE_API = settings.HIREONE_API
 logger = setup_logger(__name__)
 
 
-def create_session(proxy_location: str = "RIYADH", solve_cap: bool = False, session_timeout: float = 1800000):
+def create_session(proxy_location: str = "RIYADH", solve_cap: bool = True, session_timeout: float = 1800000):
     session = steel_client.sessions.create(
         # use_proxy=True,
         use_proxy={
@@ -100,7 +100,7 @@ def check_login_error(page, user_id=None):  # ✅ added user_id param
 
             page.wait_for_selector(PIN_INPUT, timeout=15000)
 
-            page.wait_for_timeout(20000)
+            page.wait_for_timeout(10000)
             
             # --- 🔄 Fetch the code automatically from HireOne API (GET version) ---
             if not user_id:
