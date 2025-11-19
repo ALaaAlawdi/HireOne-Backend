@@ -472,6 +472,9 @@ def extract_code_linkedin_message(messages):
         - Extract ONLY the 6-digit verification code inside that email.
         plz take the last message if multiple linkedin messages found based on the time daate
 
+        Your goal:
+            From the single newest LinkedIn security message, extract the 6-digit verification code.
+
         STRICT RULES:
         - The output MUST be a valid JSON object.
         - No explanations, no extra text, no comments.
@@ -480,10 +483,11 @@ def extract_code_linkedin_message(messages):
             "code": "XXXXXX"
         }}
         
-        Requirements:
-        - Only extract digits (0–9).
-        - Must be exactly 6 digits.
-        - Choose the most recent code if multiple exist.
+        CRITICAL REQUIREMENTS:
+            - Extract digits only (0–9).
+            - The code must be exactly 6 digits.
+            - Selecting the most recent LinkedIn message is mandatory.
+            - Never use older messages, even if they also contain codes.
 
         Here are the messages:
         {messages_text}
