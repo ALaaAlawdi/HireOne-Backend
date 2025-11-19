@@ -494,6 +494,7 @@ def extract_code_linkedin_message(messages):
         response_text = openai_chat(prompt)
         result = extract_valid_json(response_text)
     except Exception as e:
+        logger.error(f"Error extracting LinkedIn code: {str(e)}")
         result = {"code": None, "error": str(e)}
 
     return result
