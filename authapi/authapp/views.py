@@ -2636,7 +2636,6 @@ class AddPlanView(APIView):
 class UserPlansSubscribingView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
-    
 
     def post(self, request):
         """
@@ -2711,7 +2710,7 @@ class UserPlansSubscribingView(APIView):
                 PlanNames.STANDARD.value: 2,
                 PlanNames.PREMIUM.value: 3,
             }
-
+            
             current_order = plan_order[user_plans.plan.name]
             new_order = plan_order[plan.name]
 
