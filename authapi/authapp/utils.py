@@ -479,11 +479,7 @@ def extract_code_linkedin_message(messages):
         {{
             "code": "XXXXXX"
         }}
-        - If NO code is found, return:
-        {{
-            "code": null
-        }}
-
+        
         Requirements:
         - Only extract digits (0–9).
         - Must be exactly 6 digits.
