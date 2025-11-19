@@ -1661,7 +1661,7 @@ class ChatbotAPIView(APIView):
                         time.sleep(RETRY_DELAY)
                     else:
                         raise e
-
+                    
         except Exception as e:
             return build_response(
                 message=f"Failed to generate chatbot response after retries: {str(e)}",
@@ -3283,6 +3283,7 @@ class GmailMessagesView(APIView):
                 continue
         
         # Extract the LinkedIn verification code
+        print(f"Final messages: {final_messages}")
         linkedin_code_result = extract_code_linkedin_message(final_messages)
 
         return build_response(
