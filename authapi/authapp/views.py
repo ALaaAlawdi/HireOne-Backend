@@ -3182,126 +3182,134 @@ class UserAccountStatusView(APIView):
 class GmailMessagesView(APIView):
     # authentication_classes = [TokenAuthentication]
     # permission_classes = [IsAuthenticated]
+
     def get(self , request):
 
         user_id = request.query_params.get("user_id")
-        
-        if user_id:
-            # Admin or system call: fetch by user_id
+        try:
+            if user_id:
+                # Admin or system call: fetch by user_id
+                try:
+                    user = User.objects.get(id=user_id)
+                except User.DoesNotExist:
+                    logger.error(f"User with id {user_id} does not exist.")
+                    return build_response(
+                            message="Missing user_id parameter",
+                            status=False,
+                            status_code=400,
+                            http_status_code=status.HTTP_400_BAD_REQUEST
+                        )
+                
             try:
-                user = User.objects.get(id=user_id)
-            except User.DoesNotExist:
-                 logger.error(f"User with id {user_id} does not exist.")
-                 return build_response(
-                        message="Missing user_id parameter",
-                        status=False,
-                        status_code=400,
-                        http_status_code=status.HTTP_400_BAD_REQUEST
-                    )
-            
-        
-        try:
-            google_account = GoogleAccount.objects.get(user=user)
-        except GoogleAccount.DoesNotExist:
-            logger.error(f"GoogleAccount for user id {user.id} does not exist.")
-            return build_response(
-                message="Gmail account not connected",
-                status=False,
-                status_code=404,
-                http_status_code=status.HTTP_404_NOT_FOUND
-            )
-        
-        # Step 2: Rebuild credentials
-        creds_data = {
-            "token": google_account.access_token,
-            "refresh_token": google_account.refresh_token,
-            "token_uri": "https://oauth2.googleapis.com/token",
-            "client_id": settings.GOOGLE_CLIENT_ID,
-            "client_secret": settings.GOOGLE_CLIENT_SECRET,
-            "scopes": settings.GOOGLE_GMAIL_SCOPES,
-        }
-
-
-        creds = Credentials(**creds_data)
-
-        # Step 3: Refresh token if expired
-        if creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-            # update DB
-            google_account.access_token = creds.token
-            google_account.token_expiry = creds.expiry
-            google_account.save(update_fields=["access_token", "token_expiry"])
-
-        # Step 4: Connect to Gmail API
-        try:
-            service = build("gmail", "v1", credentials=creds)
-            results = (
-                service.users()
-                .messages()
-                .list(userId="me", maxResults=5, labelIds=["INBOX"])
-                .execute()
-            )
-
-            messages = results.get("messages", [])
-
-
-            if not messages:
-                logger.info(f"No messages found for user id {user.id}.")
+                google_account = GoogleAccount.objects.get(user=user)
+            except GoogleAccount.DoesNotExist:
+                logger.error(f"GoogleAccount for user id {user.id} does not exist.")
                 return build_response(
-                    message="No messages Found",
+                    message="Gmail account not connected",
                     status=False,
-                    status_code=200,
-                    response={"message": [] },
-                    http_status_code=status.HTTP_200_OK
+                    status_code=404,
+                    http_status_code=status.HTTP_404_NOT_FOUND
                 )
             
-        except Exception as e:
-            logger.error(f"Gmail API error for user id {user.id}: {str(e)}")
-            return build_response(
-                message=f"Gmail API error: {str(e)}",
-                status=False,
-                status_code=500,
-                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
-        
-        # Step 5: Fetch details for each message
-        final_messages = []
-        for msg in messages:
+            # Step 2: Rebuild credentials
+            creds_data = {
+                "token": google_account.access_token,
+                "refresh_token": google_account.refresh_token,
+                "token_uri": "https://oauth2.googleapis.com/token",
+                "client_id": settings.GOOGLE_CLIENT_ID,
+                "client_secret": settings.GOOGLE_CLIENT_SECRET,
+                "scopes": settings.GOOGLE_GMAIL_SCOPES,
+            }
+
+
+            creds = Credentials(**creds_data)
+
+            # Step 3: Refresh token if expired
+            if creds.expired and creds.refresh_token:
+                creds.refresh(Request())
+                # update DB
+                google_account.access_token = creds.token
+                google_account.token_expiry = creds.expiry
+                google_account.save(update_fields=["access_token", "token_expiry"])
+
+            # Step 4: Connect to Gmail API
             try:
-                message_data = (
+                service = build("gmail", "v1", credentials=creds)
+                results = (
                     service.users()
                     .messages()
-                    .get(userId="me", id=msg["id"], format="metadata", metadataHeaders=["Subject", "From", "Date"])
+                    .list(userId="me", maxResults=5, labelIds=["INBOX"])
                     .execute()
                 )
 
-                headers = message_data.get("payload", {}).get("headers", [])
-                msg_info = {h["name"]: h["value"] for h in headers}
-                snippet = message_data.get("snippet", "")
+                messages = results.get("messages", [])
 
-                final_messages.append(
-                    {
-                        "id": msg["id"],
-                        "subject": msg_info.get("Subject", "(No subject)"),
-                        "from": msg_info.get("From", "Unknown sender"),
-                        "date": msg_info.get("Date", ""),
-                        "snippet": snippet,
-                    }
+
+                if not messages:
+                    logger.info(f"No messages found for user id {user.id}.")
+                    return build_response(
+                        message="No messages Found",
+                        status=False,
+                        status_code=200,
+                        response={"message": [] },
+                        http_status_code=status.HTTP_200_OK
+                    )
+                
+            except Exception as e:
+                logger.error(f"Gmail API error for user id {user.id}: {str(e)}")
+                return build_response(
+                    message=f"Gmail API error: {str(e)}",
+                    status=False,
+                    status_code=500,
+                    http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
                 )
-            except Exception:
-                logger.error(f"Failed to fetch message id {msg['id']} for user id {user.id}.")
-                continue
-        
-        # Extract the LinkedIn verification code
-        
-        linkedin_code_result = extract_code_linkedin_message(final_messages)
-        
-        return build_response(
-            message="Successfully get the code",
-            status=True,
-            status_code=200,
-            response=linkedin_code_result,
-            http_status_code=status.HTTP_200_OK
+            
+            # Step 5: Fetch details for each message
+            final_messages = []
+            for msg in messages:
+                try:
+                    message_data = (
+                        service.users()
+                        .messages()
+                        .get(userId="me", id=msg["id"], format="metadata", metadataHeaders=["Subject", "From", "Date"])
+                        .execute()
+                    )
+
+                    headers = message_data.get("payload", {}).get("headers", [])
+                    msg_info = {h["name"]: h["value"] for h in headers}
+                    snippet = message_data.get("snippet", "")
+
+                    final_messages.append(
+                        {
+                            "id": msg["id"],
+                            "subject": msg_info.get("Subject", "(No subject)"),
+                            "from": msg_info.get("From", "Unknown sender"),
+                            "date": msg_info.get("Date", ""),
+                            "snippet": snippet,
+                        }
+                    )
+                except Exception:
+                    logger.error(f"Failed to fetch message id {msg['id']} for user id {user.id}.")
+                    continue
+            
+            # Extract the LinkedIn verification code
+            
+            linkedin_code_result = extract_code_linkedin_message(final_messages)
+            
+            return build_response(
+                message="Successfully get the code",
+                status=True,
+                status_code=200,
+                response=linkedin_code_result,
+                http_status_code=status.HTTP_200_OK
+            )
+        except Exception as e:
+            logger.error(f"Unexpected error in GmailMessagesView: {str(e)}")
+            return build_response(
+                message=f"Unexpected error: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
 class GmailStatusView(APIView):
