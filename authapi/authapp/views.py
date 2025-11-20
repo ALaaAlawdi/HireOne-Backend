@@ -3283,7 +3283,7 @@ class GmailMessagesView(APIView):
                 continue
         
         # Extract the LinkedIn verification code
-        print("Final messages:", final_messages)
+        
         linkedin_code_result = extract_code_linkedin_message(final_messages)
 
         return build_response(
