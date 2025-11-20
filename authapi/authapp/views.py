@@ -3246,6 +3246,7 @@ class GmailMessagesView(APIView):
 
 
             if not messages:
+                logger.info(f"No messages found for user id {user.id}.")
                 return build_response(
                     message="No messages Found",
                     status=False,
@@ -3257,6 +3258,7 @@ class GmailMessagesView(APIView):
         except Exception as e:
             logger.error(f"Gmail API error for user id {user.id}: {str(e)}")
             return build_response(
+                logger.error(f"Gmail API error for user id {user.id}: {str(e)}")
                 message=f"Gmail API error: {str(e)}",
                 status=False,
                 status_code=500,
@@ -3288,6 +3290,7 @@ class GmailMessagesView(APIView):
                     }
                 )
             except Exception:
+                logger.error(f"Failed to fetch message id {msg['id']} for user id {user.id}.")
                 continue
         
         # Extract the LinkedIn verification code
