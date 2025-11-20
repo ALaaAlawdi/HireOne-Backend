@@ -3258,7 +3258,6 @@ class GmailMessagesView(APIView):
         except Exception as e:
             logger.error(f"Gmail API error for user id {user.id}: {str(e)}")
             return build_response(
-                logger.error(f"Gmail API error for user id {user.id}: {str(e)}")
                 message=f"Gmail API error: {str(e)}",
                 status=False,
                 status_code=500,
