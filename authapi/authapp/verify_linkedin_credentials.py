@@ -14,7 +14,7 @@ HIREONE_API = settings.HIREONE_API
 logger = setup_logger(__name__)
 
 
-def create_session(proxy_location: str = "RIYADH", solve_cap: bool = True, session_timeout: float = 1800000):
+def create_session(proxy_location: str = "RIYADH", solve_cap: bool = True, session_timeout: float = 900000):
     session = steel_client.sessions.create(
         # use_proxy=True,
         use_proxy={
