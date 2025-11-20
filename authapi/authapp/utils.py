@@ -484,9 +484,9 @@ def extract_code_linkedin_message(messages):
         - The output MUST be a valid JSON object.
         - No explanations, no extra text, no comments.
         - If a code is found, return:
-        {
-            "code": "XXXXXX"
-        }
+
+        Key: code  
+        Value: "XXXXXX"
 
         CRITICAL REQUIREMENTS:
         - Extract digits only (0–9).
@@ -494,9 +494,10 @@ def extract_code_linkedin_message(messages):
         - Selecting the truly newest LinkedIn message based on the exact timestamp is mandatory.
         - Never use older messages, even if they also contain codes.
         - If NO LinkedIn security emails exist, return:
-        {
-            "code": null
-        }
+        
+        Key:  "code"
+        value: null
+        
 
         Here are the messages:
         {messages_text}
