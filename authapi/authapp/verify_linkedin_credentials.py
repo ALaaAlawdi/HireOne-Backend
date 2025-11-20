@@ -100,8 +100,8 @@ def check_login_error(page, user_id=None):  # ✅ added user_id param
 
             page.wait_for_selector(PIN_INPUT, timeout=15000)
 
-            page.wait_for_timeout(20000)
-            
+            page.wait_for_timeout(30000)
+            logger.info("⏳ Waiting before fetching verification code...")
             # --- 🔄 Fetch the code automatically from HireOne API (GET version) ---
             if not user_id:
                 raise Exception("❌ Missing user_id for verification code fetch")
