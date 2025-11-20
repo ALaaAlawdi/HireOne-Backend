@@ -469,30 +469,33 @@ def extract_code_linkedin_message(messages):
 
         Your task:
         - Read the provided Gmail message summaries.
-        - Detect if ANY email is from LinkedIn security (sender contains: "security-noreply@linkedin.com" OR subject contains "verification code").
-        - Extract ONLY the 6-digit verification code inside that email.
-        plz take the last message if multiple linkedin messages found based on the time daate
-
-        Your goal:
-            From the single newest LinkedIn security message, extract the 6-digit verification code.
+        - Extract ONLY the 6-digit verification code inside the newest LinkedIn security email.
+        - You MUST determine the newest email based strictly on the timestamp found in each message's "date" field.
+        - Ignore list order. Ignore array position. Use ONLY the "date" value to find the most recent message.
+        - If multiple LinkedIn emails exist, choose the one with the most recent (latest) date-time.
 
         STRICT RULES:
         - The output MUST be a valid JSON object.
         - No explanations, no extra text, no comments.
         - If a code is found, return:
-        {{
+        {
             "code": "XXXXXX"
-        }}
-        
+        }
+
         CRITICAL REQUIREMENTS:
-            - Extract digits only (0–9).
-            - The code must be exactly 6 digits.
-            - Selecting the most recent LinkedIn message is mandatory.
-            - Never use older messages, even if they also contain codes.
+        - Extract digits only (0–9).
+        - The code must be exactly 6 digits.
+        - Selecting the truly newest LinkedIn message based on the exact timestamp is mandatory.
+        - Never use older messages, even if they also contain codes.
+        - If NO LinkedIn security emails exist, return:
+        {
+            "code": null
+        }
 
         Here are the messages:
         {messages_text}
-    """
+        """
+
 
     
     try:
