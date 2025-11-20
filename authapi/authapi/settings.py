@@ -220,11 +220,13 @@ CELERY_BEAT_SCHEDULE = {
     },
     "report_frequency": {
         "task": "authapp.tasks.report_frequency",
-        "schedule": crontab(minute=0, hour="*/2"),
+        # "schedule": crontab(minute=0, hour="*/2"),
+        "schedule": 50,
     },
     "change_report_frequency":{
         "task":"authapp.tasks.change_report_frequency",
-       "schedule": crontab(minute=0, hour="*/2"),
+    #    "schedule": crontab(minute=0, hour="*/2"),
+        "schedule": 60,
     }
     
 }
