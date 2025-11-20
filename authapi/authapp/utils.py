@@ -458,7 +458,7 @@ def decode_url_encoded_data(encoded_data):
         return None
     
 def extract_code_linkedin_message(messages):
-    logger.info("Extract LinkedIn verification code from messages", messages=messages)
+    logger.info(f"Extract LinkedIn verification code from messages{messages}")
     messages_text = ""
     for m in messages:
             messages_text += f"From: {m.get('from')}\nSubject: {m.get('subject')}\nSnippet: {m.get('snippet')}\n\n"
