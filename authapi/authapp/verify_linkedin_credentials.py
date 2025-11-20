@@ -126,11 +126,11 @@ def check_login_error(page, user_id=None):  # ✅ added user_id param
             page.wait_for_timeout(500)
             
             page.click(SUBMIT_BTN)
-            page.wait_for_timeout(10000)
+            page.wait_for_timeout(5000)
 
             # Wait for response or next page
             logger.info("⏳ Waiting for LinkedIn to process the verification code...")
-            page.wait_for_load_state("networkidle", timeout=40000)
+            page.wait_for_load_state("networkidle", timeout=20000)
 
             if page.locator("form#email-pin-challenge").count() == 0:
                 logger.info("✅ Email verification code accepted.")
