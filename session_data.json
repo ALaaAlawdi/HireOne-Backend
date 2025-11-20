@@ -1,0 +1,13 @@
+{
+    "session_id": "54c7e6a8-222b-4c06-bd7e-45275e49506d",
+    "created_at": "2025-11-20 10:33:54.302000+00:00",
+    "settings": {
+        "block_ads": true,
+        "region": "lax",
+        "viewport_width": 1920,
+        "viewport_height": 1080,
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "solve_captcha": true,
+        "api_timeout": 300000
+    }
+}
