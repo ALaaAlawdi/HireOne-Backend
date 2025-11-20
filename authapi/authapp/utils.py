@@ -461,7 +461,13 @@ def extract_code_linkedin_message(messages):
     logger.info(f"Extract LinkedIn verification code from messages{messages}")
     messages_text = ""
     for m in messages:
-            messages_text += f"From: {m.get('from')}\nSubject: {m.get('subject')}\nSnippet: {m.get('snippet')}\n\n"
+            messages_text += (
+    f"From: {m.get('from')}\n"
+    f"Subject: {m.get('subject')}\n"
+    f"Snippet: {m.get('snippet')}\n"
+    f"Date: {m.get('date')}\n\n"
+    )
+
 
     # Build the GPT prompt
     prompt = f"""

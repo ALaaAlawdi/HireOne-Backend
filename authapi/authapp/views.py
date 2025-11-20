@@ -102,6 +102,10 @@ from google.auth.transport.requests import Request   # ✅ FIXED
 from googleapiclient.discovery import build
 
 
+from .logger import setup_logger
+
+logger = setup_logger(__name__)
+
 GOOGLE_SCOPES = settings.GOOGLE_SCOPES
 
 class GoogleSignInView(APIView):
@@ -3187,6 +3191,7 @@ class GmailMessagesView(APIView):
             try:
                 user = User.objects.get(id=user_id)
             except User.DoesNotExist:
+                 logger.error(f"User with id {user_id} does not exist.")
                  return build_response(
                         message="Missing user_id parameter",
                         status=False,
@@ -3198,6 +3203,7 @@ class GmailMessagesView(APIView):
         try:
             google_account = GoogleAccount.objects.get(user=user)
         except GoogleAccount.DoesNotExist:
+            logger.error(f"GoogleAccount for user id {user.id} does not exist.")
             return build_response(
                 message="Gmail account not connected",
                 status=False,
@@ -3238,6 +3244,7 @@ class GmailMessagesView(APIView):
 
             messages = results.get("messages", [])
 
+
             if not messages:
                 return build_response(
                     message="No messages Found",
@@ -3248,6 +3255,7 @@ class GmailMessagesView(APIView):
                 )
             
         except Exception as e:
+            logger.error(f"Gmail API error for user id {user.id}: {str(e)}")
             return build_response(
                 message=f"Gmail API error: {str(e)}",
                 status=False,
@@ -3285,7 +3293,7 @@ class GmailMessagesView(APIView):
         # Extract the LinkedIn verification code
         
         linkedin_code_result = extract_code_linkedin_message(final_messages)
-
+        
         return build_response(
             message="Successfully get the code",
             status=True,
