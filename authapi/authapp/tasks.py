@@ -131,7 +131,7 @@ def reset_user_apply_turns():
         print(f"🔄 Reset turns for user {user_turn.user.username} to 2.")
 
 
-@shared_task
+# @shared_task
 def report_frequency():
     """
     Check reporting frequency for each user and send report email
@@ -183,7 +183,7 @@ def report_frequency():
             user_report.is_pending = False
             user_report.save()
 
-@shared_task
+# @shared_task
 def change_report_frequency():
     """
     Just update is_pending based on frequency, no email sending.

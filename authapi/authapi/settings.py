@@ -218,16 +218,16 @@ CELERY_BEAT_SCHEDULE = {
         "task": "authapp.tasks.reset_user_apply_turns",
         "schedule": crontab(hour=0, minute=0),
     },
-    "report_frequency": {
-        "task": "authapp.tasks.report_frequency",
-        # "schedule": crontab(minute=0, hour="*/2"),
-        "schedule": 50,
-    },
-    "change_report_frequency":{
-        "task":"authapp.tasks.change_report_frequency",
-    #    "schedule": crontab(minute=0, hour="*/2"),
-        "schedule": 60,
-    }
+    # "report_frequency": {
+    #     "task": "authapp.tasks.report_frequency",
+    #     # "schedule": crontab(minute=0, hour="*/2"),
+    #     "schedule": 50,
+    # },
+    # "change_report_frequency":{
+    #     "task":"authapp.tasks.change_report_frequency",
+    # #    "schedule": crontab(minute=0, hour="*/2"),
+    #     "schedule": 60,
+    # }
     
 }
 
