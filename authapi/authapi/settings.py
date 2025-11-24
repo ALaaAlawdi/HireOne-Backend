@@ -218,26 +218,25 @@ CELERY_BEAT_SCHEDULE = {
         "task": "authapp.tasks.reset_user_apply_turns",
         "schedule": crontab(minute=0, hour='*/2'),
     },
-    # "report_frequency": {
-    #     "task": "authapp.tasks.report_frequency",
-    #     # "schedule": crontab(minute=0, hour="*/2"),
-    #     "schedule": 50,
-    # },
-    # "change_report_frequency":{
-    #     "task":"authapp.tasks.change_report_frequency",
-    # #    "schedule": crontab(minute=0, hour="*/2"),
-    #     "schedule": 60,
-    # }
+    "report_frequency": {
+        "task": "authapp.tasks.report_frequency",
+        "schedule": crontab(minute=0, hour="*/2"),
+        # "schedule": 50,
+    },
+    "change_report_frequency":{
+        "task":"authapp.tasks.change_report_frequency",
+       "schedule": crontab(minute=0, hour="*/2"),
+        # "schedule": 60,
+    }
     
 }
 
 # Email backend configuration
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-# EMAIL_HOST =  "premium319.web-hosting.com"
+EMAIL_HOST =  "premium319.web-hosting.com"
 EMAIL_PORT = 465
-EMAIL_HOST = "smtp.titan.email"
-# EMAIL_PORT = 587
-EMAIL_USE_TLS = True
+EMAIL_USE_SSL = True                # because 465 uses SSL
+EMAIL_USE_TLS = False               # never use TLS with port 465
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 
