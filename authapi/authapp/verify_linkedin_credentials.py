@@ -186,7 +186,6 @@ def check_login_error(page, user_id=None):  # ✅ added user_id param
 
     return  # --- return and proceed as normal if no error found ---
 
-
 # login function
 def login_linkedin(page, email, password, user_id=None):  # ✅ added user_id param
     try:
@@ -225,7 +224,7 @@ def safe_release(session):
     except Exception as e:
         logger.warning(f"Failed to release Steel session: {e}")
 
-        
+
 def test_linkedin_credentials(email, password, user_id):  # ✅ user_id passed through
     # config steel browser
     session = create_session()
@@ -266,7 +265,7 @@ def test_linkedin_credentials(email, password, user_id):  # ✅ user_id passed t
                         return False
             except TimeoutError:
                 pass
-
+            
             page.wait_for_selector("h3.profile-card-name.text-heading-large", timeout=300000)
             logger.info("test_linkedin_credentials Login successful. User credentials are correct")
             return True
