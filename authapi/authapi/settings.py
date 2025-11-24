@@ -211,7 +211,7 @@ CELERY_BEAT_SCHEDULE = {
         "task": "authapp.tasks.run_single_scraper",
         "schedule": crontab(
                 minute=30,
-                hour="*/3",
+                hour="*",
             ),  # runs 00:30, 01:30, 02:30, ... 23:30
     },
     # "reset_user_apply_turns_daily": {
