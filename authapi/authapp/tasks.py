@@ -4,7 +4,6 @@ from .models import UserApplyTurn,UserReports
 from .views import GenerateReportView
 from .utils import get_and_save_user_jobs
 from .crud.jobs import get_jobs_tiltes
-
 from django.utils import timezone
 from datetime import timedelta
 from threading import Thread
@@ -126,7 +125,7 @@ def reset_user_apply_turns():
     users = UserApplyTurn.objects.all()
     for user_turn in users:
         user_turn.remaining_turns = 2
-        user_turn.last_reset = time.time()
+        user_turn.last_reset = timezone.now()
         user_turn.save()
         print(f"🔄 Reset turns for user {user_turn.user.username} to 2.")
 
