@@ -147,6 +147,7 @@ def report_frequency():
                 to=[user.email],  # or your static email
                 from_email=settings.EMAIL_HOST_USER,
             )
+
             email.content_subtype = "html"
             email.send(fail_silently=False)
             user_report.delivered_on = now

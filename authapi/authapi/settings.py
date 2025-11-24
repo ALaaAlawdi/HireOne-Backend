@@ -233,12 +233,13 @@ CELERY_BEAT_SCHEDULE = {
 
 # Email backend configuration
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST =  "premium319.web-hosting.com"
-EMAIL_PORT = 465
-EMAIL_USE_SSL = True                # because 465 uses SSL
+EMAIL_HOST =  "mail.cleverwayai.com"
+EMAIL_PORT = 587
+# EMAIL_USE_SSL = True                # because 465 uses SSL
 EMAIL_USE_TLS = False               # never use TLS with port 465
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 # Google OAuth configuration
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
