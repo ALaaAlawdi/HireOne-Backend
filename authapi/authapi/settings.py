@@ -214,10 +214,10 @@ CELERY_BEAT_SCHEDULE = {
                 hour="*/3",
             ),  # runs 00:30, 01:30, 02:30, ... 23:30
     },
-    "reset_user_apply_turns_daily": {
-        "task": "authapp.tasks.reset_user_apply_turns",
-        "schedule": crontab(minute=0, hour='*/2'),
-    },
+    # "reset_user_apply_turns_daily": {
+    #     "task": "authapp.tasks.reset_user_apply_turns",
+    #     "schedule": crontab(minute=0, hour='*/2'),
+    # },
     "report_frequency": {
         "task": "authapp.tasks.report_frequency",
         "schedule": crontab(minute=0, hour="*/2"),
@@ -250,6 +250,7 @@ GOOGLE_REDIRECT_URI_EMAIL=os.getenv("GOOGLE_REDIRECT_URI_EMAIL")
 STEEL_API_KEY=os.getenv("STEEL_API_KEY")
 HIREONE_API=os.getenv("HIREONE_API")
 
+
 GOOGLE_SCOPES = [
     "openid",
     "https://www.googleapis.com/auth/userinfo.email",
@@ -264,6 +265,8 @@ GOOGLE_GMAIL_SCOPES = [
     "https://www.googleapis.com/auth/userinfo.profile",
     "https://www.googleapis.com/auth/gmail.readonly",
 ]
+
+
 
 MEDIA_URL = '/media/'
 

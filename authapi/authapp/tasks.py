@@ -72,65 +72,36 @@ def run_single_scraper():
     # Get all user IDs and shuffle to randomize the processing order
     try:
         users = list(User.objects.order_by("?")[:11])
-        user_ids_to_replace = []
-        for user in users:
-            print(f"User to be processed: {user.pk} - {user.username}")
-            user_turns, created = UserApplyTurn.objects.get_or_create(user=user)
-            if user_turns.remaining_turns <= 0:
-                print(f"⛔ Skipping user {user.pk} - {user.username}: No remaining turns.")
-                users.pop(users.index(user))
-                user_ids_to_replace.append(user.pk)
-                continue
-            else:
-                user_turns.remaining_turns -= 1
-                user_turns.save()
-                print(f"✅ User {user.pk} - {user.username}: {user_turns.remaining_turns} turns left.")
-        # Replace skipped users with new ones
-        for user_id in user_ids_to_replace:
-            replaced_turn = (
-                UserApplyTurn.objects
-                .filter(remaining_turns__gt=0)
-                .exclude(user_id__in=[u.id for u in users])
-                .exclude(user_id=user_id)
-                .select_related("user")
-                .order_by("?")
-                .first()
-            )
-            replaced_user = replaced_turn.user if replaced_turn else None
-
-            if replaced_user:
-                users.append(replaced_user)
-                print(f"🔄 Replaced with user {replaced_user.pk} - {replaced_user.username}")
-
+        # user_ids_to_replace = []
+        print(f"User to be processed: {[u.username for u in users ]}")
+           
         max_threads = 10
-
         with ThreadPoolExecutor(max_workers=max_threads) as executor:
-            futures = {executor.submit(safe_apply_for_user_jobs, user): user for user in users}
+                futures = {executor.submit(safe_apply_for_user_jobs, user): user for user in users}
 
-            for future in as_completed(futures):
-                user = futures[future]
-                try:
-                    future.result()
-                except Exception as e:
-                    print(f"❌ [Error] Failed to process user {user.pk}: {e}")
+                for future in as_completed(futures):
+                    user = futures[future]
+                    try:
+                        future.result()
+                    except Exception as e:
+                        print(f"❌ [Error] Failed to process user {user.pk}: {e}")
 
     finally:
         task_lock.release()
         print("✅ Global task lock released. Task complete.")
 
+# @shared_task
+# def reset_user_apply_turns():
+#     """Reset the remaining turns for all users every 24 hours."""
+#     users = UserApplyTurn.objects.all()
+#     for user_turn in users:
+#         user_turn.remaining_turns = 2
+#         user_turn.last_reset = timezone.now()
+#         user_turn.save()
+#         print(f"🔄 Reset turns for user {user_turn.user.username} to 2.")
+
 
 @shared_task
-def reset_user_apply_turns():
-    """Reset the remaining turns for all users every 24 hours."""
-    users = UserApplyTurn.objects.all()
-    for user_turn in users:
-        user_turn.remaining_turns = 2
-        user_turn.last_reset = timezone.now()
-        user_turn.save()
-        print(f"🔄 Reset turns for user {user_turn.user.username} to 2.")
-
-
-# @shared_task
 def report_frequency():
     """
     Check reporting frequency for each user and send report email
@@ -182,7 +153,7 @@ def report_frequency():
             user_report.is_pending = False
             user_report.save()
 
-# @shared_task
+@shared_task
 def change_report_frequency():
     """
     Just update is_pending based on frequency, no email sending.
