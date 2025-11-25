@@ -45,7 +45,7 @@ def deepseek_chat(
     response = requests.post(
         "https://api.deepseek.com/chat/completions",
         headers=headers,
-        data=data
+        json=data,
     )
     response.raise_for_status()
 
