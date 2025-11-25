@@ -202,6 +202,7 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1  # Reduce prefetch for Windows
 CELERY_WORKER_DISABLE_RATE_LIMITS = True
 CELERY_WORKER_MAX_TASKS_PER_CHILD = 1000
 
+# Schedule periodic tasks
 CELERY_BEAT_SCHEDULE = {
     "search_for_jobs_after_24_hours": {
         "task": "authapp.tasks.run_job_search_for_all_users",
@@ -211,7 +212,7 @@ CELERY_BEAT_SCHEDULE = {
         "task": "authapp.tasks.run_single_scraper",
         "schedule": crontab(
                 minute=30,
-                hour="*",
+                hour="8-20",
             ),  # runs 00:30, 01:30, 02:30, ... 23:30
     },
     # "reset_user_apply_turns_daily": {
@@ -250,6 +251,11 @@ FRONTEND_CONNECT_LINKEDIN_TAP=os.getenv("FRONTEND_CONNECT_LINKEDIN_TAP")
 GOOGLE_REDIRECT_URI_EMAIL=os.getenv("GOOGLE_REDIRECT_URI_EMAIL")
 STEEL_API_KEY=os.getenv("STEEL_API_KEY")
 HIREONE_API=os.getenv("HIREONE_API")
+
+
+# llms models 
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 
 
 GOOGLE_SCOPES = [

@@ -13,7 +13,7 @@ import dotenv
 import os
 import json
 import base64
-from .llms import openai_chat
+from .llms import openai_chat , deepseek_chat
 from .report_service import send_login_error_email 
 from .helpers import safe_b64decode , safe_b64encode
 from rest_framework.pagination import PageNumberPagination
@@ -1647,7 +1647,7 @@ class ChatbotAPIView(APIView):
 
             for attempt in range(1, MAX_RETRIES + 1):
                 try:
-                    answer = openai_chat(prompt)
+                    answer = deepseek_chat(prompt)
                     # validate the answer format
                     answer = extract_valid_json(answer)
 
@@ -3071,7 +3071,9 @@ class UserAnalayticsView(APIView):
                 filtered_qs = failed_qs
             else:
                 filtered_qs = qs
-            
+
+            # ORDER BY UPDATED DATE (Newest to Oldest)
+            filtered_qs = filtered_qs.order_by("-updated_at")
 
             # pagination
             def paginate_queryset(queryset, page, page_size):

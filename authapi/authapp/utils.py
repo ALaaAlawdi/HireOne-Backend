@@ -1,6 +1,6 @@
 from rest_framework.response import Response
 from rest_framework import status as http_status
-from .llms import openai_chat
+from .llms import openai_chat , deepseek_chat
 from pathlib import Path
 
 import os
@@ -160,7 +160,7 @@ def extract_and_save_resume_info(user):
     for attempt in range(1, max_retries):
         try:
             logger.info("Calling OpenAI for resume extraction", extra={"user_id": user.id, "attempt": attempt})
-            openai_response = openai_chat(prompt)
+            openai_response = deepseek_chat(prompt)
 
             logger.debug("Extracting JSON from OpenAI response", extra={"user_id": user.id, "attempt": attempt})
             response_json = extract_valid_json(openai_response)
@@ -407,7 +407,7 @@ def generate_user_preferences(user):
             certifications,
         )
 
-        gpt_response = openai_chat(prompt)
+        gpt_response = deepseek_chat(prompt)
         preferences = extract_valid_json(gpt_response)
         if not preferences:
             logger.error(f"generate_user_preferencs no preferencs for  user id {user.id} ")
@@ -506,7 +506,7 @@ def extract_code_linkedin_message(messages):
 
     
     try:
-        response_text = openai_chat(prompt)
+        response_text = deepseek_chat(prompt)
         result = extract_valid_json(response_text)
     except Exception as e:
         logger.error(f"Error extracting LinkedIn code: {str(e)}")
