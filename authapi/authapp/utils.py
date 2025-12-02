@@ -9,6 +9,7 @@ import base64
 import io
 from urllib.parse import unquote_plus
 import base64
+import asyncio
 
 # load env
 from dotenv import load_dotenv
@@ -23,10 +24,11 @@ from .models import (
     UserProjects,
     UserCertifications,
     UserFiles,
+    UserFilesRag
 )
 
 from django.conf import settings
-from .prompts import build_prompt_resume_extraction , get_user_cvPrompt , build_prompt_user_preferences
+from .prompts import build_prompt_resume_extraction , get_user_cvPrompt , build_prompt_user_preferences, build_prompt_code_message
 from .crud.user import ( get_user_details , get_or_update_userDetails, update_or_create_userExperience, 
                         update_or_create_userProjects, update_or_create_userEducation , update_or_create_userCertifications, update_or_create_user_preferences)
 from .crud.jobs import save_jobs_from_response , get_jobs_tiltes
@@ -40,6 +42,8 @@ from .models import User
 from .logger import setup_logger
 import base64
 import binascii
+from uuid import uuid4
+from .knowledge_center.rag import KnowledgeCenter
 
 
 logger = setup_logger(__name__)
@@ -469,40 +473,7 @@ def extract_code_linkedin_message(messages):
     )
 
 
-    # Build the GPT prompt
-    prompt = f"""
-        You are an intelligent data-extraction assistant.
-
-        Your task:
-        - Read the provided Gmail message summaries.
-        - Extract ONLY the 6-digit verification code inside the newest LinkedIn security email.
-        - You MUST determine the newest email based strictly on the timestamp found in each message's "date" field.
-        - Ignore list order. Ignore array position. Use ONLY the "date" value to find the most recent message.
-        - If multiple LinkedIn emails exist, choose the one with the most recent (latest) date-time.
-
-        STRICT RULES:
-        - The output MUST be a valid JSON object.
-        - No explanations, no extra text, no comments.
-        - If a code is found, return:
-
-        Key: code  
-        Value: "XXXXXX"
-
-        CRITICAL REQUIREMENTS:
-        - Extract digits only (0–9).
-        - The code must be exactly 6 digits.
-        - Selecting the truly newest LinkedIn message based on the exact timestamp is mandatory.
-        - Never use older messages, even if they also contain codes.
-        - If NO LinkedIn security emails exist, return:
-        
-        Key:  "code"
-        value: null
-        
-
-        Here are the messages:
-        {messages_text}
-        """
-
+    prompt = build_prompt_code_message(messages_text)
 
     
     try:
@@ -514,3 +485,49 @@ def extract_code_linkedin_message(messages):
 
     return result
 
+# generate user rag file
+def generate_user_text_rag( user_id: int )-> tuple:
+    """
+    Fetches user data and builds prompt for RAG querying.
+    """
+
+    try:
+        # --------------------------------------------
+        # 1. Gather user data
+        # --------------------------------------------
+        user_details, user_preferences, user_experiences , user_projects, user_education , user_certifications = get_user_details(user_id)
+        rag_text = get_user_cvPrompt(
+            user_details,
+            user_preferences,
+            user_experiences,
+            user_projects,
+            user_education,
+            user_certifications,
+        )
+
+        # Unique filename per user (avoid overwrite)
+        filename = f"user_{user_id}_rag_{uuid4().hex}.txt"
+        logger.info(f"Generating RAG file for user {user_id} with filename {filename}")
+        file_path = os.path.join(settings.RAG_FILES_ROOT, filename)
+        
+        # Save file
+        with open(file_path, "w", encoding="utf-8") as f:
+            f.write(rag_text)
+        
+        UserFilesRag.objects.update_or_create(
+            user_id=user_id,
+            file_name=filename,
+            defaults={"file_path": file_path}
+        )
+
+        
+        kc =  KnowledgeCenter(collection_name=filename)
+        status , message = asyncio.run( kc.add_document( document_path = file_path ) )
+        
+        logger.info(f"RAG file generated for user {user_id} at {file_path}")
+        return  status , message
+    except Exception as e:
+        logger.error(f"Error generating RAG file for user {user_id}: {str(e)}")
+        return  False , f"Error generating RAG file: {str(e)}"
+
+    

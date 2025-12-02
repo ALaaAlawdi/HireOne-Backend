@@ -2,7 +2,8 @@ import os
 
 from celery import Celery
 
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "authapi.settings")
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "authapi.settings.local")
 
 app = Celery("hireOne")
 

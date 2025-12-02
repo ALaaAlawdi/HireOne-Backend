@@ -67,8 +67,8 @@ class UserPreferences(models.Model):
     headline = models.TextField(null=True, blank=True)
     cover_letter = models.TextField(null=True, blank=True)
     summary = models.TextField(null=True, blank=True)
-    location_filter = models.CharField(max_length=20 , choices=LocationFilterChoices.choices , default=LocationFilterChoices.ALL)
-    
+    location_filter = models.CharField(max_length=20 , choices=LocationFilterChoices.choices , default=LocationFilterChoices.SELECTED)
+
 
 class UserDetails(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -82,6 +82,9 @@ class UserDetails(models.Model):
     english_proficiency = models.CharField(max_length=255, null=True, blank=True)
     arabic_proficiency = models.CharField(max_length=255, null=True, blank=True)
     user_skills = models.JSONField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
 
 class UserExperience(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -166,7 +169,6 @@ class AdditionalData(models.Model):
     data_and_label = models.JSONField()
 
 
-
 class UserCommonQuestions(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="common_questions")
     answer_mode = models.CharField(max_length=10, choices=ANSWER_MODE, default="ai")
@@ -180,18 +182,10 @@ class UserCommonQuestions(models.Model):
     english_level = models.CharField(max_length=20, null=True, blank=True)  # e.g., Beginner, Intermediate, Fluent
     disability_status = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
     experience_count = models.CharField(max_length=50 , null=True , blank=True)
-    
-    # travel = models.CharField(max_length=12, choices=TRAVEL, null=True, blank=True)
-    # work_authorization = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
-    # visa_sponsorship = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
-    # reason_join = models.TextField(null=True, blank=True)
-    # future_sponsorship = models.CharField(max_length=3, choices=YES_NO, null=True, blank=True)
-    # entertainment_objection = models.CharField(max_length=10, choices=YES_NO_DEPENDS, null=True, blank=True)
-    # additional_info = models.TextField(null=True, blank=True)
 
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
-
+ 
 class UserApplyTurn(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="apply_turn")
     remaining_turns = models.IntegerField(default=2)
@@ -212,3 +206,11 @@ class GoogleAccount(models.Model):
 
     def __str__(self):
         return f"GoogleAccount(user={self.user.email})"
+    
+
+class UserFilesRag(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="rag_files")
+    file_name = models.CharField(max_length=255)
+    file_path = models.CharField(max_length=500)
+    
+    uploaded_at = models.DateTimeField(auto_now_add=True)

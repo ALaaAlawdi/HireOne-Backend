@@ -412,53 +412,13 @@ def getPromptAnswerFromCV(common_questions=None ):
             f"A: {common_questions.start_date}"
         )
 
-    # if common_questions.travel:
-    #     parts.append(
-    #         f"Q: Are you willing to travel for work if required?\n"
-    #         f"A: {common_questions.travel.capitalize()}"
-    #     )
-
-    # if common_questions.work_authorization:
-    #     parts.append(
-    #         f"Q: Are you legally authorized to work in your country?\n"
-    #         f"A: {common_questions.work_authorization.capitalize()}"
-    #     )
-
-    # if common_questions.visa_sponsorship:
-    #     parts.append(
-    #         f"Q: Do you require visa sponsorship from the Employer to work in Saudi Arabia?\n"
-    #         f"A: {common_questions.visa_sponsorship.capitalize()}"
-    #     )
-
+   
     if common_questions.disability_status:
         parts.append(
             f"Q: Do you claim disability status?\n"
             f"A: {common_questions.disability_status.capitalize()}"
         )
 
-    # if common_questions.reason_join:
-    #     parts.append(
-    #         f"Q: Why do you want to join the company?\n"
-    #         f"A: {common_questions.reason_join}"
-    #     )
-
-    # if common_questions.future_sponsorship:
-    #     parts.append(
-    #         f"Q: Will you now or in the future require sponsorship for employment visa status?\n"
-    #         f"A: {common_questions.future_sponsorship.capitalize()}"
-    #     )
-
-    # if common_questions.entertainment_objection:
-    #     parts.append(
-    #         f"Q: Do you have any objections or reservations about working on projects in the entertainment industry?\n"
-    #         f"A: {common_questions.entertainment_objection.capitalize()}"
-    #     )
-
-    # if common_questions.additional_info:
-    #     parts.append(
-    #         f"Q: Is there any other information you would like the recruiter to know?\n"
-    #         f"A: {common_questions.additional_info}"
-    #     )
 
     # 4. Current Salary
     if common_questions.current_salary:
@@ -684,7 +644,7 @@ def build_prompt_user_preferences(
     """
 
 
-def get_user_cvPrompt(user_details,user_preferences, user_experiences , user_projects, user_education , user_certifications, system_prompt):
+def get_user_cvPrompt(user_details,user_preferences, user_experiences , user_projects, user_education , user_certifications):
     lines = []
 
     # User Details
@@ -718,19 +678,16 @@ def get_user_cvPrompt(user_details,user_preferences, user_experiences , user_pro
     # User Preferences
     lines.append("\nUser Preferences:")
     if user_preferences:
-        lines.append(
-            f"  Job locations: {', '.join(user_preferences.job_locations) if user_preferences.job_locations else ''}"
-        )
-        lines.append(
-            f"  Job titles: {', '.join(user_preferences.job_titles) if user_preferences.job_titles else ''}"
-        )
-        # lines.append(f"  Current salary: {user_preferences.current_salary}")
-        # lines.append(f"  Expected salary: {user_preferences.expected_salary}")
-        # lines.append(f"  Notice period: {user_preferences.notice_period}")
+        # lines.append(
+        #     f"  Job locations: {', '.join(user_preferences.job_locations) if user_preferences.job_locations else ''}"
+        # )
+        # lines.append(
+        #     f"  Job titles: {', '.join(user_preferences.job_titles) if user_preferences.job_titles else ''}"
+        # )
+
         lines.append(f"  Headline: {user_preferences.headline}")
         lines.append(f"  Cover letter: {user_preferences.cover_letter}")
         lines.append(f"  Summary: {user_preferences.summary}")
-        # lines.append(f"  Total experience: {user_preferences.total_experience}")
     else:
         lines.append("  No user preferences found.")
 
@@ -773,10 +730,43 @@ def get_user_cvPrompt(user_details,user_preferences, user_experiences , user_pro
             )
     else:
         lines.append("  No certifications found.")
-
-    lines.append("\nPrompt for AI Assistant:")
+    
+    # lines.append("\nPrompt for AI Assistant:")
     # add prompt keep lines in the list
-    lines.append(str(system_prompt))
-
     return "\n".join(lines)
+
+
+def build_prompt_code_message(messages_text: str) -> str:
+    return f"""
+        You are an intelligent data-extraction assistant.
+
+        Your task:
+        - Read the provided Gmail message summaries.
+        - Extract ONLY the 6-digit verification code inside the newest LinkedIn security email.
+        - You MUST determine the newest email based strictly on the timestamp found in each message's "date" field.
+        - Ignore list order. Ignore array position. Use ONLY the "date" value to find the most recent message.
+        - If multiple LinkedIn emails exist, choose the one with the most recent (latest) date-time.
+
+        STRICT RULES:
+        - The output MUST be a valid JSON object.
+        - No explanations, no extra text, no comments.
+        - If a code is found, return:
+
+        Key: code  
+        Value: "XXXXXX"
+
+        CRITICAL REQUIREMENTS:
+        - Extract digits only (0–9).
+        - The code must be exactly 6 digits.
+        - Selecting the truly newest LinkedIn message based on the exact timestamp is mandatory.
+        - Never use older messages, even if they also contain codes.
+        - If NO LinkedIn security emails exist, return:
+        
+        Key:  "code"
+        value: null
+        
+
+        Here are the messages:
+        {messages_text}
+        """
 

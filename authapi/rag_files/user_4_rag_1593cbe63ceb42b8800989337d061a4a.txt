@@ -1,0 +1,57 @@
+User Details:
+  First name: Ala'a
+  Last name: ALawd
+  Position: Senior Software Engineer
+  Location: Riyadh, KSAE
+  Country code: IDE=
+  Mobile number: 5551234569
+  Location: Riyadh, KSAE
+  Nationality: Saudi
+  English proficiency: Professional
+  Arabic proficiency: Native
+  User skills: Python, SQL, JavaScript, LoRA, LLaMA-Factory, vLLM, Unsloth, PostgreSQL, MySQL, MongoDB, LangGraph, RAG, Code reviews, SOLID principles, design patterns, Linear Algebra, Calculus, Probability, Statistics, FastAPI, Django, Streamlit, Docker, Postman, Dogapi, Problem-Solving, Critical Thinking, Communication, Continuous Learning, Attention to Detail, Creative & Analytical Thinking
+
+User Preferences:
+  Headline: AI Agents Systems Engineer | Expert in AI Automation and NLP
+  Cover letter: Dear Hiring Manager,
+
+I am writing to express my interest in opportunities that align with my expertise in AI systems engineering and chatbot development. With extensive experience in designing intelligent agents and fine-tuning language models, I am eager to contribute to innovative projects that leverage AI for transformative solutions.
+
+My background includes developing advanced AI-powered systems, where I have successfully integrated cutting-edge technologies such as FastAPI, Django, and Docker to deliver robust applications. My role as a Chatbot Developer at SMA Soft involved creating context-aware, multi-turn chatbots with data retrieval capabilities, highlighting my ability to engineer sophisticated AI tools.
+
+I am particularly passionate about continuous learning and staying updated with the latest advancements in AI and machine learning. This commitment is reflected in my certifications, including Neural Networks and Deep Learning from DeepLearning.AI and Data Fundamentals from the University of Michigan.
+
+I am excited about the prospect of contributing to a forward-thinking organization and am eager to discuss how my skills and experiences align with your company's vision.
+
+Sincerely,
+Ala’a Alawdi
+  Summary: As an accomplished AI Agents Systems Engineer based in Saudi Arabia, I specialize in developing intelligent AI-driven solutions that enhance automation and communication. With a strong foundation in Python, SQL, and machine learning frameworks, I have engineered sophisticated AI applications, including chatbots and multi-agent systems. My experience spans across various projects, where I have fine-tuned language models for NLP and developed AI-powered tools for diverse applications. I am committed to continuous learning and have earned certifications in data science and AI development. I aim to leverage my skills to drive innovation and efficiency in AI technology.
+
+Experience:
+  - Title: Chatbot Developer, Company: SMA Soft, Start: 2024-08-01, End: 2025-02-01, Description: Designed intelligent chatbots with context-aware, multi-turn conversations, integrating file text extraction and data retrieval features.
+  - Title: Freelance AI Developer, Company: Freelance, Start: 2022-01-01, End: 2024-01-01, Description: Specialized in language model fine-tuning, deep learning for NLP and image classification, and data analytics using SQL and Power BI.
+
+Projects:
+  - Name: AI-Powered Workflow Agents for Automated Marketing and Communication, Description: Created intelligent agents using workflow automation platforms like n8n, Zapier, and NTL for automated email replies and marketing campaign management., Link: , Start: None, End: None
+  - Name: AI Multi-Agent Desktop Automation System, Description: Engineered an AI agent-based system to automate desktop interactions using a collaborative framework of specialized agents., Link: , Start: None, End: None
+  - Name: AI-Powered Book Translation Agent: Arabic-English Academic Content Transformer, Description: Developed an advanced translation system that processes entire academic books from English to Arabic while preserving original formatting., Link: , Start: None, End: None
+  - Name: Grocery Management System Using AI Agents, Description: Developed an AI-powered grocery management system using CrewAI to automate grocery tracking and recipe recommendations., Link: , Start: None, End: None
+  - Name: Chatbot and Short Term Memory, Description: AI Chatbot with OpenAI + LangGraph: Memory management via summarization, MVC-structured, Docker-containerized, production-ready with state debugging., Link: , Start: None, End: None
+  - Name: WhatsApp Agent Automation Project, Description: Developed a Python-based automation agent for WhatsApp using advanced tools and frameworks., Link: , Start: None, End: None
+  - Name: Virtual Research Assistant, Description: AI-powered tool that helps researchers find, summarize, and analyze academic papers using AI agents., Link: , Start: None, End: None
+  - Name: Adaptive Local AI Platform for RAG Optimization, Description: This fully local AI platform optimizes RAG, offering flexible AI model selection and embedding techniques., Link: , Start: None, End: None
+  - Name: AI Chatbot with File Text Extraction and Data Retrieval, Description: Developed an AI-powered chatbot with integrated file text extraction using Streamlit, Llama.cpp, and ChromaDB., Link: , Start: None, End: None
+  - Name: Efficient Fine-Tuning of DeepSeek-R1-Distill-Llama-8B for Arabic NLP Using LoRA, Description: Fine-tuned the DeepSeek-R1-Distill-Llama-8B model on Google Colab using a Tesla T4 GPU, Unsloth for efficient training., Link: , Start: None, End: None
+  - Name: Practical Fine-Tuning of Large Language Models for Arabic NLP with LoRA and vLLM, Description: Fine-tuned LLMs for Arabic NLP using LLaMA-Factory, Hugging Face Transformers, and vLLM with LoRA adapters., Link: , Start: None, End: None
+  - Name: Medical Diagnosis Application with Multidisciplinary Analysis, Description: Python-based application assists in medical diagnosis using specialized AI agents for multidisciplinary analysis., Link: , Start: None, End: None
+  - Name: Multi-Project AI Portfolio: Machine Learning, Deep Learning, NLP, Computer Vision, and Data Analytics, Description: Developed and fine-tuned AI models in NLP, computer vision, and data analysis., Link: , Start: None, End: None
+
+Education:
+  - Institute: IBB University, Major: BS Information Technology, Major: Science, Minor: Computer Science, Grade: Very Good, Start: 2020-01-01, End: 2024-01-01, Grade: Very Good
+
+Certifications:
+  - Name: Applied Data Science Lab, Link: , Description: 
+  - Name: Neural Networks and Deep Learning – DeepLearning.AI, Link: , Description: 
+  - Name: Developing Serverless AI Applications with Rust and AWS, Link: , Description: 
+  - Name: Data Fundamentals – University of Michigan, Link: , Description: 
+  - Name: LLaMA for Python Programmers – University of Michigan, Link: , Description: 

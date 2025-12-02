@@ -136,7 +136,7 @@ MIT (or specify your license)
 
 ## Contact
 
-For support, email: support@igniteai.ai
+For support, email: noreply@cleverwayai.com
 
 ---
 
@@ -144,10 +144,30 @@ For support, email: support@igniteai.ai
 
 ---
 
-----
+## 5. Run the Project
 
-https://premium319.web-hosting.com:2083/cpsess8809175829/frontend/jupiter/ncssl/index.live.php?p=/ssls/installed?withoutSync=1
+### 🔹 Local Development (Recommended)
 
-----
+#### Using `--settings` parameter
+```bash
+python manage.py runserver --settings=authapi.settings.local
 
-cpanle
+Mac/Linux
+
+```bash
+export DJANGO_SETTINGS_MODULE=authapi.settings.local
+
+Windows PowerShell
+
+$env:DJANGO_SETTINGS_MODULE="authapi.settings.local"
+
+Production
+Set the environment variable
+
+export DJANGO_SETTINGS_MODULE=authapi.settings.production
+
+export DJANGO_SETTINGS_MODULE=authapi.settings.local
+celery -A authapi worker -l info
+
+export DJANGO_SETTINGS_MODULE=authapi.settings.production
+celery -A authapi worker -l info -c 4  # Use more concurrency (-c 4) in production

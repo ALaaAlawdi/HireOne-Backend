@@ -121,6 +121,11 @@ urlpatterns = [
          AdminUsersView.as_view(), 
          name="admin-users"),
 
+    path("rag_file/" , 
+         UserRagFilesView.as_view(),
+          name="rag-files"
+         ),
+
     
     
 ]+ static( settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

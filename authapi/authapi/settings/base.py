@@ -1,0 +1,253 @@
+
+
+from pathlib import Path
+from celery.schedules import crontab
+
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+from celery.schedules import crontab
+
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+
+# SECURITY WARNING: keep the secret key used in production secret!
+# ────────────────────────────────────────────────────────────────
+# SECURITY & KEYS (always from env, no unsafe defaults!)
+# ────────────────────────────────────────────────────────────────
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")  # ← MUST be set in every .env
+
+
+
+SESSION_ENGINE = "django.contrib.sessions.backends.db"  # or use cache or signed_cookies
+
+# ────────────────────────────────────────────────────────────────
+# APPLICATIONS
+# ────────────────────────────────────────────────────────────────
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django_celery_beat",
+    "rest_framework",
+    "rest_framework.authtoken",
+    "corsheaders",
+    "authapp",
+    "django_extensions",
+]
+
+MIDDLEWARE = [
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    
+]
+
+ROOT_URLCONF = "authapi.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "authapi.wsgi.application"
+
+
+# ────────────────────────────────────────────────────────────────
+# DATABASE (always from env)
+# ────────────────────────────────────────────────────────────────
+DATABASE_NAME = os.getenv("DATABASE_NAME")
+DATABASE_USER = os.getenv("DATABASE_USER")
+DATABASE_PASSWORD = os.getenv("DATABASE_PASSWORD")
+DATABASE_HOST = os.getenv("DATABASE_HOST")
+DATABASE_PORT = os.getenv("DATABASE_PORT")
+
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": DATABASE_NAME,
+        "USER": DATABASE_USER,
+        "PASSWORD": DATABASE_PASSWORD,
+        "HOST": DATABASE_HOST,
+        "PORT": DATABASE_PORT,
+        "CONN_MAX_AGE": 60,
+    }
+}
+
+
+# ────────────────────────────────────────────────────────────────
+# PASSWORD VALIDATION & REST FRAMEWORK
+# ────────────────────────────────────────────────────────────────
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
+    },
+]
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+    ],
+}
+
+# ────────────────────────────────────────────────────────────────
+# INTERNATIONALIZATION
+# ────────────────────────────────────────────────────────────────
+LANGUAGE_CODE = "en-us"
+TIME_ZONE = "UTC"
+USE_I18N = True
+USE_TZ = True
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# ────────────────────────────────────────────────────────────────
+# STATIC & MEDIA
+# ────────────────────────────────────────────────────────────────
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+RAG_FILES_ROOT = BASE_DIR / "rag_files"
+os.makedirs(RAG_FILES_ROOT, exist_ok=True)
+
+# ────────────────────────────────────────────────────────────────
+# CELERY (common part)
+# ────────────────────────────────────────────────────────────────
+CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
+CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/0")
+CELERY_ACCEPT_CONTENT = ["application/json"]
+
+
+# ────────────────────────────────────────────────────────────────
+# EMAIL (common – will be overridden in local.py)
+# ────────────────────────────────────────────────────────────────
+# Email backend configuration
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST =  "mail.cleverwayai.com"
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+# EMAIL_USE_SSL = True                # because 465 uses SSL
+EMAIL_USE_TLS = False               # never use TLS with port 465
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or "no-reply@cleverwayai.com"
+
+# ────────────────────────────────────────────────────────────────
+# THIRD PARTY KEYS (always from env)
+# ────────────────────────────────────────────────────────────────
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
+GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_CALLBACK")
+FRONTEND_URL= os.getenv("FRONTEND_URL")
+FRONTEND_CONNECT_LINKEDIN_TAP=os.getenv("FRONTEND_CONNECT_LINKEDIN_TAP")
+GOOGLE_REDIRECT_URI_EMAIL=os.getenv("GOOGLE_REDIRECT_URI_EMAIL")
+
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
+STEEL_API_KEY = os.getenv("STEEL_API_KEY")
+HIREONE_API = os.getenv("HIREONE_API")
+
+# ────────────────────────────────────────────────────────────────
+# CELERY BEAT SCHEDULE
+# ────────────────────────────────────────────────────────────────
+CELERY_BEAT_SCHEDULE = {
+    "search_for_jobs_after_24_hours": {
+        "task": "authapp.tasks.run_job_search_for_all_users",
+        "schedule": crontab(minute=30, hour="1,6,10,21"),
+    },
+    "apply_for_user_jobs_every_hour": {
+        "task": "authapp.tasks.run_single_scraper",
+        # "schedule": 50,
+        "schedule": crontab(
+                minute=30,
+                hour="*",
+            ),  # runs 00:30, 01:30, 02:30, ... 23:30
+    },
+    # "reset_user_apply_turns_daily": {
+    #     "task": "authapp.tasks.reset_user_apply_turns",
+    #     "schedule": crontab(minute=0, hour='*/2'),
+    # },
+    "report_frequency": {
+        "task": "authapp.tasks.report_frequency",
+        "schedule": crontab(minute=0, hour="*/2"),
+        # "schedule": 500,
+    },
+    "change_report_frequency":{
+        "task":"authapp.tasks.change_report_frequency",
+       "schedule": crontab(minute=0, hour="*/2"),
+        # "schedule": 60,
+    }
+    
+}
+
+
+# ────────────────────────────────────────────────────────────────
+# GOOGLE SCOPES
+# ────────────────────────────────────────────────────────────────
+GOOGLE_SCOPES = [
+    "openid",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/userinfo.profile",
+    "https://www.googleapis.com/auth/gmail.readonly",
+
+]
+
+GOOGLE_GMAIL_SCOPES = [
+    "openid",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/userinfo.profile",
+    "https://www.googleapis.com/auth/gmail.readonly",
+]
+
+# ────────────────────────────────────────────────────────────────
+# CORS SETTINGS
+# ────────────────────────────────────────────────────────────────
+# SESSION_COOKIE_SECURE = True
+# CSRF_COOKIE_SECURE = True
+# SECURE_HSTS_SECONDS = 31536000  # one year
+# SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+# SECURE_HSTS_PRELOAD = True
+# CORS_ALLOW_ALL_ORIGINS = True
+# CORS_ALLOW_CREDENTIALS = True
+# X_FRAME_OPTIONS = 'ALLOWALL'
+# X_FRAME_OPTIONS = 'DENY'
+
+
+# # Windows-specific Celery settings
+# CELERY_WORKER_POOL = "solo"  # Use solo pool instead of prefork for Windows
+# CELERY_WORKER_CONCURRENCY = 1  # Limit to 1 worker process
+# CELERY_TASK_ALWAYS_EAGER = False  # Keep async execution
+# CELERY_WORKER_PREFETCH_MULTIPLIER = 1  # Reduce prefetch for Windows
+
+# # Additional Windows compatibility settings
+# CELERY_WORKER_DISABLE_RATE_LIMITS = True
+# CELERY_WORKER_MAX_TASKS_PER_CHILD = 1000

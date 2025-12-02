@@ -13,6 +13,7 @@ import dotenv
 import os
 import json
 import base64
+from asgiref.sync import async_to_sync
 from .llms import openai_chat , deepseek_chat
 from .report_service import send_login_error_email 
 from .helpers import safe_b64decode , safe_b64encode
@@ -29,7 +30,14 @@ from .utils import (
     generate_user_preferences,
     automation_pipeline_user,
     get_user_cv_text,
-    extract_code_linkedin_message
+    extract_code_linkedin_message,
+    build_response,
+    generate_reference,
+    extract_valid_json,
+    automation_pipeline_user,
+    generate_user_preferences,
+    extract_and_save_resume_info,
+    decode_url_encoded_data,
 )
 
 from .report_service import prepare_job_report_data , generate_report_html, send_login_error_email, get_user_preferences_form_html
@@ -53,6 +61,7 @@ from .models import (
     Plans,
     UserPlans,
     UserCommonQuestions,
+    UserFilesRag,
 )
 from datetime import timedelta, date
 from django.core.paginator import Paginator
@@ -77,15 +86,6 @@ from .models import (
 from copy import copy
 
 import threading
-from .utils import (
-    build_response,
-    generate_reference,
-    extract_valid_json,
-    automation_pipeline_user,
-    generate_user_preferences,
-    extract_and_save_resume_info,
-    decode_url_encoded_data,
-)
 from .verify_linkedin_credentials import test_linkedin_credentials
 from google_auth_oauthlib.flow import Flow
 from google.oauth2 import id_token
@@ -95,11 +95,14 @@ from .prompts import getAIPredictionPrompt, getPromptAnswerFromCV
 from django.db.models import Q
 import json, traceback
 from django.contrib.auth import get_user_model
-import warnings
-from datetime import datetime, timedelta
+from datetime import  timedelta
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request   # ✅ FIXED
 from googleapiclient.discovery import build
+from .utils import generate_user_text_rag
+
+# import RAG
+from .knowledge_center.rag import KnowledgeCenter
 
 
 from .logger import setup_logger
@@ -976,7 +979,8 @@ class UserPreferencesView(APIView):
 
     def post(self, request):
         data = request.data
-
+        user = request.user
+        
         # Required Field Validation
         if not data.get("job_locations"):
             return build_response(
@@ -1013,6 +1017,19 @@ class UserPreferencesView(APIView):
                 },
             )
 
+            try:
+                logger.info(f"Signal (UserDetails updated) triggered for user ID: {user.id}")
+                generate_user_text_rag(user.id)
+                
+            except Exception as e:
+                logger.error(f"[RAG] Error for user {user.id}: {str(e)}")
+                return build_response(
+                    message="Failed to generate RAG after updating user details",
+                    status=False,
+                    status_code=500,
+                    http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                )
+
             return build_response(
                     message="Preferences successfully saved",
                     status=True,
@@ -1043,10 +1060,6 @@ class UserPreferencesView(APIView):
         data = {
             "job_locations": preferences.job_locations,
             "job_titles": preferences.job_titles,
-
-            # "headline": preferences.headline,
-            # "cover_letter": preferences.cover_letter,
-            # "summary": preferences.summary,
             "location_filter": preferences.location_filter,
            
         }
@@ -1374,6 +1387,8 @@ class UpdateUserPrefrencesFromWebView(APIView):
             preferences.location_filter = location_filter
 
             preferences.save()
+
+           
             
         except UserPreferences.DoesNotExist:
             preferences = UserPreferences.objects.create(
@@ -1382,13 +1397,6 @@ class UpdateUserPrefrencesFromWebView(APIView):
                 job_titles=job_titles,
                 location_filter=location_filter
             )
-
-       
-        # preferences.headline = headlines if headlines else preferences.headline
-        # preferences.summary = summary if summary else preferences.summary
-        # preferences.cover_letter = (
-        #     cover_letter if cover_letter else preferences.cover_letter
-        # )
         
         preferences.save()
 
@@ -1473,6 +1481,7 @@ class UpdateUserDetailsView(APIView):
                 else None
             )
             details.position = safe_b64encode(position) if position else None
+
         if data.get("location"):
             location = (
                 decode_url_encoded_data(data.get("location"))
@@ -1524,6 +1533,19 @@ class UpdateUserDetailsView(APIView):
             details.user_skills = safe_b64encode(json.dumps(user_skills))
         details.save()
 
+        try:
+                logger.info(f"(UserDetails updated) triggered for user ID: {user.id}")
+                generate_user_text_rag(user.id)
+
+        except Exception as e:
+            logger.error(f"[RAG] Error for user {user.id}: {str(e)}")
+            return build_response(
+                message="Failed to generate RAG after updating user details",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        
         return build_response(
             message="User Details Updated successfully",
             status=True,
@@ -1585,8 +1607,7 @@ class ChatbotAPIView(APIView):
         print(request.data)
         question = request.data.get("question")
         user_id = request.data.get("user_id")
-        
-        
+    
         if not question or not user_id:
             return build_response(
                 message="Question is required",
@@ -1606,21 +1627,53 @@ class ChatbotAPIView(APIView):
                 )
         
         
+        # retrieve the rag 
+        userRagfiles = UserFilesRag.objects.filter(user_id=user_id).last()
+
+        if not userRagfiles:
+            try:
+                logger.info(f"Generate RAG for User: {user_id}")
+                s , message = generate_user_text_rag(user_id)
+                if s: 
+                    userRagfiles = UserFilesRag.objects.filter(user_id=user_id).last()
+            except Exception as e:
+                logger.error(f"[RAG] Error for user {user_id}: {str(e)}")
+                pass
+        else:
+            logger.info(f"[RAG] RAG already exists for user {user_id}, skipping regeneration.")
+
+
+        
+        kc = KnowledgeCenter(collection_name=str(userRagfiles.file_name))
+
+        docs_rag = async_to_sync(kc.get_answer)(
+            query=question,
+            similarity_ratio=5,
+            file_path=userRagfiles.file_path,
+            
+        )
+        print(f"RAG DOCS: {docs_rag}")
+        rag_text = "\n\n".join([doc["text"] for doc in docs_rag])
+        print(f"RAG TEXT: {rag_text}")
+        print(f"file name : {userRagfiles.file_name} file path: {userRagfiles.file_path}")
+
+
         ai_prediction = getattr(common_questions, "answer_mode", None)
 
         # here we need to add the smei mode or ai mode
         # from the question model
-        
+
         if not ai_prediction:
             ai_prediction = "ai"
 
         common_q = getPromptAnswerFromCV(common_questions=common_questions)
 
+        
         user_cv_text = None
         if ai_prediction == "ai":
-            user_cv_text = get_user_cv_text(user_id, getAIPredictionPrompt())
+            user_cv_text = getAIPredictionPrompt()
         else:
-            user_cv_text = get_user_cv_text(user_id , common_q )
+            user_cv_text = common_q 
         # Get user CV/profile text
         
         if not user_cv_text:
@@ -1636,6 +1689,7 @@ class ChatbotAPIView(APIView):
             f"{user_cv_text}\n\n"
             "Remember answer the Quetion based on the User CV's\n"
             f"\n\nQuestion: {question}\n"
+            f"\n\nContext : {rag_text}\n"
             "Answer in JSON format with the key 'answer'.\n"
             'Output as:  {"answer": { "string" }}'
         )
@@ -1659,13 +1713,18 @@ class ChatbotAPIView(APIView):
                         http_status_code=status.HTTP_200_OK,
                     )
 
-                except Exception as e:
+                except Exception as es:
                     if attempt < MAX_RETRIES:
                         # logger.warning(f"Attempt {attempt} failed: {e}. Retrying...")
                         time.sleep(RETRY_DELAY)
                     else:
-                        raise e
-                    
+                        return build_response(
+                                message=f"Failed to generate chatbot response after retries: {str(es)}",
+                                status=False,
+                                status_code=500,
+                                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                            )
+                                    
         except Exception as e:
             return build_response(
                 message=f"Failed to generate chatbot response after retries: {str(e)}",
@@ -1673,6 +1732,8 @@ class ChatbotAPIView(APIView):
                 status_code=500,
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+
+
 
 
 class UserJobsView(APIView):
@@ -2074,7 +2135,7 @@ class RunScraperView(APIView):
                     )
 
                     if not email_sent and is_system_failure is False:
-                        send_login_error_email(user.email, error)
+                        # send_login_error_email(user.email, error)
                         email_sent = True
 
             except requests.exceptions.RequestException as e:
@@ -2312,6 +2373,7 @@ class UserReportsView(APIView):
             )
 
 class GenerateReportView(APIView):
+
     def get(self, request):
         user_id = request.query_params.get("user_id")
 
@@ -3214,7 +3276,7 @@ class GmailMessagesView(APIView):
                 )
             
             # Step 2: Rebuild credentials
-            creds_data = {
+            creds_data = { 
                 "token": google_account.access_token,
                 "refresh_token": google_account.refresh_token,
                 "token_uri": "https://oauth2.googleapis.com/token",
@@ -3222,7 +3284,6 @@ class GmailMessagesView(APIView):
                 "client_secret": settings.GOOGLE_CLIENT_SECRET,
                 "scopes": settings.GOOGLE_GMAIL_SCOPES,
             }
-
 
             creds = Credentials(**creds_data)
 
@@ -3589,5 +3650,47 @@ class AdminUsersView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
         
+class UserRagFilesView(APIView):
+    """
+    Endpoint to manually trigger RAG file generation for a user
+    POST /api/admin/build-rag/  { "user_id": 5 }
+    """
 
+    def post(self, request):
+        try:
+            user_id = request.data.get("user_id")
+            print("User ID for RAG generation:", user_id)
+            if not user_id:
+                return build_response(
+                    message="Missing user_id",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
 
+            user = User.objects.filter(id=user_id).first()
+            if not user:
+                return build_response(
+                    message="User not found",
+                    status=False,
+                    status_code=404,
+                    http_status_code=status.HTTP_404_NOT_FOUND,
+                )
+
+            # Trigger RAG generation task
+            s , message = generate_user_text_rag(user.id)
+
+            return build_response(
+                message=f"RAG file generation triggered for user ID {user.id} successfully: {message}",
+                status=True,
+                status_code=200,
+                http_status_code=status.HTTP_200_OK,
+            )
+
+        except Exception as e:
+            return build_response(
+                message=f"Failed to trigger RAG generation: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )

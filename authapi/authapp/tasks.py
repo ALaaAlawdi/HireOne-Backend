@@ -16,6 +16,10 @@ from django.core.mail import EmailMessage
 import requests
 import os
 import dotenv
+from .utils import generate_user_text_rag
+from .logger import setup_logger
+
+logger = setup_logger(__name__)
 
 dotenv.load_dotenv()
 
@@ -185,3 +189,20 @@ def change_report_frequency():
                 user_report.is_pending = False
 
         user_report.save()
+
+
+@shared_task(bind=True, max_retries=3, default_retry_delay=5)
+def generate_rag_task(self, user_id):
+    try:
+        status, message = generate_user_text_rag(user_id)
+
+        if not status:
+            raise Exception(message)
+        
+        logger.info(f"[RAG] Updated successfully for user {user_id}: {message}")
+        return True
+
+    except Exception as e:
+        logger.error(f"[RAG] Error for user {user_id}: {str(e)}")
+        raise self.retry(exc=e)
+    
