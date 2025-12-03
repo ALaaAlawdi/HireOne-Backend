@@ -3,7 +3,9 @@ user_1/
 user_2/
 resumes/
 user
-
+media/
+chroma_db/
+rag_files/
 # Ignore SQLite database
 db.sqlite3
 

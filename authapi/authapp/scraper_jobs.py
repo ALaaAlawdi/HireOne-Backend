@@ -91,7 +91,7 @@ def apply_for_user_jobs(user : User):
                     error_logs.append({f"error_at_attempt_{i+1}": error, "status": status, "is_system_failure": is_system_failure})
 
                     if not email_sent and is_system_failure is False:
-                        send_login_error_email(user.email, error)
+                        # send_login_error_email(user.email, error)
                         email_sent = True
 
             except requests.exceptions.RequestException as e:
@@ -112,7 +112,7 @@ def apply_for_user_jobs(user : User):
         log_entry.number_of_retries = attempts
         log_entry.save()
 
-        send_login_error_email(user.email, error_logs)
+        # send_login_error_email(user.email, error_logs)
         logger.info(f"apply_for_user_jobs Finished job for {user.username} with errors")
         return
 

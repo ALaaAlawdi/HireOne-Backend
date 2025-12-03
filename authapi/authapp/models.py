@@ -214,3 +214,4 @@ class UserFilesRag(models.Model):
     file_path = models.CharField(max_length=500)
     
     uploaded_at = models.DateTimeField(auto_now_add=True)
+
