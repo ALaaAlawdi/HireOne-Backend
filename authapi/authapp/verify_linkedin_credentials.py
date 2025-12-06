@@ -6,6 +6,8 @@ from playwright.sync_api import sync_playwright, TimeoutError
 from steel import Steel
 from django.conf import settings
 import requests  # ✅ Added missing import
+from .crud.steel_profiles import get_profile_id,  save_profile_id , get_or_create_steel_profile
+from django.contrib.auth.models import User
 
 load_dotenv()
 steel_client = Steel(steel_api_key=settings.STEEL_API_KEY)
@@ -14,26 +16,32 @@ HIREONE_API = settings.HIREONE_API
 logger = setup_logger(__name__)
 
 
-def create_session(proxy_location: str = "RIYADH", solve_cap: bool = True, session_timeout: float = 900000):
+def create_session(proxy_location: str = "RIYADH", solve_cap: bool = True, session_timeout: float = 200000, user_profile_id: str = None,
+    persist_profile: bool = False  ):
+
+
     session = steel_client.sessions.create(
-        # use_proxy=True,
-        use_proxy={
-            "geolocation": {"city": proxy_location}
-        },
-        # Uncomment to use Steel's proxy network
-        solve_captcha=solve_cap,  # Uncomment to enable automatic CAPTCHA solving
-        timeout=session_timeout,  # Session timeout in ms,
-        extra_body={
-            "browserLaunchArgs": [
-                "--no-sandbox",
-                "--disable-dev-shm-usage",
-                "--disable-gpu",
-                "--disable-extensions",
-                "--headless=new",
-                "--remote-allow-origins=*"
-            ]}
-        
-    )
+            # use_proxy=True,
+            use_proxy={
+                "geolocation": {"city": proxy_location}
+            },
+            # Uncomment to use Steel's proxy network
+            solve_captcha=solve_cap,  # Uncomment to enable automatic CAPTCHA solving
+            timeout=session_timeout,  # Session timeout in ms,
+            # extra_body={
+            #     "browserLaunchArgs": [
+            #         "--no-sandbox",
+            #         "--disable-dev-shm-usage",
+            #         "--disable-gpu",
+            #         "--disable-extensions",
+            #         "--headless=new",
+            #         "--remote-allow-origins=*"
+            #     ]},
+            profile_id=user_profile_id,
+            persist_profile=persist_profile,
+        )
+    
+
     return session
 
 
@@ -224,10 +232,75 @@ def safe_release(session):
     except Exception as e:
         logger.warning(f"Failed to release Steel session: {e}")
 
+def create_or_load_session(user):
+    """
+    Automatically:
+    - Loads existing Steel profile ID
+    - Or creates a new session and saves the profile ID
+    - Always returns a valid Steel session
+    """
+
+    # # 1️⃣ Load profile from DB
+    existing_profile_id = get_profile_id(user)
+
+    # 2️⃣ If profile exists → reuse it
+    if existing_profile_id:
+        print(f"🔁 Reusing Steel Profile: {existing_profile_id}")
+
+        session = create_session(
+            user_profile_id=existing_profile_id,
+            persist_profile=True   # update cookies, auth, etc.
+        )
+
+        return session
+
+    # 3️⃣ If no profile → create new one
+    print("🆕 Creating a new Steel Profile...")
+
+    session = create_session(
+        # user_profile_id=None,          # new profile
+        persist_profile=True      # persist and upload after session ends
+    )
+
+    # 4️⃣ Save the new profile ID in Django
+    new_profile_id = session.profileId
+    save_profile_id(user, new_profile_id)
+
+    print(f"💾 New profile saved: {new_profile_id}")
+
+    return session
+
+def detect_if_logged_in(page):
+    """
+    Detect if the LinkedIn session is already authenticated
+    using the persisted Steel profile cookies.
+    """
+    try:
+        page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=60000 )
+
+        # When logged in → feed page loads immediately with profile elements
+        if "feed" in page.url:
+            # Confirm profile UI exists
+            user_icon = page.locator("img.global-nav__me-photo, div.feed-identity-module")
+            if user_icon.count() > 0:
+                return True
+        logger.info("Cant retrive the  context browser")
+        return False
+    except Exception:
+        return False
+
 
 def test_linkedin_credentials(email, password, user_id):  # ✅ user_id passed through
     # config steel browser
-    session = create_session()
+
+    try:
+        user = User.objects.get(id=user_id)
+    except User.DoesNotExist:
+        raise Exception(f"❌ User with id {user_id} does not exist")
+
+     # 1️⃣ Retrieve saved profile ID (if exists)
+    session = create_or_load_session(user=user)
+    
 
     logger.info("test_linkedin_credentials Starting Test Linkedin Credentials")
 
@@ -272,7 +345,7 @@ def test_linkedin_credentials(email, password, user_id):  # ✅ user_id passed t
             except TimeoutError:
                 pass
             
-            page.wait_for_selector("h3.profile-card-name.text-heading-large", timeout=300000)
+            page.wait_for_selector("h3.profile-card-name.text-heading-large", timeout=30000)
             logger.info("test_linkedin_credentials Login successful. User credentials are correct")
             return True
         except TimeoutError as e:

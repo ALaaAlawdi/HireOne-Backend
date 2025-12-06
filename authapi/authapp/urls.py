@@ -125,6 +125,9 @@ urlpatterns = [
          UserRagFilesView.as_view(),
           name="rag-files"
          ),
+    path("steel/profile/", 
+         UserSteelProfileView.as_view(), 
+            name="user-steel-profile"),
 
     
     

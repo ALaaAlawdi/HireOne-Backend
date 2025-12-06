@@ -113,6 +113,7 @@ promptAnswerCv = f"""
     it mean what is your location country and the city give him the location. "Riyadh, Saudi Arabia"
     
 
+
     Decision Logic:
 
     If CV shows current residence in or near the location: "Yes"
@@ -148,6 +149,14 @@ promptAnswerCv = f"""
         02/01/2025
         because LinkedIn forms require the format mm/dd/yyyy.
 
+    Squence Question ask a bout company name give company
+    and after that ask a bout date work with
+    "If the form asks for "Dates attended", return the answer only in this exact text pattern:
+    From <MonthName> <Year> To <MonthName> <Year>
+    If the education is still ongoing, return:
+    From <MonthName> <Year> To Present.
+    Do NOT add any other text, no explanations, no complete sentences — only return the date pattern exactly as shown.
+    ExAMPLE From September 2018 To June 2022 "
 
     Example Interactions
     Q: What is your email address?
@@ -313,7 +322,16 @@ promptAIPrediction = """
         02/01/2025
         because LinkedIn forms require the format mm/dd/yyyy.
 
-        
+    Squence Question ask a bout company name give company
+    and after that ask a bout date work with
+
+    "If the form asks for "Dates attended", return the answer only in this exact text pattern:
+    From <MonthName> <Year> To <MonthName> <Year>
+    If the education is still ongoing, return:
+    From <MonthName> <Year> To Present.
+    Do NOT add any other text, no explanations, no complete sentences — only return the date pattern exactly as shown.
+    ExAMPLE From September 2018 To June 2022 "
+
     for Fields "Achievements" and "Problem Example" fields require plain text sentences for this two Avoid special characters, emojis, or very short phrases and 
     Each field should contain at least one full sentence (10 to 15+ chars).
 

@@ -215,3 +215,13 @@ class UserFilesRag(models.Model):
     
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
+class SteelProfile(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="steel_profiles")
+    profile_id = models.CharField(max_length=200)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']  # newest first
+
+    def __str__(self):
+        return f"{self.user.email} → {self.profile_id}"

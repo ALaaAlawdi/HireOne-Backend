@@ -54,7 +54,7 @@ def apply_for_user_jobs(user : User):
                 # session = client.sessions.create( proxy_url=f"http://{os.getenv('PROXY_USERNAME')}:{os.getenv('PROXY_PASSWORD')}@{os.getenv('PROXY_HOST')}:{os.getenv('PROXY_PORT')}",
                 #     solve_captcha=True) 
                 # logger.info(f"Created Steel session: {session.id}")
-
+            
                 # steel_ws = (
                 #             f"wss://connect.steel.dev"
                 #             f"?apiKey={os.getenv('STEEL_API_KEY')}"

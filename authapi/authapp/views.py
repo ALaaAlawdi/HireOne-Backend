@@ -41,7 +41,7 @@ from .utils import (
 )
 
 from .report_service import prepare_job_report_data , generate_report_html, send_login_error_email, get_user_preferences_form_html
-
+from .crud.steel_profiles import get_or_create_steel_profile , save_profile_id , get_profile_id
 
 from .models import UserFiles, UserPreferences , LocationFilterChoices, PlanNames, DurationChoices , GoogleAccount
 import re
@@ -1732,7 +1732,6 @@ class ChatbotAPIView(APIView):
                 status_code=500,
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
-
 
 
 
@@ -3651,6 +3650,7 @@ class AdminUsersView(APIView):
             )
         
 class UserRagFilesView(APIView):
+
     """
     Endpoint to manually trigger RAG file generation for a user
     POST /api/admin/build-rag/  { "user_id": 5 }
@@ -3690,6 +3690,107 @@ class UserRagFilesView(APIView):
         except Exception as e:
             return build_response(
                 message=f"Failed to trigger RAG generation: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        
+
+class UserSteelProfileView(APIView):
+    # permission_classes = [IsAuthenticated]
+
+    # -------------------------------------------------
+    # 🔍 GET → Return a user's profile_id (using user_id)
+    # -------------------------------------------------
+    def get(self, request):
+        try:
+            user_id = request.query_params.get("user_id")
+
+            if not user_id:
+                return build_response(
+                    message="user_id is required",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+
+            try:
+                user = User.objects.get(id=user_id)
+            except User.DoesNotExist:
+                return build_response(
+                    message="User not found",
+                    status=False,
+                    status_code=404,
+                    http_status_code=status.HTTP_404_NOT_FOUND,
+                )
+
+            profile_id = get_profile_id(user)
+
+            return build_response(
+                message="Steel profile retrieved successfully",
+                status=True,
+                status_code=200,
+                response={"profile_id": profile_id},
+                http_status_code=status.HTTP_200_OK,
+            )
+
+        except Exception as e:
+            return build_response(
+                message=f"Failed to retrieve steel profile: {e}",
+                status=False,
+                status_code=500,
+                response=None,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+    # -------------------------------------------------
+    # 📝 POST → Save or update profile_id (using user_id)
+    # -------------------------------------------------
+    def post(self, request):
+        try:
+            user_id = request.data.get("user_id")
+            profile_id = request.data.get("profile_id")
+
+            if not user_id:
+                return build_response(
+                    message="user_id is required",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if not profile_id:
+                return build_response(
+                    message="profile_id is required",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+
+            try:
+                user = User.objects.get(id=user_id)
+            except User.DoesNotExist:
+                return build_response(
+                    message="User not found",
+                    status=False,
+                    status_code=404,
+                    http_status_code=status.HTTP_404_NOT_FOUND,
+                )
+
+            # Save the profile ID
+            profile = save_profile_id(user, profile_id)
+
+            return build_response(
+                message="Steel profile saved successfully",
+                status=True,
+                status_code=200,
+                response={"profile_id": profile.profile_id},
+                http_status_code=status.HTTP_200_OK,
+            )
+
+        except Exception as e:
+            return build_response(
+                message=f"Failed to save steel profile: {e}",
                 status=False,
                 status_code=500,
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
