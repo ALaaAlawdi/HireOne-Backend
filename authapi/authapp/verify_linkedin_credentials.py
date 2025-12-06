@@ -237,7 +237,7 @@ def login_linkedin(page, email, password, user_id=None):  # ✅ added user_id pa
         # ✅ Pass user_id
         check_login_error(page, user_id)
 
-        page.wait_for_load_state("domcontentloaded", timeout=60000)
+        page.wait_for_load_state("domcontentloaded", timeout=120000)
         logger.info("✅ Login successful.")
         return True
     except Exception as e:
