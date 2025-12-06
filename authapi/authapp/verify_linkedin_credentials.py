@@ -249,6 +249,12 @@ def test_linkedin_credentials(email, password, user_id):  # ✅ user_id passed t
             else:
                 page = context.new_page()
 
+            if detect_if_logged_in(page):
+                logger.info("🔓 User is already logged into LinkedIn (via Steel Profile).")
+
+                logger.info("✅ Session validated successfully without login.")
+                return True
+
             # ✅ Fixed: added missing arguments
             login_linkedin(page, email, password, user_id)  # ✅ fixed missing args
 
