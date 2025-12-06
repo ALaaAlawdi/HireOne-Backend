@@ -186,11 +186,11 @@ CELERY_BEAT_SCHEDULE = {
     },
     "apply_for_user_jobs_every_hour": {
         "task": "authapp.tasks.run_single_scraper",
-        "schedule": 50,
-        # "schedule": crontab(
-        #         minute=30,
-        #         hour="*",
-        #     ),  # runs 00:30, 01:30, 02:30, ... 23:30
+        # "schedule": 50,
+        "schedule": crontab(
+                minute=30,
+                hour="*",
+            ),  # runs 00:30, 01:30, 02:30, ... 23:30
     },
     # "reset_user_apply_turns_daily": {
     #     "task": "authapp.tasks.reset_user_apply_turns",
@@ -198,13 +198,13 @@ CELERY_BEAT_SCHEDULE = {
     # },
     "report_frequency": {
         "task": "authapp.tasks.report_frequency",
-        # "schedule": crontab(minute=0, hour="*/2"),
-        "schedule": 60,
+        "schedule": crontab(minute=0, hour="*/2"),
+        # "schedule": 60,
     },
     "change_report_frequency":{
         "task":"authapp.tasks.change_report_frequency",
-    #    "schedule": crontab(minute=0, hour="*/2"),
-        "schedule": 60,
+       "schedule": crontab(minute=0, hour="*/2"),
+        # "schedule": 60,
     }
     
 }
