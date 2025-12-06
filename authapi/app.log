@@ -83546,3 +83546,1551 @@ authapp.models.UserPreferences.DoesNotExist: UserPreferences matching query does
 
 2025-12-04 00:28:15 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Failed for user 2: connection to server at "localhost" (::1), port 5432 failed: FATAL:  sorry, too many clients already
 
+2025-12-06 23:31:19 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:31:19 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:31:19 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:31:19 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:31:19 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:31:19 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:31:21 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:31:21 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:31:21 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:31:21 - authapp.utils - utils.py - INFO: looking for  Software Engineer in Saudi Arabia
+2025-12-06 23:31:26 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Software Engineer
+2025-12-06 23:31:26 - authapp.utils - utils.py - INFO: looking for  Frontend Developer in Saudi Arabia
+2025-12-06 23:31:30 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Frontend Developer
+2025-12-06 23:31:30 - authapp.utils - utils.py - INFO: Save Result Easy Apply Jobs : 
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:30 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alawdisoft
+2025-12-06 23:31:30 - authapp.utils - utils.py - INFO: looking for  Software Engineer in Saudi Arabia
+2025-12-06 23:31:37 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Software Engineer
+2025-12-06 23:31:37 - authapp.utils - utils.py - INFO: looking for  Frontend Developer in Saudi Arabia
+2025-12-06 23:31:41 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Frontend Developer
+2025-12-06 23:31:41 - authapp.utils - utils.py - INFO: save External Apply Jobs
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:41 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alawdisoft
+2025-12-06 23:31:51 - authapp.utils - utils.py - INFO: looking for  Software Engineer in Saudi Arabia
+2025-12-06 23:31:55 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Software Engineer
+2025-12-06 23:31:55 - authapp.utils - utils.py - INFO: Save Result Easy Apply Jobs : 
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:31:55 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alahaiderh
+2025-12-06 23:31:55 - authapp.utils - utils.py - INFO: looking for  Software Engineer in Saudi Arabia
+2025-12-06 23:32:03 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Software Engineer
+2025-12-06 23:32:03 - authapp.utils - utils.py - INFO: save External Apply Jobs
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:32:03 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alahaiderh
+2025-12-06 23:32:21 - authapp.utils - utils.py - INFO: looking for  AI Systems Engineer in Saudi Arabia
+2025-12-06 23:32:24 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Systems Engineer
+2025-12-06 23:32:24 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2025-12-06 23:32:26 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Solutions Architect
+2025-12-06 23:32:26 - authapp.utils - utils.py - INFO: looking for  Machine Learning Engineer in Saudi Arabia
+2025-12-06 23:32:28 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Machine Learning Engineer
+2025-12-06 23:32:28 - authapp.utils - utils.py - INFO: looking for  AI Research Scientist in Saudi Arabia
+2025-12-06 23:32:31 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Research Scientist
+2025-12-06 23:32:31 - authapp.utils - utils.py - INFO: looking for  AI Chatbot Developer in Saudi Arabia
+2025-12-06 23:32:32 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Chatbot Developer
+2025-12-06 23:32:32 - authapp.utils - utils.py - INFO: looking for  Frontend Developer in Saudi Arabia
+2025-12-06 23:32:34 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Frontend Developer
+2025-12-06 23:32:34 - authapp.utils - utils.py - INFO: looking for  Backend Developer in Saudi Arabia
+2025-12-06 23:32:37 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Backend Developer
+2025-12-06 23:32:37 - authapp.utils - utils.py - INFO: looking for  Senior Software Engineer in Saudi Arabia
+2025-12-06 23:32:39 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Senior Software Engineer
+2025-12-06 23:32:39 - authapp.utils - utils.py - INFO: looking for  Software Engineer in Saudi Arabia
+2025-12-06 23:32:43 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Software Engineer
+2025-12-06 23:32:43 - authapp.utils - utils.py - INFO: looking for  Staff Software Engineer in Saudi Arabia
+2025-12-06 23:32:45 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Staff Software Engineer
+2025-12-06 23:32:45 - authapp.utils - utils.py - INFO: looking for  Principal Software Engineer in Saudi Arabia
+2025-12-06 23:32:51 - authapp.crud.jobs - jobs.py - ERROR: get_jobs_tiltes No user Perferences found for this user
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\crud\jobs.py", line 76, in get_jobs_tiltes
+    user_preferences = UserPreferences.objects.get(user_id=user_id)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\query.py", line 633, in get
+    raise self.model.DoesNotExist(
+authapp.models.UserPreferences.DoesNotExist: UserPreferences matching query does not exist.
+2025-12-06 23:32:51 - authapp.crud.jobs - jobs.py - ERROR: get_jobs_tiltes No user Perferences found for this user
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\crud\jobs.py", line 76, in get_jobs_tiltes
+    user_preferences = UserPreferences.objects.get(user_id=user_id)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\query.py", line 633, in get
+    raise self.model.DoesNotExist(
+authapp.models.UserPreferences.DoesNotExist: UserPreferences matching query does not exist.
+2025-12-06 23:32:51 - authapp.crud.jobs - jobs.py - ERROR: get_jobs_tiltes No user Perferences found for this user
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\crud\jobs.py", line 76, in get_jobs_tiltes
+    user_preferences = UserPreferences.objects.get(user_id=user_id)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\query.py", line 633, in get
+    raise self.model.DoesNotExist(
+authapp.models.UserPreferences.DoesNotExist: UserPreferences matching query does not exist.
+2025-12-06 23:32:51 - authapp.utils - utils.py - INFO: looking for  AI Systems Engineer in Saudi Arabia
+2025-12-06 23:32:53 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Principal Software Engineer
+2025-12-06 23:32:53 - authapp.utils - utils.py - INFO: looking for  Software Architect in Saudi Arabia
+2025-12-06 23:32:54 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Systems Engineer
+2025-12-06 23:32:54 - authapp.utils - utils.py - INFO: looking for  LLM Solutions Architect in Saudi Arabia
+2025-12-06 23:32:56 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: LLM Solutions Architect
+2025-12-06 23:32:56 - authapp.utils - utils.py - INFO: looking for  AI Chatbot Developer in Saudi Arabia
+2025-12-06 23:32:56 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Software Architect
+2025-12-06 23:32:56 - authapp.utils - utils.py - INFO: looking for  Senior Frontend Developer in Saudi Arabia
+2025-12-06 23:32:57 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Chatbot Developer
+2025-12-06 23:32:57 - authapp.utils - utils.py - INFO: looking for  Autonomous Solutions Engineer in Saudi Arabia
+2025-12-06 23:32:58 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Senior Frontend Developer
+2025-12-06 23:32:58 - authapp.utils - utils.py - INFO: looking for  Accountant in Saudi Arabia
+2025-12-06 23:33:00 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Autonomous Solutions Engineer
+2025-12-06 23:33:00 - authapp.utils - utils.py - INFO: looking for  NLP Specialist in Saudi Arabia
+2025-12-06 23:33:02 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: NLP Specialist
+2025-12-06 23:33:02 - authapp.utils - utils.py - INFO: Save Result Easy Apply Jobs : 
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:02 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user sirealbayan
+2025-12-06 23:33:02 - authapp.utils - utils.py - INFO: looking for  AI Systems Engineer in Saudi Arabia
+2025-12-06 23:33:05 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Systems Engineer
+2025-12-06 23:33:05 - authapp.utils - utils.py - INFO: looking for  LLM Solutions Architect in Saudi Arabia
+2025-12-06 23:33:06 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Accountant
+2025-12-06 23:33:06 - authapp.utils - utils.py - INFO: Save Result Easy Apply Jobs : 
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:06 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:07 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user user_1
+2025-12-06 23:33:07 - authapp.utils - utils.py - INFO: looking for  AI Systems Engineer in Saudi Arabia
+2025-12-06 23:33:08 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: LLM Solutions Architect
+2025-12-06 23:33:08 - authapp.utils - utils.py - INFO: looking for  AI Chatbot Developer in Saudi Arabia
+2025-12-06 23:33:09 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Systems Engineer
+2025-12-06 23:33:09 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2025-12-06 23:33:10 - authapp.utils - utils.py - ERROR: HTTP error for title AI Solutions Architect: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Solutions+Architect&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:10 - authapp.utils - utils.py - INFO: looking for  Machine Learning Engineer in Saudi Arabia
+2025-12-06 23:33:10 - authapp.utils - utils.py - ERROR: HTTP error for title Machine Learning Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Machine+Learning+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:10 - authapp.utils - utils.py - INFO: looking for  AI Research Scientist in Saudi Arabia
+2025-12-06 23:33:10 - authapp.utils - utils.py - ERROR: HTTP error for title AI Research Scientist: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Research+Scientist&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:10 - authapp.utils - utils.py - INFO: looking for  AI Chatbot Developer in Saudi Arabia
+2025-12-06 23:33:11 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Chatbot Developer
+2025-12-06 23:33:11 - authapp.utils - utils.py - INFO: looking for  Autonomous Solutions Engineer in Saudi Arabia
+2025-12-06 23:33:12 - authapp.utils - utils.py - ERROR: HTTP error for title Autonomous Solutions Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Autonomous+Solutions+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:12 - authapp.utils - utils.py - INFO: looking for  NLP Specialist in Saudi Arabia
+2025-12-06 23:33:12 - authapp.utils - utils.py - ERROR: HTTP error for title NLP Specialist: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=NLP+Specialist&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:12 - authapp.utils - utils.py - INFO: save External Apply Jobs
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:12 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user sirealbayan
+2025-12-06 23:33:15 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Chatbot Developer
+2025-12-06 23:33:15 - authapp.utils - utils.py - INFO: looking for  Frontend Developer in Saudi Arabia
+2025-12-06 23:33:20 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Frontend Developer
+2025-12-06 23:33:20 - authapp.utils - utils.py - INFO: looking for  Backend Developer in Saudi Arabia
+2025-12-06 23:33:21 - authapp.crud.jobs - jobs.py - ERROR: get_jobs_tiltes No user Perferences found for this user
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\crud\jobs.py", line 76, in get_jobs_tiltes
+    user_preferences = UserPreferences.objects.get(user_id=user_id)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\django\db\models\query.py", line 633, in get
+    raise self.model.DoesNotExist(
+authapp.models.UserPreferences.DoesNotExist: UserPreferences matching query does not exist.
+2025-12-06 23:33:21 - authapp.utils - utils.py - INFO: looking for  AI Engineer in Saudi Arabia
+2025-12-06 23:33:23 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Engineer
+2025-12-06 23:33:23 - authapp.utils - utils.py - INFO: looking for  Machine Learning Engineer in Saudi Arabia
+2025-12-06 23:33:23 - authapp.utils - utils.py - ERROR: HTTP error for title Machine Learning Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Machine+Learning+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2025-12-06 23:33:23 - authapp.utils - utils.py - INFO: looking for  LLM Engineer in Saudi Arabia
+2025-12-06 23:33:24 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Backend Developer
+2025-12-06 23:33:24 - authapp.utils - utils.py - INFO: looking for  Senior Software Engineer in Saudi Arabia
+2025-12-06 23:33:24 - authapp.utils - utils.py - ERROR: HTTP error for title Senior Software Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Senior+Software+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:24 - authapp.utils - utils.py - INFO: looking for  Software Engineer in Saudi Arabia
+2025-12-06 23:33:24 - authapp.utils - utils.py - ERROR: HTTP error for title Software Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Software+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:24 - authapp.utils - utils.py - INFO: looking for  Staff Software Engineer in Saudi Arabia
+2025-12-06 23:33:25 - authapp.utils - utils.py - ERROR: HTTP error for title Staff Software Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Staff+Software+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:25 - authapp.utils - utils.py - INFO: looking for  Principal Software Engineer in Saudi Arabia
+2025-12-06 23:33:25 - authapp.utils - utils.py - ERROR: HTTP error for title Principal Software Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Principal+Software+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:25 - authapp.utils - utils.py - INFO: looking for  Software Architect in Saudi Arabia
+2025-12-06 23:33:26 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: LLM Engineer
+2025-12-06 23:33:26 - authapp.utils - utils.py - INFO: looking for  AI Systems Engineer in Saudi Arabia
+2025-12-06 23:33:26 - authapp.utils - utils.py - ERROR: HTTP error for title Software Architect: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Software+Architect&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:26 - authapp.utils - utils.py - INFO: looking for  Senior Frontend Developer in Saudi Arabia
+2025-12-06 23:33:26 - authapp.utils - utils.py - ERROR: HTTP error for title Senior Frontend Developer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Senior+Frontend+Developer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:26 - authapp.utils - utils.py - INFO: looking for  Accountant in Saudi Arabia
+2025-12-06 23:33:26 - authapp.utils - utils.py - ERROR: HTTP error for title AI Systems Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Systems+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2025-12-06 23:33:26 - authapp.utils - utils.py - INFO: looking for  Autonomous Systems Architect in Saudi Arabia
+2025-12-06 23:33:26 - authapp.utils - utils.py - ERROR: HTTP error for title Autonomous Systems Architect: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Autonomous+Systems+Architect&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2025-12-06 23:33:26 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2025-12-06 23:33:26 - authapp.utils - utils.py - ERROR: HTTP error for title Accountant: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Accountant&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:26 - authapp.utils - utils.py - INFO: save External Apply Jobs
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:26 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.utils - utils.py - ERROR: HTTP error for title AI Solutions Architect: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Solutions+Architect&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.utils - utils.py - INFO: looking for  NLP Engineer in Saudi Arabia
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:27 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user user_1
+2025-12-06 23:33:27 - authapp.utils - utils.py - ERROR: HTTP error for title NLP Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=NLP+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2025-12-06 23:33:27 - authapp.utils - utils.py - INFO: looking for  AI Chatbot Developer in Saudi Arabia
+2025-12-06 23:33:29 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Chatbot Developer
+2025-12-06 23:33:29 - authapp.utils - utils.py - INFO: looking for  Multi-Agent Systems Engineer in Saudi Arabia
+2025-12-06 23:33:30 - authapp.utils - utils.py - ERROR: HTTP error for title Multi-Agent Systems Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Multi-Agent+Systems+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2025-12-06 23:33:30 - authapp.utils - utils.py - INFO: looking for  AI Automation Specialist in Saudi Arabia
+2025-12-06 23:33:30 - authapp.utils - utils.py - ERROR: HTTP error for title AI Automation Specialist: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Automation+Specialist&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2025-12-06 23:33:30 - authapp.utils - utils.py - INFO: Save Result Easy Apply Jobs : 
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:30 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user user_2
+2025-12-06 23:33:30 - authapp.utils - utils.py - INFO: looking for  AI Engineer in Saudi Arabia
+2025-12-06 23:33:30 - authapp.utils - utils.py - ERROR: HTTP error for title AI Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:30 - authapp.utils - utils.py - INFO: looking for  Machine Learning Engineer in Saudi Arabia
+2025-12-06 23:33:33 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Machine Learning Engineer
+2025-12-06 23:33:33 - authapp.utils - utils.py - INFO: looking for  LLM Engineer in Saudi Arabia
+2025-12-06 23:33:33 - authapp.utils - utils.py - ERROR: HTTP error for title LLM Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=LLM+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:33 - authapp.utils - utils.py - INFO: looking for  AI Systems Engineer in Saudi Arabia
+2025-12-06 23:33:34 - authapp.utils - utils.py - ERROR: HTTP error for title AI Systems Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Systems+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:34 - authapp.utils - utils.py - INFO: looking for  Autonomous Systems Architect in Saudi Arabia
+2025-12-06 23:33:36 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Autonomous Systems Architect
+2025-12-06 23:33:36 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2025-12-06 23:33:36 - authapp.utils - utils.py - ERROR: HTTP error for title AI Solutions Architect: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Solutions+Architect&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:36 - authapp.utils - utils.py - INFO: looking for  NLP Engineer in Saudi Arabia
+2025-12-06 23:33:37 - authapp.utils - utils.py - ERROR: HTTP error for title NLP Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=NLP+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:37 - authapp.utils - utils.py - INFO: looking for  AI Chatbot Developer in Saudi Arabia
+2025-12-06 23:33:37 - authapp.utils - utils.py - ERROR: HTTP error for title AI Chatbot Developer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Chatbot+Developer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:37 - authapp.utils - utils.py - INFO: looking for  Multi-Agent Systems Engineer in Saudi Arabia
+2025-12-06 23:33:38 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Multi-Agent Systems Engineer
+2025-12-06 23:33:38 - authapp.utils - utils.py - INFO: looking for  AI Automation Specialist in Saudi Arabia
+2025-12-06 23:33:38 - authapp.utils - utils.py - ERROR: HTTP error for title AI Automation Specialist: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Automation+Specialist&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2025-12-06 23:33:38 - authapp.utils - utils.py - INFO: save External Apply Jobs
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:33:38 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user user_2
+2025-12-06 23:33:51 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:33:51 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:33:51 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:33:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:33:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:33:51 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:33:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:33:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:33:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:34:41 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:34:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:34:41 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:34:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:34:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:34:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:34:41 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:34:41 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:34:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:35:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:35:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:35:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:35:31 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:35:31 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:35:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:35:31 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:35:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:35:31 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:36:21 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:36:21 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:36:21 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:36:21 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:36:21 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:36:21 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:36:21 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:36:21 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:36:21 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:37:11 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:37:11 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:37:11 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:37:11 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:37:11 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:37:11 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:37:11 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:37:11 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:37:11 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:38:01 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:38:01 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:38:01 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:38:01 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:38:01 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:38:01 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:38:01 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:38:01 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:38:01 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:38:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:38:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:38:51 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:38:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:38:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:38:51 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:38:51 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:38:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:38:51 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:39:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:39:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:39:41 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:39:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:39:41 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:39:41 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:39:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:39:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:39:41 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:40:31 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:40:31 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:40:31 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:40:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:40:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:40:31 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:40:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:40:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:40:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:41:21 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:41:21 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:41:21 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:41:21 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:41:21 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:41:21 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:41:21 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:41:21 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:41:21 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:42:11 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:42:11 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:42:11 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:42:11 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:42:11 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:42:11 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:42:11 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:42:11 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:42:11 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:43:01 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:43:01 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:43:01 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:43:01 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:43:01 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:43:01 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:43:01 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:43:01 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:43:01 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:43:51 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:43:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:43:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:43:51 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:43:51 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:43:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:43:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:43:51 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:43:51 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:43:52 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-12-06 23:44:41 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:44:41 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:44:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 4
+2025-12-06 23:44:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:44:41 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:44:41 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:44:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:44:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:44:41 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:45:07 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🔓 User is already logged into LinkedIn (via Steel Profile).
+2025-12-06 23:45:07 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ Session validated successfully without login.
+2025-12-06 23:45:08 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-12-06 23:45:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 10
+2025-12-06 23:45:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 3
+2025-12-06 23:45:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 1
+2025-12-06 23:45:31 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=7.
+2025-12-06 23:45:31 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=9.
+2025-12-06 23:45:31 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=8.
+2025-12-06 23:45:31 - authapp.scraper_jobs - scraper_jobs.py - WARNING: apply_for_user_jobs No UserDetails found for user_id=5.
+2025-12-06 23:45:31 - authapp.scraper_jobs - scraper_jobs.py - INFO: apply_for_user_jobs Starting job for user user_1 Attempt #1...
+2025-12-06 23:45:31 - authapp.scraper_jobs - scraper_jobs.py - ERROR: apply_for_user_jobs Invalid linkedin account credentials for 2
+2025-12-06 23:46:40 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:46:43 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:46:45 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:46:47 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:46:49 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:46:50 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:46:52 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:46:53 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:46:55 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:47:12 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:47:14 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:47:14 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:47:18 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:47:20 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:47:20 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:47:25 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:47:27 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:47:28 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:47:33 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:47:36 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:47:36 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:48:31 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:48:32 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:48:33 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:48:35 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:48:37 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:48:37 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:48:40 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:48:41 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:48:42 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:48:59 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:49:01 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:49:01 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:49:04 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:49:06 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:49:06 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:49:11 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:49:14 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:49:14 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:49:18 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:49:20 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:49:20 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:50:16 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:50:19 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:50:19 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:50:23 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:50:26 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:50:26 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:50:32 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:50:35 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:50:35 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:50:37 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:50:40 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:50:41 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:50:45 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:50:47 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:50:48 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:50:51 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:50:53 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:50:54 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:51:16 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_7a54a826-11cb-462e-9645-3fb4e07f0e87.pdf File path: E:\ai_projects\hire1\authapi\media\user_12\cv_7a54a826-11cb-462e-9645-3fb4e07f0e87.pdf
+2025-12-06 23:51:16 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2025-12-06 23:51:16 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_12\cv_7a54a826-11cb-462e-9645-3fb4e07f0e87.pdf 
+2025-12-06 23:51:18 - authapp.utils - utils.py - INFO: Info: Read File 
+2025-12-06 23:51:18 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2025-12-06 23:51:18 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2025-12-06 23:51:18 - authapp.utils - utils.py - INFO: Successfully reading file
+2025-12-06 23:51:18 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2025-12-06 23:51:20 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:51:22 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:51:23 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:51:27 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:51:28 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:51:29 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:51:33 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:51:35 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:51:35 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:51:41 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:51:43 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:51:43 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:52:15 - authapp.utils - utils.py - DEBUG: Extracting JSON from OpenAI response
+2025-12-06 23:52:15 - authapp.utils - utils.py - INFO: Saving extracted resume info 
+2025-12-06 23:52:15 - authapp.utils - utils.py - INFO: Resume info saved successfully
+2025-12-06 23:52:18 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:52:19 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:52:19 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:52:26 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:52:29 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:52:29 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:52:32 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2025-12-06 23:52:32 - authapp.utils - utils.py - INFO: generate_user_preferencs User preferences generated and saved successfully
+2025-12-06 23:52:32 - authapp.utils - utils.py - INFO: looking for  Generative AI Engineer in Saudi Arabia
+2025-12-06 23:52:35 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Generative AI Engineer
+2025-12-06 23:52:35 - authapp.utils - utils.py - INFO: looking for  AI/ML Engineer in Saudi Arabia
+2025-12-06 23:52:38 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI/ML Engineer
+2025-12-06 23:52:38 - authapp.utils - utils.py - INFO: looking for  LLM Engineer in Saudi Arabia
+2025-12-06 23:52:38 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:52:41 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:52:41 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:52:45 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:52:45 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: LLM Engineer
+2025-12-06 23:52:45 - authapp.utils - utils.py - INFO: looking for  Machine Learning Engineer in Saudi Arabia
+2025-12-06 23:52:47 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:52:47 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:52:48 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Machine Learning Engineer
+2025-12-06 23:52:48 - authapp.utils - utils.py - INFO: looking for  AI Backend Developer in Saudi Arabia
+2025-12-06 23:52:49 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Backend Developer
+2025-12-06 23:52:49 - authapp.utils - utils.py - INFO: looking for  NLP Engineer in Saudi Arabia
+2025-12-06 23:52:52 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: NLP Engineer
+2025-12-06 23:52:52 - authapp.utils - utils.py - INFO: looking for  Computer Vision Engineer in Saudi Arabia
+2025-12-06 23:52:53 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Computer Vision Engineer
+2025-12-06 23:52:53 - authapp.utils - utils.py - INFO: looking for  Full Stack AI Developer in Saudi Arabia
+2025-12-06 23:52:54 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:52:55 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:52:56 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:52:56 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Full Stack AI Developer
+2025-12-06 23:52:56 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2025-12-06 23:52:59 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Solutions Architect
+2025-12-06 23:52:59 - authapp.utils - utils.py - INFO: looking for  Senior Python Developer (AI/ML) in Saudi Arabia
+2025-12-06 23:53:00 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:53:01 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Senior Python Developer (AI/ML)
+2025-12-06 23:53:01 - authapp.utils - utils.py - INFO: Save Result Easy Apply Jobs : 
+2025-12-06 23:53:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:02 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:53:02 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:02 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:03 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alaalawdi777
+2025-12-06 23:53:03 - authapp.utils - utils.py - INFO: looking for  Generative AI Engineer in Saudi Arabia
+2025-12-06 23:53:06 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:53:08 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Generative AI Engineer
+2025-12-06 23:53:08 - authapp.utils - utils.py - INFO: looking for  AI/ML Engineer in Saudi Arabia
+2025-12-06 23:53:09 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:53:09 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:53:10 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI/ML Engineer
+2025-12-06 23:53:10 - authapp.utils - utils.py - INFO: looking for  LLM Engineer in Saudi Arabia
+2025-12-06 23:53:14 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: LLM Engineer
+2025-12-06 23:53:14 - authapp.utils - utils.py - INFO: looking for  Machine Learning Engineer in Saudi Arabia
+2025-12-06 23:53:15 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:53:16 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:53:17 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:53:20 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Machine Learning Engineer
+2025-12-06 23:53:20 - authapp.utils - utils.py - INFO: looking for  AI Backend Developer in Saudi Arabia
+2025-12-06 23:53:21 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Backend Developer
+2025-12-06 23:53:21 - authapp.utils - utils.py - INFO: looking for  NLP Engineer in Saudi Arabia
+2025-12-06 23:53:27 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: NLP Engineer
+2025-12-06 23:53:27 - authapp.utils - utils.py - INFO: looking for  Computer Vision Engineer in Saudi Arabia
+2025-12-06 23:53:29 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Computer Vision Engineer
+2025-12-06 23:53:29 - authapp.utils - utils.py - INFO: looking for  Full Stack AI Developer in Saudi Arabia
+2025-12-06 23:53:34 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Full Stack AI Developer
+2025-12-06 23:53:34 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2025-12-06 23:53:38 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: AI Solutions Architect
+2025-12-06 23:53:38 - authapp.utils - utils.py - INFO: looking for  Senior Python Developer (AI/ML) in Saudi Arabia
+2025-12-06 23:53:40 - authapp.utils - utils.py - INFO: Successfully fetched jobs for title: Senior Python Developer (AI/ML)
+2025-12-06 23:53:40 - authapp.utils - utils.py - INFO: save External Apply Jobs
+2025-12-06 23:53:40 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:40 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:40 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:40 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:40 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:40 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:40 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:40 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:40 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:40 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:41 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:42 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:43 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:43 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:43 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:43 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:43 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:43 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:43 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:43 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:43 - authapp.crud.jobs - jobs.py - WARNING: save_jobs_from_response Duplicates jobs found
+2025-12-06 23:53:43 - authapp.crud.jobs - jobs.py - INFO: save_jobs_from_response Jobs saved for the user alaalawdi777
+2025-12-06 23:54:02 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:54:04 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:54:04 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:54:10 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:54:12 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:54:12 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:54:16 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:54:18 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:54:19 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:54:23 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:54:25 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:54:26 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:54:32 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:54:34 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:54:34 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:54:38 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:54:40 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:54:41 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:54:44 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:54:46 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:54:47 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:54:55 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:54:58 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:54:58 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:55:04 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:55:06 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:55:07 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:55:17 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:55:19 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:55:19 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:55:26 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:55:28 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:55:28 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:56:23 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:56:25 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:56:26 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:56:28 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:56:30 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:56:30 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:56:33 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:56:35 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:56:35 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:56:53 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:56:55 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:56:55 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:57:48 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:57:50 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:57:51 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:57:55 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:57:58 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:57:59 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:58:02 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:58:04 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:58:05 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:58:07 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:58:09 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:58:10 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:58:14 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:58:16 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:58:16 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:58:37 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:58:39 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:58:40 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:58:43 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:58:46 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:58:46 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:58:51 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:58:53 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:58:54 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:59:00 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:59:02 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:59:02 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:59:37 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:59:40 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:59:40 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-06 23:59:49 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-06 23:59:51 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-06 23:59:51 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-07 00:00:01 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-07 00:00:04 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-07 00:00:04 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-07 00:00:08 - authapp.views - views.py - INFO: [RAG] RAG already exists for user 4, skipping regeneration.
+2025-12-07 00:00:11 - authapp.knowledge_center.rag - rag.py - INFO: Found Collection Name: user_4_rag_43c10911b8c94126b696f0b6591f68e7.txt
+2025-12-07 00:00:11 - authapp.knowledge_center.rag - rag.py - INFO: Query run completed sending results
+2025-12-07 00:03:54 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-12-07 00:04:19 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Cant retrive the  context browser
+2025-12-07 00:04:19 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Logging in to LinkedIn...
+2025-12-07 00:04:46 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ No CAPTCHA detected — continuing login flow normally.
+2025-12-07 00:04:47 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: No email verification form found - continuing login flow 
+2025-12-07 00:05:32 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Timeout 30000ms exceeded.
+2025-12-07 00:05:33 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2025-12-07 00:06:31 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: test_linkedin_credentials Starting Test Linkedin Credentials
+2025-12-07 00:06:49 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🔓 User is already logged into LinkedIn (via Steel Profile).
+2025-12-07 00:06:49 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ Session validated successfully without login.
+2025-12-07 00:06:49 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session

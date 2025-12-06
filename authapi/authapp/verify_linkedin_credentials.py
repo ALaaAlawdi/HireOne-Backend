@@ -19,27 +19,47 @@ logger = setup_logger(__name__)
 def create_session(proxy_location: str = "RIYADH", solve_cap: bool = True, session_timeout: float = 200000, user_profile_id: str = None,
     persist_profile: bool = False  ):
 
-
-    session = steel_client.sessions.create(
-            # use_proxy=True,
-            use_proxy={
-                "geolocation": {"city": proxy_location}
-            },
-            # Uncomment to use Steel's proxy network
-            solve_captcha=solve_cap,  # Uncomment to enable automatic CAPTCHA solving
-            timeout=session_timeout,  # Session timeout in ms,
-            # extra_body={
-            #     "browserLaunchArgs": [
-            #         "--no-sandbox",
-            #         "--disable-dev-shm-usage",
-            #         "--disable-gpu",
-            #         "--disable-extensions",
-            #         "--headless=new",
-            #         "--remote-allow-origins=*"
-            #     ]},
-            profile_id=user_profile_id,
-            persist_profile=persist_profile,
-        )
+    if user_profile_id:
+        session = steel_client.sessions.create(
+                # use_proxy=True,
+                use_proxy={
+                    "geolocation": {"city": proxy_location}
+                },
+                # Uncomment to use Steel's proxy network
+                solve_captcha=solve_cap,  # Uncomment to enable automatic CAPTCHA solving
+                timeout=session_timeout,  # Session timeout in ms,
+                # extra_body={
+                #     "browserLaunchArgs": [
+                #         "--no-sandbox",
+                #         "--disable-dev-shm-usage",
+                #         "--disable-gpu",
+                #         "--disable-extensions",
+                #         "--headless=new",
+                #         "--remote-allow-origins=*"
+                #     ]},
+                profile_id=user_profile_id,
+                persist_profile=persist_profile,
+            )
+    else:
+        session = steel_client.sessions.create(
+                # use_proxy=True,
+                use_proxy={
+                    "geolocation": {"city": proxy_location}
+                },
+                # Uncomment to use Steel's proxy network
+                solve_captcha=solve_cap,  # Uncomment to enable automatic CAPTCHA solving
+                timeout=session_timeout,  # Session timeout in ms,
+                # extra_body={
+                #     "browserLaunchArgs": [
+                #         "--no-sandbox",
+                #         "--disable-dev-shm-usage",
+                #         "--disable-gpu",
+                #         "--disable-extensions",
+                #         "--headless=new",
+                #         "--remote-allow-origins=*"
+                #     ]},
+                persist_profile=persist_profile,
+            )
     
 
     return session
@@ -217,7 +237,7 @@ def login_linkedin(page, email, password, user_id=None):  # ✅ added user_id pa
         # ✅ Pass user_id
         check_login_error(page, user_id)
 
-        page.wait_for_load_state("domcontentloaded", timeout=30000)
+        page.wait_for_load_state("domcontentloaded", timeout=60000)
         logger.info("✅ Login successful.")
         return True
     except Exception as e:
@@ -345,7 +365,7 @@ def test_linkedin_credentials(email, password, user_id):  # ✅ user_id passed t
             except TimeoutError:
                 pass
             
-            page.wait_for_selector("h3.profile-card-name.text-heading-large", timeout=30000)
+            page.wait_for_selector("h3.profile-card-name.text-heading-large", timeout=60000)
             logger.info("test_linkedin_credentials Login successful. User credentials are correct")
             return True
         except TimeoutError as e:
