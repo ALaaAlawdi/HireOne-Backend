@@ -3088,14 +3088,18 @@ class UserAnalayticsView(APIView):
 
             
             now = timezone.now()
+
             if period == "daily":
-                qs = qs.filter(updated_at__date=now.date())
+                last_24h = now - timedelta(hours=24)
+                qs = qs.filter(updated_at__gte=last_24h)
+
             elif period == "weekly":
                 start_of_week = now - timedelta(days=7)
                 qs = qs.filter(updated_at__gte=start_of_week)
+
             elif period == "monthly":
-                 start_of_period = now - timedelta(days=30)
-                 qs = qs.filter(updated_at__gte=start_of_period)
+                start_of_month = now - timedelta(days=30)
+                qs = qs.filter(updated_at__gte=start_of_month)
             
             
             total_jobs = qs.count()
