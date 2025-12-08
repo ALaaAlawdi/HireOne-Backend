@@ -182,11 +182,11 @@ HIREONE_API = os.getenv("HIREONE_API")
 CELERY_BEAT_SCHEDULE = {
     "search_for_jobs_after_24_hours": {
         "task": "authapp.tasks.run_job_search_for_all_users",
-        "schedule": crontab(minute=30, hour="1,6,10,21"),
+        # "schedule": crontab(minute=30, hour="1,6,10,21"),
     },
     "apply_for_user_jobs_every_hour": {
         "task": "authapp.tasks.run_single_scraper",
-       "schedule": crontab(minute="*/30"),
+    #    "schedule": crontab(minute="*/30"),
         # "schedule": crontab(
         #         minute=30,
         #         hour="*",
@@ -198,13 +198,13 @@ CELERY_BEAT_SCHEDULE = {
     # },
     "report_frequency": {
         "task": "authapp.tasks.report_frequency",
-        "schedule": crontab(minute=0, hour="*/2"),
-        # "schedule": 60,
+        # "schedule": crontab(minute=0, hour="*/2"),
+        "schedule": 60,
     },
     "change_report_frequency":{
         "task":"authapp.tasks.change_report_frequency",
-       "schedule": crontab(minute=0, hour="*/2"),
-        # "schedule": 60,
+    #    "schedule": crontab(minute=0, hour="*/2"),
+        "schedule": 60,
     }
     
 }
