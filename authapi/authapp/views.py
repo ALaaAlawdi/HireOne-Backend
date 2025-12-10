@@ -1950,6 +1950,7 @@ class UserJobsView(APIView):
                     "description": job.description,
                     "status": job.status,
                     "created_at": job.created_at,
+                    "updated_at": job.updated_at,
                     "is_easy_apply": job.is_easy_apply,
                 }
             )
