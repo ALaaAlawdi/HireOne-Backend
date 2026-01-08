@@ -22,3 +22,4 @@ venv/
 index.html
 email.html
 .env
+authapp/.env
