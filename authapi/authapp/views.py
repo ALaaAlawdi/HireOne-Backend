@@ -83,6 +83,12 @@ from .models import (
     UserReports,
     UserScraperLogs,
 )
+
+# ────────────────────────────────────────────────────────────
+# ADMIN & SECURITY IMPORTS
+# ────────────────────────────────────────────────────────────
+from .admin_permissions import admin_required_class_view, get_client_ip
+from .models import AdminUser, AdminRole, AdminAuditLog
 from copy import copy
 
 import threading
@@ -1701,7 +1707,7 @@ class ChatbotAPIView(APIView):
 
             for attempt in range(1, MAX_RETRIES + 1):
                 try:
-                    answer = deepseek_chat(prompt)
+                    answer = openai_chat(prompt)
                     # validate the answer format
                     answer = extract_valid_json(answer)
 
@@ -2515,6 +2521,7 @@ class PublicPlansView(APIView):
             )
 
 # Create a plane filll by admin
+@admin_required_class_view('manage_plans')
 class AddPlanView(APIView):
     """
     Admin API to create a new plan.
@@ -3467,6 +3474,7 @@ class GmailStatusView(APIView):
         )
 
 
+@admin_required_class_view('view_stats')
 class UserStatsView(APIView):
     """
     Return simple analytics for admin dashboard
@@ -3524,12 +3532,13 @@ class AdminUserPagination(PageNumberPagination):
     max_page_size = 100
 
 
+@admin_required_class_view('manage_users')
 class AdminUsersView(APIView):
     """
     Admin endpoint for managing users
 
-    GET /api/admin/users/?search=ali&page=1
-    DELETE /api/admin/users/   { "user_id": 5 }
+    GET /api/admin-users/?search=ali&page=1
+    DELETE /api/admin-users/   { "user_id": 5 }
     """
 
     def get(self, request):
@@ -3654,6 +3663,7 @@ class AdminUsersView(APIView):
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
         
+@admin_required_class_view('manage_users')
 class UserRagFilesView(APIView):
 
     """
@@ -3701,6 +3711,7 @@ class UserRagFilesView(APIView):
             )
         
 
+@admin_required_class_view('manage_users')
 class UserSteelProfileView(APIView):
     # permission_classes = [IsAuthenticated]
 
