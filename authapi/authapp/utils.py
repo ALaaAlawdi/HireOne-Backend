@@ -164,7 +164,7 @@ def extract_and_save_resume_info(user):
     for attempt in range(1, max_retries):
         try:
             logger.info("Calling OpenAI for resume extraction", extra={"user_id": user.id, "attempt": attempt})
-            openai_response = deepseek_chat(prompt)
+            openai_response = openai_chat(prompt)
 
             logger.debug("Extracting JSON from OpenAI response", extra={"user_id": user.id, "attempt": attempt})
             response_json = extract_valid_json(openai_response)
@@ -174,7 +174,7 @@ def extract_and_save_resume_info(user):
 
         except Exception as e:
             last_error = str(e) 
-            logger.warning("OpenAI call failed", extra={"user_id": user.id, "attempt": attempt, "error": last_error})
+            logger.warning(f"OpenAI call failed user_id: {user.id}, attempt: {attempt}, error: {last_error}")
             continue
     
     if not response_json:
@@ -411,7 +411,7 @@ def generate_user_preferences(user):
             certifications,
         )
 
-        gpt_response = deepseek_chat(prompt)
+        gpt_response = openai_chat(prompt)
         preferences = extract_valid_json(gpt_response)
         if not preferences:
             logger.error(f"generate_user_preferencs no preferencs for  user id {user.id} ")
@@ -477,7 +477,7 @@ def extract_code_linkedin_message(messages):
 
     
     try:
-        response_text = deepseek_chat(prompt)
+        response_text = openai_chat(prompt)
         result = extract_valid_json(response_text)
     except Exception as e:
         logger.error(f"Error extracting LinkedIn code: {str(e)}")
