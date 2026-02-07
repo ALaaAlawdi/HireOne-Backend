@@ -85094,3 +85094,455 @@ authapp.models.UserPreferences.DoesNotExist: UserPreferences matching query does
 2025-12-07 00:06:49 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: 🔓 User is already logged into LinkedIn (via Steel Profile).
 2025-12-07 00:06:49 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: ✅ Session validated successfully without login.
 2025-12-07 00:06:49 - authapp.verify_linkedin_credentials - verify_linkedin_credentials.py - INFO: Released Steel session
+2026-02-07 07:22:12 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_97706b89-0b3b-4156-880b-4aa7f7f61611.pdf File path: E:\ai_projects\hire1\authapi\media\user_1\cv_97706b89-0b3b-4156-880b-4aa7f7f61611.pdf
+2026-02-07 07:22:12 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 07:22:12 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_1\cv_97706b89-0b3b-4156-880b-4aa7f7f61611.pdf 
+2026-02-07 07:22:12 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 07:22:12 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 07:22:12 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 07:22:12 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 07:22:12 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 07:22:12 - authapp.utils - utils.py - WARNING: OpenAI call failed
+2026-02-07 07:22:12 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 07:22:13 - authapp.utils - utils.py - WARNING: OpenAI call failed
+2026-02-07 07:22:13 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-02-07 07:22:13 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 07:28:42 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_731680c4-b1cd-4fa9-8894-7152b443e81a.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_731680c4-b1cd-4fa9-8894-7152b443e81a.pdf
+2026-02-07 07:28:42 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 07:28:42 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_731680c4-b1cd-4fa9-8894-7152b443e81a.pdf 
+2026-02-07 07:28:42 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 07:28:42 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 07:28:42 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 07:28:42 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 07:28:42 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 07:28:42 - authapp.utils - utils.py - WARNING: OpenAI call failed
+2026-02-07 07:28:42 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 07:28:42 - authapp.utils - utils.py - WARNING: OpenAI call failed
+2026-02-07 07:28:42 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-02-07 07:28:42 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 08:02:45 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_7fda1312-870d-49a8-999d-2595cb64cb93.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_7fda1312-870d-49a8-999d-2595cb64cb93.pdf
+2026-02-07 08:02:45 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 08:02:45 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_7fda1312-870d-49a8-999d-2595cb64cb93.pdf 
+2026-02-07 08:02:45 - authapp.utils - utils.py - ERROR: Failed to read PDF : No /Root object! - Is this really a PDF?
+2026-02-07 08:02:45 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\pdfplumber\pdf.py", line 50, in __init__
+    self.doc = PDFDocument(PDFParser(stream), password=password or "")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\pdfminer\pdfdocument.py", line 752, in __init__
+    raise PDFSyntaxError("No /Root object! - Is this really a PDF?")
+pdfminer.pdfparser.PDFSyntaxError: No /Root object! - Is this really a PDF?
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 107, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\pdfplumber\pdf.py", line 107, in open
+    return cls(
+           ^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\pdfplumber\pdf.py", line 52, in __init__
+    raise PdfminerException(e)
+pdfplumber.utils.exceptions.PdfminerException: No /Root object! - Is this really a PDF?
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 148, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 115, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : No /Root object! - Is this really a PDF?
+2026-02-07 08:02:45 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 08:10:56 - authapp.admin_views - admin_views.py - ERROR: Admin login error: get() returned more than one User -- it returned 2!
+2026-02-07 08:10:58 - authapp.admin_views - admin_views.py - ERROR: Admin login error: get() returned more than one User -- it returned 2!
+2026-02-07 08:11:17 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_6a477164-9afa-4d45-8c5e-17374c341731.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_6a477164-9afa-4d45-8c5e-17374c341731.pdf
+2026-02-07 08:11:17 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 08:11:17 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_6a477164-9afa-4d45-8c5e-17374c341731.pdf 
+2026-02-07 08:11:18 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 08:11:18 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 08:11:18 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 08:11:18 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 08:11:18 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:11:18 - authapp.utils - utils.py - WARNING: OpenAI call failed
+2026-02-07 08:11:18 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:11:18 - authapp.utils - utils.py - WARNING: OpenAI call failed
+2026-02-07 08:11:18 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-02-07 08:11:18 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 08:12:32 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_d0eedf5b-2796-478b-b6ac-9cfe1da1059d.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_d0eedf5b-2796-478b-b6ac-9cfe1da1059d.pdf
+2026-02-07 08:12:32 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 08:12:32 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_d0eedf5b-2796-478b-b6ac-9cfe1da1059d.pdf 
+2026-02-07 08:12:32 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 08:12:32 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 08:12:32 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 08:12:32 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 08:12:32 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:12:32 - authapp.utils - utils.py - WARNING: OpenAI call failed
+2026-02-07 08:12:32 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:12:32 - authapp.utils - utils.py - WARNING: OpenAI call failed
+2026-02-07 08:12:32 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-02-07 08:12:32 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 08:23:31 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_f821ca98-ca5c-41c2-8ca0-71f76db3b1b0.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_f821ca98-ca5c-41c2-8ca0-71f76db3b1b0.pdf
+2026-02-07 08:23:31 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 08:23:31 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_f821ca98-ca5c-41c2-8ca0-71f76db3b1b0.pdf 
+2026-02-07 08:23:33 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 08:23:33 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 08:23:33 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 08:23:33 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 08:23:33 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:23:33 - authapp.utils - utils.py - WARNING: OpenAI call failed
+2026-02-07 08:23:33 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:23:33 - authapp.utils - utils.py - WARNING: OpenAI call failed
+2026-02-07 08:23:33 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-02-07 08:23:33 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 08:31:02 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_4cd2d4b9-6e03-4047-8f40-aae2be3ac0ad.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_4cd2d4b9-6e03-4047-8f40-aae2be3ac0ad.pdf
+2026-02-07 08:31:02 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 08:31:02 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_4cd2d4b9-6e03-4047-8f40-aae2be3ac0ad.pdf 
+2026-02-07 08:31:02 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 08:31:02 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 08:31:02 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 08:31:02 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 08:31:02 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:31:02 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 1, error: 
+
+You tried to access openai.ChatCompletion, but this is no longer supported in openai>=1.0.0 - see the README at https://github.com/openai/openai-python for the API.
+
+You can run `openai migrate` to automatically upgrade your codebase to use the 1.0.0 interface. 
+
+Alternatively, you can pin your installation to the old version, e.g. `pip install openai==0.28`
+
+A detailed migration guide is available here: https://github.com/openai/openai-python/discussions/742
+
+2026-02-07 08:31:02 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:31:02 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 2, error: 
+
+You tried to access openai.ChatCompletion, but this is no longer supported in openai>=1.0.0 - see the README at https://github.com/openai/openai-python for the API.
+
+You can run `openai migrate` to automatically upgrade your codebase to use the 1.0.0 interface. 
+
+Alternatively, you can pin your installation to the old version, e.g. `pip install openai==0.28`
+
+A detailed migration guide is available here: https://github.com/openai/openai-python/discussions/742
+
+2026-02-07 08:31:02 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-02-07 08:31:02 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 08:37:22 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_fb8b0fd2-027d-4fca-9ab1-82ff44d3156c.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_fb8b0fd2-027d-4fca-9ab1-82ff44d3156c.pdf
+2026-02-07 08:37:22 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 08:37:22 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_fb8b0fd2-027d-4fca-9ab1-82ff44d3156c.pdf 
+2026-02-07 08:37:23 - authapp.utils - utils.py - ERROR: Failed to read PDF : No /Root object! - Is this really a PDF?
+2026-02-07 08:37:23 - authapp.utils - utils.py - ERROR: Failed to read resume PDF
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\pdfplumber\pdf.py", line 50, in __init__
+    self.doc = PDFDocument(PDFParser(stream), password=password or "")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\pdfminer\pdfdocument.py", line 752, in __init__
+    raise PDFSyntaxError("No /Root object! - Is this really a PDF?")
+pdfminer.pdfparser.PDFSyntaxError: No /Root object! - Is this really a PDF?
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 107, in read_pdf
+    with pdfplumber.open(io.BytesIO(encoded_data)) as pdf:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\pdfplumber\pdf.py", line 107, in open
+    return cls(
+           ^^^^
+  File "E:\ai_projects\hire1\venv\Lib\site-packages\pdfplumber\pdf.py", line 52, in __init__
+    raise PdfminerException(e)
+pdfplumber.utils.exceptions.PdfminerException: No /Root object! - Is this really a PDF?
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 148, in extract_and_save_resume_info
+    text = read_pdf(full_path)
+           ^^^^^^^^^^^^^^^^^^^
+  File "E:\ai_projects\hire1\authapi\authapp\utils.py", line 115, in read_pdf
+    raise ValueError(f"Failed to read PDF : {str(e)}")
+ValueError: Failed to read PDF : No /Root object! - Is this really a PDF?
+2026-02-07 08:37:23 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 08:37:33 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_494d4b6e-acc6-4020-a293-98e6db51ee18.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_494d4b6e-acc6-4020-a293-98e6db51ee18.pdf
+2026-02-07 08:37:33 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 08:37:33 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_494d4b6e-acc6-4020-a293-98e6db51ee18.pdf 
+2026-02-07 08:37:33 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 08:37:33 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 08:37:33 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 08:37:33 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 08:37:33 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:37:33 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 1, error: 
+
+You tried to access openai.ChatCompletion, but this is no longer supported in openai>=1.0.0 - see the README at https://github.com/openai/openai-python for the API.
+
+You can run `openai migrate` to automatically upgrade your codebase to use the 1.0.0 interface. 
+
+Alternatively, you can pin your installation to the old version, e.g. `pip install openai==0.28`
+
+A detailed migration guide is available here: https://github.com/openai/openai-python/discussions/742
+
+2026-02-07 08:37:33 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:37:33 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 2, error: 
+
+You tried to access openai.ChatCompletion, but this is no longer supported in openai>=1.0.0 - see the README at https://github.com/openai/openai-python for the API.
+
+You can run `openai migrate` to automatically upgrade your codebase to use the 1.0.0 interface. 
+
+Alternatively, you can pin your installation to the old version, e.g. `pip install openai==0.28`
+
+A detailed migration guide is available here: https://github.com/openai/openai-python/discussions/742
+
+2026-02-07 08:37:33 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-02-07 08:37:33 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 08:44:58 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_7846fc50-6c2c-4e3e-8e86-a0fc6b6ad57e.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_7846fc50-6c2c-4e3e-8e86-a0fc6b6ad57e.pdf
+2026-02-07 08:44:58 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 08:44:58 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_7846fc50-6c2c-4e3e-8e86-a0fc6b6ad57e.pdf 
+2026-02-07 08:44:58 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 08:44:58 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 08:44:58 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 08:44:58 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 08:44:58 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:44:58 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 1, error: 
+
+You tried to access openai.ChatCompletion, but this is no longer supported in openai>=1.0.0 - see the README at https://github.com/openai/openai-python for the API.
+
+You can run `openai migrate` to automatically upgrade your codebase to use the 1.0.0 interface. 
+
+Alternatively, you can pin your installation to the old version, e.g. `pip install openai==0.28`
+
+A detailed migration guide is available here: https://github.com/openai/openai-python/discussions/742
+
+2026-02-07 08:44:58 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:44:58 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 2, error: 
+
+You tried to access openai.ChatCompletion, but this is no longer supported in openai>=1.0.0 - see the README at https://github.com/openai/openai-python for the API.
+
+You can run `openai migrate` to automatically upgrade your codebase to use the 1.0.0 interface. 
+
+Alternatively, you can pin your installation to the old version, e.g. `pip install openai==0.28`
+
+A detailed migration guide is available here: https://github.com/openai/openai-python/discussions/742
+
+2026-02-07 08:44:58 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-02-07 08:44:58 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 08:49:53 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_0cbafe97-aa15-448e-b562-99b4e6e3e3d3.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_0cbafe97-aa15-448e-b562-99b4e6e3e3d3.pdf
+2026-02-07 08:49:53 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 08:49:53 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_0cbafe97-aa15-448e-b562-99b4e6e3e3d3.pdf 
+2026-02-07 08:49:53 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 08:49:53 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 08:49:53 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 08:49:53 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 08:49:53 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:49:53 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 1, error: 
+
+You tried to access openai.ChatCompletion, but this is no longer supported in openai>=1.0.0 - see the README at https://github.com/openai/openai-python for the API.
+
+You can run `openai migrate` to automatically upgrade your codebase to use the 1.0.0 interface. 
+
+Alternatively, you can pin your installation to the old version, e.g. `pip install openai==0.28`
+
+A detailed migration guide is available here: https://github.com/openai/openai-python/discussions/742
+
+2026-02-07 08:49:53 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:49:53 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 2, error: 
+
+You tried to access openai.ChatCompletion, but this is no longer supported in openai>=1.0.0 - see the README at https://github.com/openai/openai-python for the API.
+
+You can run `openai migrate` to automatically upgrade your codebase to use the 1.0.0 interface. 
+
+Alternatively, you can pin your installation to the old version, e.g. `pip install openai==0.28`
+
+A detailed migration guide is available here: https://github.com/openai/openai-python/discussions/742
+
+2026-02-07 08:49:53 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-02-07 08:49:53 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 08:54:16 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_614a2662-0d25-4773-972b-3d87231fd28e.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_614a2662-0d25-4773-972b-3d87231fd28e.pdf
+2026-02-07 08:54:16 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 08:54:16 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_614a2662-0d25-4773-972b-3d87231fd28e.pdf 
+2026-02-07 08:54:18 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 08:54:18 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 08:54:18 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 08:54:18 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 08:54:18 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:54:18 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 1, error: 
+
+You tried to access openai.ChatCompletion, but this is no longer supported in openai>=1.0.0 - see the README at https://github.com/openai/openai-python for the API.
+
+You can run `openai migrate` to automatically upgrade your codebase to use the 1.0.0 interface. 
+
+Alternatively, you can pin your installation to the old version, e.g. `pip install openai==0.28`
+
+A detailed migration guide is available here: https://github.com/openai/openai-python/discussions/742
+
+2026-02-07 08:54:18 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:54:18 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 2, error: 
+
+You tried to access openai.ChatCompletion, but this is no longer supported in openai>=1.0.0 - see the README at https://github.com/openai/openai-python for the API.
+
+You can run `openai migrate` to automatically upgrade your codebase to use the 1.0.0 interface. 
+
+Alternatively, you can pin your installation to the old version, e.g. `pip install openai==0.28`
+
+A detailed migration guide is available here: https://github.com/openai/openai-python/discussions/742
+
+2026-02-07 08:54:18 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-02-07 08:54:18 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 08:57:29 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_1e37be04-7427-4471-862a-f22b76e9d7e6.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_1e37be04-7427-4471-862a-f22b76e9d7e6.pdf
+2026-02-07 08:57:29 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 08:57:29 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_1e37be04-7427-4471-862a-f22b76e9d7e6.pdf 
+2026-02-07 08:57:29 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 08:57:29 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 08:57:29 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 08:57:29 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 08:57:29 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:57:29 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 1, error: 
+
+You tried to access openai.ChatCompletion, but this is no longer supported in openai>=1.0.0 - see the README at https://github.com/openai/openai-python for the API.
+
+You can run `openai migrate` to automatically upgrade your codebase to use the 1.0.0 interface. 
+
+Alternatively, you can pin your installation to the old version, e.g. `pip install openai==0.28`
+
+A detailed migration guide is available here: https://github.com/openai/openai-python/discussions/742
+
+2026-02-07 08:57:29 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 08:57:29 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 2, error: 
+
+You tried to access openai.ChatCompletion, but this is no longer supported in openai>=1.0.0 - see the README at https://github.com/openai/openai-python for the API.
+
+You can run `openai migrate` to automatically upgrade your codebase to use the 1.0.0 interface. 
+
+Alternatively, you can pin your installation to the old version, e.g. `pip install openai==0.28`
+
+A detailed migration guide is available here: https://github.com/openai/openai-python/discussions/742
+
+2026-02-07 08:57:29 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-02-07 08:57:29 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 09:00:03 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_bff7e457-a34c-432b-ae11-9d8db6c8c691.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_bff7e457-a34c-432b-ae11-9d8db6c8c691.pdf
+2026-02-07 09:00:03 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 09:00:03 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_bff7e457-a34c-432b-ae11-9d8db6c8c691.pdf 
+2026-02-07 09:00:05 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 09:00:05 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 09:00:05 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 09:00:05 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 09:00:05 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 09:00:05 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 1, error: 'OpenAI' object has no attribute 'ChatCompletion'
+2026-02-07 09:00:05 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 09:00:06 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 2, error: 'OpenAI' object has no attribute 'ChatCompletion'
+2026-02-07 09:00:06 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-02-07 09:00:06 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 09:01:45 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_a18abeb8-473c-4119-a74c-ec4e52f86a6e.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_a18abeb8-473c-4119-a74c-ec4e52f86a6e.pdf
+2026-02-07 09:01:45 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 09:01:45 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_a18abeb8-473c-4119-a74c-ec4e52f86a6e.pdf 
+2026-02-07 09:01:46 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 09:01:46 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 09:01:46 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 09:01:46 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 09:01:46 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 09:01:49 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 1, error: Error code: 404 - {'error': {'message': 'This is a chat model and not supported in the v1/completions endpoint. Did you mean to use v1/chat/completions?', 'type': 'invalid_request_error', 'param': 'model', 'code': None}}
+2026-02-07 09:01:49 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 09:01:50 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 2, attempt: 2, error: Error code: 404 - {'error': {'message': 'This is a chat model and not supported in the v1/completions endpoint. Did you mean to use v1/chat/completions?', 'type': 'invalid_request_error', 'param': 'model', 'code': None}}
+2026-02-07 09:01:50 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-02-07 09:01:50 - authapp.utils - utils.py - ERROR: Failed to generate extract resume
+2026-02-07 09:04:43 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_f21360d1-e76c-4100-88b7-d7ceef65b139.pdf File path: E:\ai_projects\hire1\authapi\media\user_2\cv_f21360d1-e76c-4100-88b7-d7ceef65b139.pdf
+2026-02-07 09:04:43 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-02-07 09:04:43 - authapp.utils - utils.py - INFO: Read File E:\ai_projects\hire1\authapi\media\user_2\cv_f21360d1-e76c-4100-88b7-d7ceef65b139.pdf 
+2026-02-07 09:04:45 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-02-07 09:04:45 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-02-07 09:04:45 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-02-07 09:04:45 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-02-07 09:04:45 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-02-07 09:05:17 - authapp.utils - utils.py - DEBUG: Extracting JSON from OpenAI response
+2026-02-07 09:05:17 - authapp.utils - utils.py - INFO: Saving extracted resume info 
+2026-02-07 09:05:18 - authapp.utils - utils.py - INFO: Resume info saved successfully
+2026-02-07 09:05:28 - authapp.utils - utils.py - DEBUG: Stripped markdown code fences
+2026-02-07 09:05:28 - authapp.utils - utils.py - INFO: generate_user_preferencs User preferences generated and saved successfully
+2026-02-07 09:05:28 - authapp.utils - utils.py - INFO: looking for  AI Engineer in Saudi Arabia
+2026-02-07 09:05:29 - authapp.utils - utils.py - ERROR: HTTP error for title AI Engineer: 403 Client Error: Forbidden for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2026-02-07 09:05:29 - authapp.utils - utils.py - INFO: looking for  AI Agent Specialist in Saudi Arabia
+2026-02-07 09:05:29 - authapp.utils - utils.py - ERROR: HTTP error for title AI Agent Specialist: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Agent+Specialist&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2026-02-07 09:05:29 - authapp.utils - utils.py - INFO: looking for  Machine Learning Engineer in Saudi Arabia
+2026-02-07 09:05:30 - authapp.utils - utils.py - ERROR: HTTP error for title Machine Learning Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Machine+Learning+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2026-02-07 09:05:30 - authapp.utils - utils.py - INFO: looking for  Generative AI Developer in Saudi Arabia
+2026-02-07 09:05:30 - authapp.utils - utils.py - ERROR: HTTP error for title Generative AI Developer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Generative+AI+Developer&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2026-02-07 09:05:30 - authapp.utils - utils.py - INFO: looking for  NLP Engineer in Saudi Arabia
+2026-02-07 09:05:31 - authapp.utils - utils.py - ERROR: HTTP error for title NLP Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=NLP+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2026-02-07 09:05:31 - authapp.utils - utils.py - INFO: looking for  Deep Learning Engineer in Saudi Arabia
+2026-02-07 09:05:31 - authapp.utils - utils.py - ERROR: HTTP error for title Deep Learning Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Deep+Learning+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2026-02-07 09:05:31 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2026-02-07 09:05:32 - authapp.utils - utils.py - ERROR: HTTP error for title AI Solutions Architect: 403 Client Error: Forbidden for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Solutions+Architect&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2026-02-07 09:05:32 - authapp.utils - utils.py - INFO: looking for  Chatbot Developer in Saudi Arabia
+2026-02-07 09:05:33 - authapp.utils - utils.py - ERROR: HTTP error for title Chatbot Developer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Chatbot+Developer&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2026-02-07 09:05:33 - authapp.utils - utils.py - INFO: looking for  Automation Engineer in Saudi Arabia
+2026-02-07 09:05:33 - authapp.utils - utils.py - ERROR: HTTP error for title Automation Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Automation+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2026-02-07 09:05:33 - authapp.utils - utils.py - INFO: looking for  AI Research Scientist in Saudi Arabia
+2026-02-07 09:05:33 - authapp.utils - utils.py - ERROR: HTTP error for title AI Research Scientist: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Research+Scientist&location=Saudi+Arabia&page_number=1&easy_apply=true&date_posted=week
+2026-02-07 09:05:33 - authapp.utils - utils.py - INFO: Save Result Easy Apply Jobs : 
+2026-02-07 09:05:33 - authapp.utils - utils.py - INFO: No EASY APPLY jOBS FOOUND FOR USER: 
+2026-02-07 09:05:33 - authapp.utils - utils.py - INFO: Skipping Easy Apply Jobs
+2026-02-07 09:05:33 - authapp.utils - utils.py - INFO: looking for  AI Engineer in Saudi Arabia
+2026-02-07 09:05:34 - authapp.utils - utils.py - ERROR: HTTP error for title AI Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2026-02-07 09:05:34 - authapp.utils - utils.py - INFO: looking for  AI Agent Specialist in Saudi Arabia
+2026-02-07 09:05:34 - authapp.utils - utils.py - ERROR: HTTP error for title AI Agent Specialist: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Agent+Specialist&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2026-02-07 09:05:34 - authapp.utils - utils.py - INFO: looking for  Machine Learning Engineer in Saudi Arabia
+2026-02-07 09:05:35 - authapp.utils - utils.py - ERROR: HTTP error for title Machine Learning Engineer: 403 Client Error: Forbidden for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Machine+Learning+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2026-02-07 09:05:35 - authapp.utils - utils.py - INFO: looking for  Generative AI Developer in Saudi Arabia
+2026-02-07 09:05:36 - authapp.utils - utils.py - ERROR: HTTP error for title Generative AI Developer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Generative+AI+Developer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2026-02-07 09:05:36 - authapp.utils - utils.py - INFO: looking for  NLP Engineer in Saudi Arabia
+2026-02-07 09:05:36 - authapp.utils - utils.py - ERROR: HTTP error for title NLP Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=NLP+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2026-02-07 09:05:36 - authapp.utils - utils.py - INFO: looking for  Deep Learning Engineer in Saudi Arabia
+2026-02-07 09:05:37 - authapp.utils - utils.py - ERROR: HTTP error for title Deep Learning Engineer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Deep+Learning+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2026-02-07 09:05:37 - authapp.utils - utils.py - INFO: looking for  AI Solutions Architect in Saudi Arabia
+2026-02-07 09:05:37 - authapp.utils - utils.py - ERROR: HTTP error for title AI Solutions Architect: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Solutions+Architect&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2026-02-07 09:05:37 - authapp.utils - utils.py - INFO: looking for  Chatbot Developer in Saudi Arabia
+2026-02-07 09:05:38 - authapp.utils - utils.py - ERROR: HTTP error for title Chatbot Developer: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Chatbot+Developer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2026-02-07 09:05:38 - authapp.utils - utils.py - INFO: looking for  Automation Engineer in Saudi Arabia
+2026-02-07 09:05:38 - authapp.utils - utils.py - ERROR: HTTP error for title Automation Engineer: 403 Client Error: Forbidden for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=Automation+Engineer&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2026-02-07 09:05:38 - authapp.utils - utils.py - INFO: looking for  AI Research Scientist in Saudi Arabia
+2026-02-07 09:05:39 - authapp.utils - utils.py - ERROR: HTTP error for title AI Research Scientist: 429 Client Error: Too Many Requests for url: https://linkedin-jobs-data-api.p.rapidapi.com/jobs/search?keywords=AI+Research+Scientist&location=Saudi+Arabia&page_number=1&easy_apply=false&date_posted=week
+2026-02-07 09:05:39 - authapp.utils - utils.py - INFO: save External Apply Jobs
+2026-02-07 09:05:39 - authapp.utils - utils.py - INFO: No NON EASY aPPLY jOBS FOUND FOR USER: 
+2026-02-07 09:05:39 - authapp.utils - utils.py - INFO: Skipping Easy Apply Jobs
+2026-02-07 09:08:46 - authapp.admin_views - admin_views.py - ERROR: Admin login error: get() returned more than one User -- it returned 2!
+2026-02-07 09:11:45 - authapp.admin_views - admin_views.py - ERROR: Admin login error: relation "authapp_adminuser" does not exist
+LINE 1: ...user"."is_active", "auth_user"."date_joined" FROM "authapp_a...
+                                                             ^
+
+2026-02-07 09:22:34 - authapp.admin_views - admin_views.py - ERROR: Admin login error: relation "authapp_adminuser" does not exist
+LINE 1: ...user"."is_active", "auth_user"."date_joined" FROM "authapp_a...
+                                                             ^
+
+2026-02-07 09:22:41 - authapp.admin_views - admin_views.py - ERROR: Admin login error: relation "authapp_adminuser" does not exist
+LINE 1: ...user"."is_active", "auth_user"."date_joined" FROM "authapp_a...
+                                                             ^
+
+2026-02-07 09:23:50 - authapp.admin_views - admin_views.py - ERROR: Admin login error: relation "authapp_adminuser" does not exist
+LINE 1: ...user"."is_active", "auth_user"."date_joined" FROM "authapp_a...
+                                                             ^
+
+2026-02-07 09:24:02 - authapp.admin_views - admin_views.py - ERROR: Admin login error: relation "authapp_adminuser" does not exist
+LINE 1: ...user"."is_active", "auth_user"."date_joined" FROM "authapp_a...
+                                                             ^
+
+2026-02-07 09:28:04 - authapp.admin_views - admin_views.py - WARNING: Non-admin user login attempt: admin@gmail.com
+2026-02-07 09:28:25 - authapp.admin_views - admin_views.py - WARNING: Non-admin user login attempt: hireone.ai@gmail.com
+2026-02-07 09:30:02 - authapp.admin_views - admin_views.py - WARNING: Non-admin user login attempt: hireone.ai@gmail.com
+2026-02-07 09:30:05 - authapp.admin_views - admin_views.py - WARNING: Non-admin user login attempt: hireone.ai@gmail.com
+2026-02-07 09:32:06 - authapp.admin_views - admin_views.py - WARNING: Non-admin user login attempt: hireone.ai@gmail.com
+2026-02-07 09:32:21 - authapp.admin_views - admin_views.py - WARNING: Non-admin user login attempt: test@gmail.com
+2026-02-07 09:33:08 - authapp.admin_views - admin_views.py - WARNING: Non-admin user login attempt: test@gmail.com
+2026-02-07 09:35:46 - authapp.admin_views - admin_views.py - INFO: Successful admin login for: test@gmail.com
+2026-02-07 09:36:03 - authapp.admin_views - admin_views.py - INFO: Successful admin login for: test@gmail.com
+2026-02-07 09:39:15 - authapp.admin_views - admin_views.py - INFO: Successful admin login for: test@gmail.com
+2026-02-07 09:43:10 - authapp.admin_views - admin_views.py - INFO: Successful admin login for: test@gmail.com
+2026-02-07 09:44:51 - authapp.admin_views - admin_views.py - INFO: Successful admin login for: test@gmail.com
+2026-02-07 09:44:51 - authapp.admin_permissions - admin_permissions.py - WARNING: Unauthenticated admin access attempt
+2026-02-07 09:47:59 - authapp.admin_views - admin_views.py - INFO: Successful admin login for: test@gmail.com
+2026-02-07 09:47:59 - authapp.admin_permissions - admin_permissions.py - WARNING: Unauthenticated admin access attempt
+2026-02-07 09:50:43 - authapp.admin_permissions - admin_permissions.py - WARNING: Non-admin user attempted admin access: admin@gmail.com
+2026-02-07 09:52:59 - authapp.admin_views - admin_views.py - INFO: Successful admin login for: test@gmail.com
+2026-02-07 09:52:59 - authapp.admin_views - admin_views.py - ERROR: Admin verify error: 'Request' object has no attribute 'admin_profile'
+2026-02-07 09:54:31 - authapp.admin_views - admin_views.py - INFO: Successful admin login for: test@gmail.com
+2026-02-07 09:54:31 - authapp.admin_views - admin_views.py - ERROR: Admin verify error: 'Request' object has no attribute 'admin_profile'
+2026-02-07 09:59:51 - authapp.admin_views - admin_views.py - INFO: Successful admin login for: test@gmail.com

@@ -25,3 +25,7 @@ email.html
 authapp/.env
 *.log
 app.log
+*.bak
+*.tmp
+*.dir
+*.dat
