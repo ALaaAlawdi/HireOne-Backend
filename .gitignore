@@ -23,3 +23,5 @@ index.html
 email.html
 .env
 authapp/.env
+*.log
+app.log
