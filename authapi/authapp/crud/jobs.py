@@ -50,7 +50,7 @@ def save_jobs_from_response(user_id, response, is_easy_apply="true"):
                 )
 
                 if user_jobs.is_easy_apply is False:
-                    user_jobs.status = "direct apply"
+                    user_jobs.status = JobStatus.DIRECT_APPLY
                 else:
                     user_jobs.status = JobStatus.IN_PROGRESS
                 user_jobs.save()

@@ -112,7 +112,7 @@ def update_or_create_user_preferences(user: int, preferences: Dict[str, Any]) ->
             user_id=user,
             defaults={
                 "job_locations": [
-                    "Saudi Arabia"
+                   preferences.get("job_locations", [])
                 ],
                 "job_titles": preferences.get("job_titles", []),
                 "headline": preferences.get("headline", ""),

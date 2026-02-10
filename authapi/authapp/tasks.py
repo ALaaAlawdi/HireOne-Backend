@@ -29,20 +29,34 @@ redis_client = Redis(host='localhost', port=6379, db=0)
 
 @shared_task
 def run_job_search_for_all_users():
-    #Get all the Users
+    """
+    Runs job search for all active users by retrieving their
+    job preferences and scraping/saving jobs.
+    """
     users = User.objects.all()
+    
+    logger.info(f"Starting job search for {users.count()} users")
 
-    #Start a loop over the users
     for user in users:
-        print(user , "User running procssing")
-        #Get User Details to send
-        job_titles, jobs_locations , job_tilte , job_loc = get_jobs_tiltes(user)
-        if not job_tilte or not job_loc:
-            print("No Titles and locations for user: ", user.email)
+        logger.info(f"Processing job search for user", extra={"user_id": user.id, "email": user.email})
+        
+        try:
+            # Call the updated function that handles everything internally
+            success, message = get_and_save_user_jobs(user)
+            
+            if success:
+                logger.info(message, extra={"user_id": user.id})
+            else:
+                logger.warning(message, extra={"user_id": user.id})
+                
+        except Exception as e:
+            logger.error(
+                "Error processing user",
+                extra={"user_id": user.id, "email": user.email, "error": str(e)}
+            )
             continue
-
-        # Apply For user Jobs In Thread
-        Thread(target=get_and_save_user_jobs, args=(job_titles, jobs_locations, user)).start()
+        
+        # Delay between users to avoid rate limiting
         time.sleep(30)
 
 

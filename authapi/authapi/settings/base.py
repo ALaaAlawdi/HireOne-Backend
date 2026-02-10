@@ -2,9 +2,15 @@
 
 from pathlib import Path
 from celery.schedules import crontab
+import sys
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
+
+# Add project root to sys.path to allow importing packages like 'linkedin'
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
 from celery.schedules import crontab
 
 from dotenv import load_dotenv
@@ -190,7 +196,8 @@ HIREONE_API = os.getenv("HIREONE_API")
 CELERY_BEAT_SCHEDULE = {
     "search_for_jobs_after_24_hours": {
         "task": "authapp.tasks.run_job_search_for_all_users",
-        "schedule": crontab(minute=30, hour="1,6,10,21"),
+        "schedule": 60,
+        # "schedule": crontab(minute=30, hour="1,6,10,21"),
     },
     "apply_for_user_jobs_every_hour": {
         "task": "authapp.tasks.run_single_scraper",
