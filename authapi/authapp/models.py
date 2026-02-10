@@ -120,6 +120,7 @@ class JobStatus(models.TextChoices):
     NOT_APPLIED = "not applied", "Not Applied"
     IN_PROGRESS = "in_progress", "In Progress"
     APPLIED = "applied", "Applied"
+    DIRECT_APPLY = "direct apply", "Direct Apply"
     Retry_Scheduled = "retry scheduled", "Retry Scheduled"
 
 class UserJobs(models.Model):

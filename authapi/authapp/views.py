@@ -340,7 +340,7 @@ class GoogleEmailAccessView(APIView):
                 "scope": " ".join(settings.GOOGLE_GMAIL_SCOPES),
             },
         )
-        print("successfully save", user_id)
+        logger.info(f"Successfully saved Gmail credentials for user ID: {user_id}")
         # Redirect to dashboard success page
         return redirect(f"{settings.FRONTEND_URL}/dashboard?tab=secure-auto-apply")
 
@@ -428,7 +428,7 @@ class UserLoginView(APIView):
         password = request.data.get("password")
 
         try:
-            user = User.objects.get(email=email)
+            user = User.objects.filter(email=email).first()
         except User.DoesNotExist:
             return build_response(
                 message="Invalid email",
@@ -1381,11 +1381,6 @@ class UpdateUserPrefrencesFromWebView(APIView):
                 http_status_code=status.HTTP_400_BAD_REQUEST,
             )
 
-       
-        for job in job_titles:
-            print(job)
-        for loc in job_locations:
-            print(loc)
         try:
             preferences = UserPreferences.objects.get(user_id=user)
             preferences.job_locations = job_locations
@@ -1610,7 +1605,7 @@ class UpdateUserDetailsView(APIView):
 class ChatbotAPIView(APIView):
 
     def post(self, request):
-        print(request.data)
+
         question = request.data.get("question")
         user_id = request.data.get("user_id")
     
@@ -1872,7 +1867,7 @@ class UserJobsView(APIView):
                     is_easy_apply=item.get("is_easy_apply"),
                 )
                 if not job.is_easy_apply:
-                    job.status = "direct apply"
+                    job.status = JobStatus.DIRECT_APPLY
                 else:
                     job.status = JobStatus.IN_PROGRESS
                 job.save()
@@ -2092,7 +2087,7 @@ class RunScraperView(APIView):
         for i in range(attempts):
             try:
                 error_flag = 0
-                print(f"👤 Starting job for user Attempt #{i+1}...")
+                logger.info(f"👤 Starting job for user Attempt #{i+1}...")
                 response = requests.post(flask_url, json=payload)
 
                 data = response.json()
@@ -2125,7 +2120,7 @@ class RunScraperView(APIView):
                         log_entry.updated_at = timezone.now()
                         log_entry.number_of_retries = attempts
                         log_entry.save()
-                        print(f"✅ Finished job with no errors")
+                        logger.info(f"✅ Finished job with no errors")
                         return
 
                 elif data:
@@ -3069,7 +3064,6 @@ class UserAnalayticsView(APIView):
                 else "all"
             )
             
-            print(filter_location)
             qs = UserJobs.objects.filter(user_id=user.id)  # ensure you use .id not instance
             
             if filter_location == LocationFilterChoices.SELECTED.value : # "selected":
@@ -3127,8 +3121,6 @@ class UserAnalayticsView(APIView):
             in_progress = in_progress_qs.count()
             failed = failed_qs.count()
             
-            print(f"Filter jobs: {filter_jobs} failed count: {failed} ") 
-            
             # pick queryset
             if filter_jobs == "total_jobs":
                 filtered_qs = qs
@@ -3166,7 +3158,7 @@ class UserAnalayticsView(APIView):
                         'has_previous': page_obj.has_previous(),
                     }
                 except Exception as e:
-                    print("Pagination error:", e)
+                    logger.error(f"Pagination error: {e}")
                     traceback.print_exc()
                     return {
                         'items': [],
@@ -3209,7 +3201,7 @@ class UserAnalayticsView(APIView):
             )
 
         except Exception as e:
-            print("Exception occurred in analytics view:", e)
+            logger.error(f"Exception occurred in analytics view: {e}")
             traceback.print_exc()
             return build_response(
                 message=f"Exception occurred: {e}",
@@ -3674,7 +3666,7 @@ class UserRagFilesView(APIView):
     def post(self, request):
         try:
             user_id = request.data.get("user_id")
-            print("User ID for RAG generation:", user_id)
+            logger.info(f"User ID for RAG generation: {user_id}")
             if not user_id:
                 return build_response(
                     message="Missing user_id",

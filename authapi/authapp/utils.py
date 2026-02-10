@@ -18,14 +18,18 @@ load_dotenv()
 import pdfplumber
 import re
 from .models import (
+    JobStatus,
     User,
     UserDetails,
     UserExperience,
     UserProjects,
     UserCertifications,
     UserFiles,
-    UserFilesRag
+    UserFilesRag,
+    UserJobs,
+    UserPreferences
 )
+from .job_search import run_linkedin_scraper
 
 from django.conf import settings
 from .prompts import build_prompt_resume_extraction , get_user_cvPrompt , build_prompt_user_preferences, build_prompt_code_message
@@ -292,104 +296,256 @@ def get_user_cv_text(user_id,  system_prompt ):
         user_certifications,
         system_prompt)
 
-def get_jobs_for_user(jobs_locations, job_titles, easy_apply="true"):
-    # Set default location to Saudi Arabia if no location provided
-
-    if not job_titles:
-        logger.error("get_jobs_for_user no jobs titles found")
-        return None
-
-    # Prepare API request
-    api_url = os.getenv("LINKEDIN_JOBS_API_URL")
-    headers = {
-        "x-rapidapi-key": os.getenv("LINKEDIN_JOBS_API_KEY"),
-        "x-rapidapi-host": os.getenv("LINKEDIN_JOBS_API_HOST"),
-    }
-
-    results = []
-
-    # if first_time:
-    #     date_posted = "week"
-    # else:
-    #     date_posted = "day"
+def scrape_and_save_jobs_for_title(
+    user: User,
+    job_title: str,
+    location: str,
+    is_easy_apply: bool = True
+) -> tuple:
+    """
+    Scrapes jobs for a specific title and location using LinkedIn scraper,
+    and saves each job individually to the database.
     
-    location = "Saudi Arabia"
-    date_posted= "week"
-    # Loop through all job titles
-    for i, title in enumerate(job_titles):
-        # for location in jobs_locations:
-            logger.info(f"looking for  {title} in {location}")
-            print(i)
-            params = {
-                "keywords": title,
-                "location": location,
-                "page_number": 1,
-                "easy_apply": easy_apply ,
-                "date_posted": date_posted,
-            }
-
-            try:
-                response = requests.get(api_url, headers=headers, params=params, timeout=10)
-                response.raise_for_status()
-                data = response.json()
-                jobs = data.get("jobs", data)
-
-                if jobs:
-                    results.append({"title": title, "jobs": jobs})
-
-                logger.info(f"Successfully fetched jobs for title: {title}")
-
-            except requests.exceptions.HTTPError as e:
-                logger.error(f"HTTP error for title {title}: {str(e)}")
-            except Exception as e:
-                logger.error(f"Unexpected error for title {title}: {str(e)}")
-
-            if i+1>=20:
-                    time.sleep(80)
-
-    return results if results else None
-
-def get_and_save_user_jobs(job_titles, jobs_locations, user):
-    # Call API for easy apply
-    results = get_jobs_for_user(
-        job_titles=job_titles, jobs_locations=jobs_locations ,  easy_apply="true",
-    )
-
-    logger.info("Save Result Easy Apply Jobs : ", extra={"result": results})
-
-    if results:
-        # Save Jobs in Database
-        success, msg = save_jobs_from_response(user, results, is_easy_apply="true")
-        if not success:
-            logger.error("Could not save jobs in db for user ", extra={"detail": msg, "email": user.email })
-    else:
+    Args:
+        user: User object
+        job_title: Job title to search for
+        location: Location to search in
+        is_easy_apply: Filter for easy apply jobs (default: True)
+    
+    Returns:
+        Tuple of (success: bool, message: str, jobs_count: int)
+    """
+    if not user or not job_title or not location:
+        logger.error(
+            "scrape_and_save_jobs_for_title missing required parameters",
+            extra={"user_id": user.id if user else None, "title": job_title, "location": location}
+        )
+        return False, "Missing required parameters", 0
+    
+    try:
         logger.info(
-            "No EASY APPLY jOBS FOOUND FOR USER: ",
-            extra={"email": user.email }
+            "Starting job scraping for user",
+            extra={"user_id": user.id, "job_title": job_title, "location": location, "easy_apply": is_easy_apply}
         )
-
-        logger.info("Skipping Easy Apply Jobs")
-
-    # Call API for easy apply
-    results_for_non_easy_apply = get_jobs_for_user(
-        job_titles=job_titles, jobs_locations=jobs_locations, easy_apply="false"
-    )
-    
-    logger.info("save External Apply Jobs")
-
-    if results_for_non_easy_apply:
-        non_easy_apply_success, msg_non_easy_apply = save_jobs_from_response(
-            user, results_for_non_easy_apply, is_easy_apply="false"
-        )
-
-        if not non_easy_apply_success:
-            logger.info(
-                "Could not save non Easy Apply jobs in db for user: ",
-                extra={"email": user.email , "detail": msg_non_easy_apply}
+        
+        # Call the LinkedIn scraper asynchronously
+        jobs = asyncio.run(
+            run_linkedin_scraper(
+                keywords=job_title,
+                location=location,
+                time_filter="past_week",
+                limit=5,
+                easy_apply=is_easy_apply
             )
-    else:
-        logger.info("No NON EASY aPPLY jOBS FOUND FOR USER: ",extra={"user_email": user.email } )
-        logger.info("Skipping Easy Apply Jobs")
+        )
+        
+        if not jobs:
+            logger.warning(
+                "No jobs found for search",
+                extra={"user_id": user.id, "job_title": job_title, "location": location}
+            )
+            return True, f"No jobs found for '{job_title}' in {location}", 0
+        
+        # Save each job individually
+        jobs_saved = 0
+        for job in jobs:
+            # Skip jobs with errors
+            if "error" in job:
+                logger.warning(
+                    "Skipping job with error",
+                    extra={"user_id": user.id, "error": job.get("error")}
+                )
+                continue
+            
+            job_url = job.get("job_url")
+            if not job_url:
+                logger.warning(
+                    "Job missing URL, skipping",
+                    extra={"user_id": user.id, "job_title": job.get("job_title")}
+                )
+                continue
+            
+            # Check for duplicates
+            if UserJobs.objects.filter(user_id=user, job_url=job_url).exists():
+                logger.debug(
+                    "Duplicate job found, skipping",
+                    extra={"user_id": user.id, "job_url": job_url}
+                )
+                continue
+            
+            try:
+                # Get the ACTUAL is_easy_apply flag from the scraper
+                actual_is_easy_apply = job.get("is_easy_apply", False)
+                
+                # Create and save individual job record with ACTUAL values
+                user_job = UserJobs.objects.create(
+                    user_id=user,
+                    job_title=job.get("job_title", ""),
+                    company_name=job.get("company_name", ""),
+                    company_url=job.get("company_url", ""),
+                    location=job.get("location", ""),
+                    job_url=job_url,
+                    apply_url=job.get("apply_url", ""),
+                    work_type=job.get("work_type", "unknown"),
+                    posted_at=job.get("posted_at", ""),
+                    salary=job.get("salary", ""),
+                    description=job.get("description", ""),
+                    is_easy_apply=actual_is_easy_apply  # Use actual flag from scraper
+                )
+                print(f"show status is easy apply {actual_is_easy_apply} ")
+                # Set appropriate status based on ACTUAL is_easy_apply flag
+                if actual_is_easy_apply:
+                    user_job.status = JobStatus.IN_PROGRESS
+                else:
+                    user_job.status = JobStatus.DIRECT_APPLY
+                
+                user_job.save()
+                jobs_saved += 1
+                
+                logger.debug(
+                    "Job saved successfully",
+                    extra={"user_id": user.id, "job_id": user_job.id, "job_title": user_job.job_title}
+                )
+                
+            except Exception as e:
+                logger.error(
+                    "Failed to save job",
+                    extra={
+                        "user_id": user.id,
+                        "job_url": job_url,
+                        "job_title": job.get("job_title"),
+                        "error": str(e)
+                    }
+                )
+                continue
+        
+        message = f"Successfully saved {jobs_saved} jobs for '{job_title}' in {location}"
+        logger.info(message, extra={"user_id": user.id})
+        return True, message, jobs_saved
+        
+    except Exception as e:
+        logger.error(
+            "Error during job scraping",
+            extra={
+                "user_id": user.id,
+                "job_title": job_title,
+                "location": location,
+                "error": str(e)
+            },
+            exc_info=True
+        )
+        return False, f"Failed to scrape jobs: {str(e)}", 0
+
+def get_and_save_user_jobs(user: User) -> tuple:
+    """
+    Retrieves job titles and locations for a user from preferences,
+    scrapes jobs for each combination, and saves them individually.
+    
+    Args:
+        user: User object
+    
+    Returns:
+        Tuple of (success: bool, message: str)
+    """
+    if not user:
+        logger.error("get_and_save_user_jobs called without user")
+        return False, "User is required"
+    
+    try:
+        # Get job titles and locations from user preferences
+        user_preferences = UserPreferences.objects.filter(user_id=user).first()
+        if not user_preferences:
+            logger.warning(
+                f"No preferences found for user user_id {user.id}, email: {user.email}"
+            )
+            return False, f"No job preferences found for user {user.id}"
+        
+        job_titles = user_preferences.job_titles or []
+         
+
+        job_locations = user_preferences.job_locations or ["Riyadh, Saudi Arabia","Damam, Saudi Arabia","Khobar, Saudi Arabia","Dhahran, Saudi Arabia","Makkah, Saudi Arabia","Madinah, Saudi Arabia","Taif, Saudi Arabia","Yanbu, Saudi Arabia","Jubail, Saudi Arabia"]
+        
+        if not job_titles or not job_locations:
+            logger.warning(
+                "Missing job titles or locations in preferences",
+                extra={"user_id": user.id, "has_titles": bool(job_titles), "has_locations": bool(job_locations)}
+            )
+            return False, "Job titles and locations are required"
+        
+        logger.info(
+            "Starting job search and save process",
+            extra={
+                "user_id": user.id,
+                "email": user.email,
+                "num_titles": len(job_titles),
+                "num_locations": len(job_locations)
+            }
+        )
+        
+        total_jobs_saved = 0
+        failed_searches = []
+        
+        # Process Easy Apply jobs first
+        logger.info("Processing Easy Apply jobs", extra={"user_id": user.id})
+        for location in job_locations:
+            for job_title in job_titles:
+                success, message, jobs_count = scrape_and_save_jobs_for_title(
+                    user=user,
+                    job_title=job_title,
+                    location=location,
+                    is_easy_apply=True
+                )
+                
+                if success:
+                    total_jobs_saved += jobs_count
+                else:
+                    failed_searches.append({
+                        "title": job_title,
+                        "location": location,
+                        "error": message
+                    })
+                
+                # Anti-detection delay
+                time.sleep(2)
+        
+                success, message, jobs_count = scrape_and_save_jobs_for_title(
+                    user=user,
+                    job_title=job_title,
+                    location=location,
+                    is_easy_apply=False
+                )
+                
+                if success:
+                    total_jobs_saved += jobs_count
+                else:
+                    failed_searches.append({
+                        "title": job_title,
+                        "location": location,
+                        "error": message
+                    })
+                
+                # Anti-detection delay
+                time.sleep(2)
+        
+        # Log summary
+        if failed_searches:
+            logger.warning(
+                "Some searches failed",
+                extra={"user_id": user.id, "failed_count": len(failed_searches), "failures": failed_searches}
+            )
+        
+        summary_message = f"Job search completed. Total jobs saved: {total_jobs_saved}"
+        logger.info(summary_message, extra={"user_id": user.id, "total_jobs": total_jobs_saved})
+        
+        return True, summary_message
+        
+    except Exception as e:
+        logger.error(
+            "Error in get_and_save_user_jobs",
+            extra={"user_id": user.id, "email": user.email, "error": str(e)},
+            exc_info=True
+        )
+        return False, f"Error processing jobs: {str(e)}"
 
 def generate_user_preferences(user):
 
@@ -426,29 +582,61 @@ def generate_user_preferences(user):
     return True, "User preferences generated and saved successfully."
 
 def automation_pipeline_user(user):
-
+    """
+    Executes the complete automation pipeline for a user:
+    1. Extracts and saves resume information
+    2. Generates user preferences
+    3. Searches and saves job listings
+    
+    Args:
+        user: User object
+    """
     if not user:
-        logger.error("automation pipeline user called without user_id parameters")
+        logger.error("automation_pipeline_user called without user")
         return
     
-    success, msg = extract_and_save_resume_info(user)
-    if not success:
-        logger.error("Failed to generate extract resume", extra={"user_id": user.id , "detail": msg})
-        return
+    try:
+        # Step 1: Extract and save resume info
+        logger.info("Step 1: Extracting resume information", extra={"user_id": user.id})
+        success, msg = extract_and_save_resume_info(user)
+        if not success:
+            logger.error(
+                "Failed to extract resume",
+                extra={"user_id": user.id, "email": user.email, "detail": msg}
+            )
+            return
 
-    # 2. Generate user preferences
-    success, msg = generate_user_preferences(user)
-    if not success:
-        logger.error(f"Failed to generate preferences for user " , extra={"user_id" : user.id , "detail": msg })
-        return
+        # Step 2: Generate user preferences
+        logger.info("Step 2: Generating user preferences", extra={"user_id": user.id})
+        success, msg = generate_user_preferences(user)
+        if not success:
+            logger.error(
+                "Failed to generate preferences",
+                extra={"user_id": user.id, "email": user.email, "detail": msg}
+            )
+            return
 
-    # # 3. Search for jobs (easy apply)
-    job_titles, jobs_locations, job_tilte, job_loc = get_jobs_tiltes(user)
-    if not job_tilte or not job_loc:
-        logger.error(f"No Titles and locations for user" , extra={"user_id": user.id ,  "email":user.email })
-        return
-
-    get_and_save_user_jobs(job_titles, jobs_locations, user)
+        # Step 3: Search for and save jobs
+        logger.info("Step 3: Searching and saving jobs", extra={"user_id": user.id})
+        success, msg = get_and_save_user_jobs(user)
+        if not success:
+            logger.error(
+                "Failed to save user jobs",
+                extra={"user_id": user.id, "email": user.email, "detail": msg}
+            )
+            return
+        
+        logger.info(
+            "Automation pipeline completed successfully",
+            extra={"user_id": user.id, "email": user.email}
+        )
+        
+    except Exception as e:
+        logger.error(
+            "Error in automation pipeline",
+            extra={"user_id": user.id, "email": user.email, "error": str(e)},
+            exc_info=True
+        )
 
 def decode_url_encoded_data(encoded_data):
     try:
