@@ -111,9 +111,7 @@ def update_or_create_user_preferences(user: int, preferences: Dict[str, Any]) ->
         UserPreferences.objects.update_or_create(
             user_id=user,
             defaults={
-                "job_locations": [
-                   preferences.get("job_locations", [])
-                ],
+                "job_locations":preferences.get("job_locations", []),
                 "job_titles": preferences.get("job_titles", []),
                 "headline": preferences.get("headline", ""),
                 "cover_letter": preferences.get("cover_letter", ""),
