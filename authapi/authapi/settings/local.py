@@ -16,8 +16,6 @@ CSRF_TRUSTED_ORIGINS = [
     "http://localhost:5500",
 ]
 
-# Email → print to console (don't send real emails locally)
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 # Celery → run tasks synchronously (instant feedback)
 CELERY_TASK_ALWAYS_EAGER = True

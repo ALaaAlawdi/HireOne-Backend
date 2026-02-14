@@ -167,13 +167,22 @@ CELERY_ACCEPT_CONTENT = ["application/json"]
 # ────────────────────────────────────────────────────────────────
 # Email backend configuration
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST =  "mail.cleverwayai.com"
-EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
-# EMAIL_USE_SSL = True                # because 465 uses SSL
-EMAIL_USE_TLS = False               # never use TLS with port 465
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or "no-reply@cleverwayai.com"
+EMAIL_HOST = os.getenv("EMAIL_HOST", "premium339-1.web-hosting.com")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "465"))
+EMAIL_USE_SSL = True
+EMAIL_USE_TLS = False
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "noreply@hireoneai.com")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "e74YytCDCBTtkMP")
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+SERVER_EMAIL = EMAIL_HOST_USER
+# Timeout (optional)
+EMAIL_TIMEOUT = 30  # seconds
+
+#---------------------------------------------------------------
+# imp 
+#---------------------------------------------------------------
+IMAP_HOST = os.getenv("IMAP_HOST", "premium339-1.web-hosting.com")
+IMAP_PORT = int(os.getenv("IMAP_PORT", "993"))
 
 # ────────────────────────────────────────────────────────────────
 # THIRD PARTY KEYS (always from env)
@@ -190,15 +199,22 @@ DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 STEEL_API_KEY = os.getenv("STEEL_API_KEY")
 HIREONE_API = os.getenv("HIREONE_API")
 
+# cpanel email config
+CPANEL_URL = os.getenv("CPANEL_URL")
+CPANEL_USERNAME = os.getenv("CPANEL_USERNAME")
+CPANEL_API_TOKEN = os.getenv("CPANEL_API_TOKEN")
+DOMAIN_NAME = os.getenv("DOMAIN_NAME")
+
+Generate_REPORT = os.getenv("Generate_REPORT")
 # ────────────────────────────────────────────────────────────────
 # CELERY BEAT SCHEDULE
 # ────────────────────────────────────────────────────────────────
 CELERY_BEAT_SCHEDULE = {
-    "search_for_jobs_after_24_hours": {
-        "task": "authapp.tasks.run_job_search_for_all_users",
-        "schedule": 60,
-        # "schedule": crontab(minute=30, hour="1,6,10,21"),
-    },
+    # "search_for_jobs_after_24_hours": {
+    #     "task": "authapp.tasks.run_job_search_for_all_users",
+    #     "schedule": 60,
+    #     # "schedule": crontab(minute=30, hour="1,6,10,21"),
+    # },
     "apply_for_user_jobs_every_hour": {
         "task": "authapp.tasks.run_single_scraper",
        "schedule": crontab(minute="*/30"),
@@ -207,16 +223,20 @@ CELERY_BEAT_SCHEDULE = {
         #         hour="*",
         #     ),  # runs 00:30, 01:30, 02:30, ... 23:30
     },
-    # "report_frequency": {
-    #     "task": "authapp.tasks.report_frequency",
-    #     # "schedule": crontab(minute=0, hour="*/2"),
-    #     "schedule": 60,
-    # },
-    # "change_report_frequency":{
-    #     "task":"authapp.tasks.change_report_frequency",
-    # #    "schedule": crontab(minute=0, hour="*/2"),
-    #     "schedule": 60,
-    # }
+    "report_frequency": {
+        "task": "authapp.tasks.report_frequency",
+        # "schedule": crontab(minute=0, hour="*/2"),
+        "schedule": 60,
+    },
+    "change_report_frequency":{
+        "task":"authapp.tasks.change_report_frequency",
+    #    "schedule": crontab(minute=0, hour="*/2"),
+        "schedule": 60,
+    },
+    "fetch_emails_task":{
+        "task":"authapp.tasks.fetch_emails_task",
+        "schedule":60
+    }
     
 }
 

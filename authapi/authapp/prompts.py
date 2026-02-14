@@ -651,8 +651,8 @@ def build_prompt_user_preferences(
     Here are some of users projects Generate only Ten job tiltes 
 
     Based on this information, generate a JSON object with the following fields:
-    - job_locations: only Saudi Arabia add.
-    - job_titles: list of preferred job titles
+    - job_locations: list of cites default 'Riyadh, Saudi Arabia' , 'Damman, Saudi Arabia', 'Jeddah, Saudi Arabia'
+    - job_titles: 20 item jobs titles  list
     - headline: string (short professional headline)
     - cover_letter: string (short cover letter)
     - summary: string (professional summary)

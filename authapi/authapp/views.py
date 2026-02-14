@@ -2043,6 +2043,7 @@ class GetUSerJobsForWebView(APIView):
 
         job_list = []
         for job in current_page.object_list:
+            print(f"showing job date {job.created_at} with easy apply {job.is_easy_apply}")
             job_list.append(
                 {
                     "id": job.id,
@@ -2061,6 +2062,7 @@ class GetUSerJobsForWebView(APIView):
                     "is_easy_apply": job.is_easy_apply,
                 }
             )
+
 
         return build_response(
             message="Jobs retrieved successfully",
@@ -2960,10 +2962,10 @@ class UserCommonQuestionsView(APIView):
                 # simple behavior: clear manual fields
                 for field in semi_fields:
                     setattr(obj, field, None)
-            print({
-                field.name: getattr(obj, field.name)
-                for field in obj._meta.fields
-            })
+            # print({
+            #     field.name: getattr(obj, field.name)
+            #     for field in obj._meta.fields
+            # })
             
             obj.save()
 
