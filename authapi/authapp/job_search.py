@@ -5,14 +5,12 @@ import random
 from datetime import datetime
 from typing import List, Optional, Dict, Any
 from urllib.parse import urlencode
-
+from .logger import setup_logger
 from linkedin.linkedin_scraper import BrowserManager, JobSearchScraper, JobScraper, ConsoleCallback
 from linkedin.linkedin_scraper.core.exceptions import RateLimitError
 
-# job Scraper 
 
-
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 
 
@@ -30,6 +28,7 @@ class RobustJobScraper(JobScraper):
             work_type = await self._extract_work_type()
             apply_url = await self._extract_apply_url()
             is_easy_apply = await self._check_easy_apply()
+            job_description = await self._get_description()
             
 
             # Construct the final object in the user's requested format
@@ -43,7 +42,7 @@ class RobustJobScraper(JobScraper):
                 "work_type": work_type or "unknown",
                 "posted_at": job.posted_date or "",
                 "salary": salary or "",
-                "description": job.job_description or "",
+                "description": job_description or "",
                 "is_easy_apply": is_easy_apply,
                 "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             }
@@ -53,6 +52,49 @@ class RobustJobScraper(JobScraper):
         except Exception as e:
             logger.warning(f"Error scraping {linkedin_url}: {e}")
             return {"job_url": linkedin_url, "error": str(e)}
+
+    async def _get_description(self) -> Optional[str]:
+        try:
+            selectors = [
+                "div.show-more-less-html__markup",  # Public page
+                "#job-details",                     # Logged-in view
+                "div.description__text--rich",      # Fallback
+            ]
+
+            for selector in selectors:
+                locator = self.page.locator(selector)
+                if await locator.count() > 0:
+                    text = await locator.first.inner_text()
+                    if text and text.strip():
+                        return text.strip()
+
+        except Exception as e:
+            print(f"Error extracting description: {e}")
+
+        return None
+
+    async def _get_posted_date(self) -> Optional[str]:
+        """
+        Extract the posted date of a LinkedIn job.
+        Returns the text from the span, e.g., "قبل ٣ أسبوع" or "3 weeks ago".
+        """
+        selectors = [
+            "span.posted-time-ago__text.topcard__flavor--metadata",  # Job card
+            "span:has-text('ago')",                                  # Fallback English
+            "span:has-text('قبل')"                                   # Fallback Arabic
+        ]
+
+        for selector in selectors:
+            try:
+                locator = self.page.locator(selector)
+                if await locator.count() > 0:
+                    text = await locator.first.inner_text()
+                    if text and text.strip():
+                        return text.strip()
+            except Exception:
+                continue
+
+        return None
 
     async def _extract_salary(self) -> str:
         selectors = [
@@ -72,18 +114,28 @@ class RobustJobScraper(JobScraper):
             except: continue
         return ""
 
-    async def _extract_work_type(self) -> str:
-        types = ["Full-time", "Part-time", "Contract", "Temporary", "Internship", "Remote", "Hybrid", "On-site"]
+    async def _extract_work_type(self) -> Optional[str]:
+        """
+        Extract the work type from LinkedIn job page.
+        Just returns the text inside the corresponding <span>.
+        """
         try:
-            # Often found in job insights or top section
-            elements = await self.page.locator('.job-details-jobs-unified-top-card__job-insight').all_inner_texts()
-            combined_text = " ".join(elements)
-            for t in types:
-                if t.lower() in combined_text.lower():
-                    return t
-        except:
-            pass
-        return "unknown"
+            # Find all criteria items
+            items = self.page.locator("li.description__job-criteria-item")
+            count = await items.count()
+
+            for i in range(count):
+                header = await items.nth(i).locator("h3").inner_text()
+                # Look for the work type row
+                if "نوع التوظيف" in header or "Employment type" in header or "work type" in header:
+                    value = await items.nth(i).locator("span.description__job-criteria-text--criteria").inner_text()
+                    return value.strip()  
+
+        except Exception as e:
+            print(f"Error extracting work type: {e}")
+
+        return None
+
 
     async def _extract_apply_url(self) -> str:
         try:
@@ -98,9 +150,22 @@ class RobustJobScraper(JobScraper):
 
     async def _check_easy_apply(self) -> bool:
         try:
-            return await self.page.locator('button:has-text("Easy Apply")').count() > 0
-        except: return False
+            selectors = [
+                '#jobs-apply-button-id',  # In-page button
+                'a[data-view-name="job-apply-button"]',  # External link button
+                'a:has-text("Easy Apply")',
+                'button[data-control-name="jobdetails_topcard_inapply"]'
+            ]
+            
+            for sel in selectors:
+                count = await self.page.locator(sel).count()
+                if count > 0:
+                    return True  # Found Easy Apply button
 
+        except Exception as e: 
+            logger.error(f"Error getting easy apply status: {e}")
+            
+        return False
 
 
 class RobustJobSearchScraper(JobSearchScraper):
@@ -129,8 +194,9 @@ class RobustJobSearchScraper(JobSearchScraper):
         
         # Add Easy Apply filter if requested
         if easy_apply:
+            print(f"Easy apply status {easy_apply}")
             params['f_AL'] = 'true'
-            
+        print(params)
         return f"{base_url}?{urlencode(params)}"
 
     async def search_jobs(
@@ -166,13 +232,11 @@ class RobustJobSearchScraper(JobSearchScraper):
         logger.info(f"Found {len(job_urls)} job URLs")
         return job_urls
 
-
-
 async def run_linkedin_scraper(
     keywords: str, 
     location: str, 
     time_filter: str = "past_week", 
-    limit: int = 5, 
+    limit: int = 25, 
     easy_apply: bool = False,
     session_file: str = None
 ):
@@ -195,7 +259,7 @@ async def run_linkedin_scraper(
     user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     
     try:
-        async with BrowserManager(headless=True, user_agent=user_agent) as browser:
+        async with BrowserManager(headless=True, user_agent=user_agent ,  args=["--lang=en-US"] ) as browser:
             # Load session if provided to avoid login/checkpoints
             if session_file:
                 try:
@@ -230,7 +294,6 @@ async def run_linkedin_scraper(
                     # Validate that we got meaningful data
                     if "error" not in job_data:
                         results.append(job_data)
-                        
                         logger.info(f"✓ Successfully scraped: {job_data.get('job_title', 'Unknown')}")
                     else:
                         logger.warning(f"✗ Failed to scrape job: {job_data.get('error')}")
@@ -244,7 +307,7 @@ async def run_linkedin_scraper(
                 
                 # Anti-detection: Random delay between jobs
                 if i < len(job_urls):
-                    delay = random.uniform(1,5)
+                    delay = random.uniform(5, 8)
                     logger.info(f"⏳ Waiting {delay:.1f}s before next job...")
                     await asyncio.sleep(delay)
 
@@ -254,5 +317,3 @@ async def run_linkedin_scraper(
         logger.error(f"Critical error in scraper: {e}")
     
     return results
-
-
