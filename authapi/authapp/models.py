@@ -387,3 +387,5 @@ class AdminAuditLog(models.Model):
 
     def __str__(self):
         return f"{self.admin_user} - {self.action} ({self.created_at})"
+    
+
