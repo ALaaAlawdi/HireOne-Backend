@@ -22,15 +22,15 @@ X_FRAME_OPTIONS = "DENY"
 
 # CORS – only your real frontend
 CORS_ALLOW_ALL_ORIGINS = False
-CORS_ALLOWED_ORIGINS = [
-    "https://cleverwayai.com",
-    "https://www.cleverwayai.com",
-]
 CORS_ALLOW_CREDENTIALS = True
 
+CORS_ALLOWED_ORIGINS = [
+    "https://hireoneai.com",
+    "https://www.hireoneai.com",
+]
 CSRF_TRUSTED_ORIGINS = [
-    "https://cleverwayai.com",
-    "https://www.cleverwayai.com",
+    "https://hireoneai.com",
+    "https://www.hireoneai.com",
 ]
 
 # Email – real SMTP
