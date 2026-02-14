@@ -171,3 +171,7 @@ celery -A authapi worker -l info
 
 export DJANGO_SETTINGS_MODULE=authapi.settings.production
 celery -A authapi worker -l info -c 4  # Use more concurrency (-c 4) in production
+
+Create database
+
+docker rm -f hireingoneai-db; docker volume rm hireone_pgdata; docker run -d --name hireingoneai-db -v hireone_pgdata:/var/lib/postgresql/data -e POSTGRES_DB= -e POSTGRES_USER= -e POSTGRES_PASSWORD= -p 5432:5432 postgres:15
