@@ -1,8 +1,13 @@
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from rest_framework.response import Response
 from rest_framework import status as http_status
 from .llms import openai_chat , deepseek_chat
 from pathlib import Path
-
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import List, Tuple
+import asyncio
+from queue import Queue
 import os
 import re
 import base64
@@ -18,7 +23,6 @@ load_dotenv()
 import pdfplumber
 import re
 from .models import (
-    JobStatus,
     User,
     UserDetails,
     UserExperience,
@@ -26,8 +30,6 @@ from .models import (
     UserCertifications,
     UserFiles,
     UserFilesRag,
-    UserJobs,
-    UserPreferences
 )
 from .job_search import run_linkedin_scraper
 
@@ -57,9 +59,9 @@ def safe_b64encode(text: str) -> str:
 
 def safe_b64decode(encoded: str) -> str:
     try:
-        print(encoded)
+        
         ascii_encoded = encoded.encode("ascii")
-        print(ascii_encoded)
+        
         return base64.b64decode(ascii_encoded).decode("utf-8")
     except (binascii.Error, UnicodeEncodeError, UnicodeDecodeError, ValueError):
         return encoded
@@ -296,256 +298,203 @@ def get_user_cv_text(user_id,  system_prompt ):
         user_certifications,
         system_prompt)
 
-def scrape_and_save_jobs_for_title(
-    user: User,
-    job_title: str,
-    location: str,
-    is_easy_apply: bool = True
-) -> tuple:
+
+
+def scrape_and_save_jobs_for_title(user: User) -> tuple:
     """
-    Scrapes jobs for a specific title and location using LinkedIn scraper,
-    and saves each job individually to the database.
+    Scrape and save jobs for a user based on their preferences using thread-safe operations.
     
     Args:
         user: User object
-        job_title: Job title to search for
-        location: Location to search in
-        is_easy_apply: Filter for easy apply jobs (default: True)
-    
+        
     Returns:
-        Tuple of (success: bool, message: str, jobs_count: int)
+        tuple: (success: bool, message: str)
     """
-    if not user or not job_title or not location:
+    user_id = user.id
+    logger.info(f"Starting job scraping for user {user_id}")
+    
+    # Get user job preferences
+    jobs_titles, jobs_location, title_exist, location_exist = get_jobs_tiltes(user_id)
+    
+    # Validate required parameters
+    if not user or not title_exist or not location_exist:
         logger.error(
-            "scrape_and_save_jobs_for_title missing required parameters",
-            extra={"user_id": user.id if user else None, "title": job_title, "location": location}
+            f"scrape_and_save_jobs_for_title missing required parameters for user {user_id}"
         )
-        return False, "Missing required parameters", 0
+        return False, "Missing required parameters"
     
     try:
-        logger.info(
-            "Starting job scraping for user",
-            extra={"user_id": user.id, "job_title": job_title, "location": location, "easy_apply": is_easy_apply}
+        logger.debug(
+            f"scrape_and_save_jobs_for_title Starting job scraping for user {user_id}"
         )
         
-        # Call the LinkedIn scraper asynchronously
-        jobs = asyncio.run(
-            run_linkedin_scraper(
-                keywords=job_title,
-                location=location,
-                time_filter="past_week",
-                limit=5,
-                easy_apply=is_easy_apply
-            )
-        )
+        # Thread-safe results collection
+        results_lock = threading.Lock()
+        all_results = []
+        errors = []
         
-        if not jobs:
-            logger.warning(
-                "No jobs found for search",
-                extra={"user_id": user.id, "job_title": job_title, "location": location}
-            )
-            return True, f"No jobs found for '{job_title}' in {location}", 0
-        
-        # Save each job individually
-        jobs_saved = 0
-        for job in jobs:
-            # Skip jobs with errors
-            if "error" in job:
-                logger.warning(
-                    "Skipping job with error",
-                    extra={"user_id": user.id, "error": job.get("error")}
-                )
-                continue
-            
-            job_url = job.get("job_url")
-            if not job_url:
-                logger.warning(
-                    "Job missing URL, skipping",
-                    extra={"user_id": user.id, "job_title": job.get("job_title")}
-                )
-                continue
-            
-            # Check for duplicates
-            if UserJobs.objects.filter(user_id=user, job_url=job_url).exists():
-                logger.debug(
-                    "Duplicate job found, skipping",
-                    extra={"user_id": user.id, "job_url": job_url}
-                )
-                continue
-            
+        def scrape_single_job(title: str, location: str, is_easy_apply: bool) -> dict:
+            """Worker function to scrape a single job configuration."""
             try:
-                # Get the ACTUAL is_easy_apply flag from the scraper
-                actual_is_easy_apply = job.get("is_easy_apply", False)
+                # Create new event loop for this thread
+                loop = asyncio.new_event_loop()
+                asyncio.set_event_loop(loop)
                 
-                # Create and save individual job record with ACTUAL values
-                user_job = UserJobs.objects.create(
-                    user_id=user,
-                    job_title=job.get("job_title", ""),
-                    company_name=job.get("company_name", ""),
-                    company_url=job.get("company_url", ""),
-                    location=job.get("location", ""),
-                    job_url=job_url,
-                    apply_url=job.get("apply_url", ""),
-                    work_type=job.get("work_type", "unknown"),
-                    posted_at=job.get("posted_at", ""),
-                    salary=job.get("salary", ""),
-                    description=job.get("description", ""),
-                    is_easy_apply=actual_is_easy_apply  # Use actual flag from scraper
-                )
-                print(f"show status is easy apply {actual_is_easy_apply} ")
-                # Set appropriate status based on ACTUAL is_easy_apply flag
-                if actual_is_easy_apply:
-                    user_job.status = JobStatus.IN_PROGRESS
-                else:
-                    user_job.status = JobStatus.DIRECT_APPLY
-                
-                user_job.save()
-                jobs_saved += 1
-                
-                logger.debug(
-                    "Job saved successfully",
-                    extra={"user_id": user.id, "job_id": user_job.id, "job_title": user_job.job_title}
+                result = loop.run_until_complete(
+                    run_linkedin_scraper(
+                        keywords=title,
+                        location=location,
+                        time_filter="past_week",
+                        limit=25,
+                        easy_apply=is_easy_apply,
+                    )
                 )
                 
+                loop.close()
+                
+                logger.info(f"Result for {title} - {location} - Easy Apply: {is_easy_apply}")
+                
+                # Save jobs to database (thread-safe)
+                with results_lock:
+                    success, message = save_jobs_from_response(user, result)
+                    if success:
+                        logger.info(
+                            f"Jobs saved for title '{title}' and location '{location}': {message}"
+                        )
+                        return {"success": True, "title": title, "location": location, "message": message}
+                    else:
+                        return {"success": False, "title": title, "location": location, "error": message}
+                        
             except Exception as e:
-                logger.error(
-                    "Failed to save job",
-                    extra={
-                        "user_id": user.id,
-                        "job_url": job_url,
-                        "job_title": job.get("job_title"),
-                        "error": str(e)
-                    }
-                )
-                continue
+                error_msg = f"Error scraping {title} - {location}: {str(e)}"
+                logger.error(error_msg, extra={"user_id": user_id})
+                with results_lock:
+                    errors.append(error_msg)
+                return {"success": False, "title": title, "location": location, "error": str(e)}
         
-        message = f"Successfully saved {jobs_saved} jobs for '{job_title}' in {location}"
-        logger.info(message, extra={"user_id": user.id})
-        return True, message, jobs_saved
+        # Generate all task combinations
+        tasks = []
+        for title in jobs_titles:
+            for location in jobs_location:
+                for is_easy_apply in [True, False]:
+                    tasks.append((title, location, is_easy_apply))
+        
+        # Use ThreadPoolExecutor for parallel execution
+        max_workers = min(len(tasks), 10)  # Limit concurrent threads
+        
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            # Submit all tasks
+            future_to_task = {
+                executor.submit(scrape_single_job, title, location, is_easy_apply): 
+                (title, location, is_easy_apply)
+                for title, location, is_easy_apply in tasks
+            }
+            
+            # Collect results as they complete
+            for future in as_completed(future_to_task):
+                task_info = future_to_task[future]
+                try:
+                    result = future.result()
+                    with results_lock:
+                        all_results.append(result)
+                except Exception as e:
+                    error_msg = f"Thread error for {task_info}: {str(e)}"
+                    logger.error(error_msg, extra={"user_id": user_id})
+                    with results_lock:
+                        errors.append(error_msg)
+        
+        # Determine final status
+        successful_tasks = sum(1 for r in all_results if r.get("success", False))
+        total_tasks = len(tasks)
+        
+        if successful_tasks == total_tasks:
+            return True, f"Job scraping completed successfully ({successful_tasks}/{total_tasks} tasks)"
+        elif successful_tasks > 0:
+            return True, f"Job scraping partially completed ({successful_tasks}/{total_tasks} tasks). Errors: {len(errors)}"
+        else:
+            return False, f"Job scraping failed. Errors: {'; '.join(errors[:3])}"
         
     except Exception as e:
         logger.error(
-            "Error during job scraping",
-            extra={
-                "user_id": user.id,
-                "job_title": job_title,
-                "location": location,
-                "error": str(e)
-            },
-            exc_info=True
+            f"scrape_and_save_jobs_for_title Error during scraping: {str(e)}", 
+            extra={"user_id": user_id}
         )
-        return False, f"Failed to scrape jobs: {str(e)}", 0
+        return False, f"Error during scraping: {str(e)}"
 
-def get_and_save_user_jobs(user: User) -> tuple:
+
+# Alternative: Simple threading approach without ThreadPoolExecutor
+def scrape_and_save_jobs_for_title_simple(user: User) -> tuple:
     """
-    Retrieves job titles and locations for a user from preferences,
-    scrapes jobs for each combination, and saves them individually.
-    
-    Args:
-        user: User object
-    
-    Returns:
-        Tuple of (success: bool, message: str)
+    Simple threading version using manual thread management.
     """
-    if not user:
-        logger.error("get_and_save_user_jobs called without user")
-        return False, "User is required"
+    user_id = user.id
+    logger.info(f"Starting job scraping for user {user_id}")
+    
+    jobs_titles, jobs_location, title_exist, location_exist = get_jobs_tiltes(user_id)
+    
+    if not user or not title_exist or not location_exist:
+        logger.error(f"Missing required parameters for user {user_id}")
+        return False, "Missing required parameters"
     
     try:
-        # Get job titles and locations from user preferences
-        user_preferences = UserPreferences.objects.filter(user_id=user).first()
-        if not user_preferences:
-            logger.warning(
-                f"No preferences found for user user_id {user.id}, email: {user.email}"
-            )
-            return False, f"No job preferences found for user {user.id}"
+        results_lock = threading.Lock()
+        results_queue = Queue()
+        threads = []
         
-        job_titles = user_preferences.job_titles or []
-         
-
-        job_locations = user_preferences.job_locations or ["Riyadh, Saudi Arabia","Damam, Saudi Arabia","Khobar, Saudi Arabia","Dhahran, Saudi Arabia","Makkah, Saudi Arabia","Madinah, Saudi Arabia","Taif, Saudi Arabia","Yanbu, Saudi Arabia","Jubail, Saudi Arabia"]
-        
-        if not job_titles or not job_locations:
-            logger.warning(
-                "Missing job titles or locations in preferences",
-                extra={"user_id": user.id, "has_titles": bool(job_titles), "has_locations": bool(job_locations)}
-            )
-            return False, "Job titles and locations are required"
-        
-        logger.info(
-            "Starting job search and save process",
-            extra={
-                "user_id": user.id,
-                "email": user.email,
-                "num_titles": len(job_titles),
-                "num_locations": len(job_locations)
-            }
-        )
-        
-        total_jobs_saved = 0
-        failed_searches = []
-        
-        # Process Easy Apply jobs first
-        logger.info("Processing Easy Apply jobs", extra={"user_id": user.id})
-        for location in job_locations:
-            for job_title in job_titles:
-                success, message, jobs_count = scrape_and_save_jobs_for_title(
-                    user=user,
-                    job_title=job_title,
-                    location=location,
-                    is_easy_apply=True
+        def worker(title: str, location: str, is_easy_apply: bool):
+            """Thread worker function."""
+            try:
+                loop = asyncio.new_event_loop()
+                asyncio.set_event_loop(loop)
+                
+                result = loop.run_until_complete(
+                    run_linkedin_scraper(
+                        keywords=title,
+                        location=location,
+                        time_filter="past_week",
+                        limit=100,
+                        easy_apply=is_easy_apply,
+                    )
                 )
+                loop.close()
                 
-                if success:
-                    total_jobs_saved += jobs_count
-                else:
-                    failed_searches.append({
-                        "title": job_title,
-                        "location": location,
-                        "error": message
-                    })
-                
-                # Anti-detection delay
-                time.sleep(2)
+                with results_lock:
+                    success, message = save_jobs_from_response(user, result)
+                    results_queue.put((success, message, title, location))
+                    
+            except Exception as e:
+                logger.error(f"Worker error: {str(e)}", extra={"user_id": user_id})
+                results_queue.put((False, str(e), title, location))
         
-                success, message, jobs_count = scrape_and_save_jobs_for_title(
-                    user=user,
-                    job_title=job_title,
-                    location=location,
-                    is_easy_apply=False
-                )
-                
-                if success:
-                    total_jobs_saved += jobs_count
-                else:
-                    failed_searches.append({
-                        "title": job_title,
-                        "location": location,
-                        "error": message
-                    })
-                
-                # Anti-detection delay
-                time.sleep(2)
+        # Create and start threads
+        for title in jobs_titles:
+            for location in jobs_location:
+                for is_easy_apply in [True, False]:
+                    thread = threading.Thread(
+                        target=worker,
+                        args=(title, location, is_easy_apply),
+                        daemon=False
+                    )
+                    threads.append(thread)
+                    thread.start()
         
-        # Log summary
-        if failed_searches:
-            logger.warning(
-                "Some searches failed",
-                extra={"user_id": user.id, "failed_count": len(failed_searches), "failures": failed_searches}
-            )
+        # Wait for all threads to complete
+        for thread in threads:
+            thread.join()
         
-        summary_message = f"Job search completed. Total jobs saved: {total_jobs_saved}"
-        logger.info(summary_message, extra={"user_id": user.id, "total_jobs": total_jobs_saved})
+        # Collect results
+        successful = 0
+        while not results_queue.empty():
+            success, message, title, location = results_queue.get()
+            if success:
+                successful += 1
+                logger.info(f"Jobs saved for '{title}' - '{location}': {message}")
         
-        return True, summary_message
+        return True, f"Job scraping completed ({successful}/{len(threads)} successful)"
         
     except Exception as e:
-        logger.error(
-            "Error in get_and_save_user_jobs",
-            extra={"user_id": user.id, "email": user.email, "error": str(e)},
-            exc_info=True
-        )
-        return False, f"Error processing jobs: {str(e)}"
+        logger.error(f"Error during scraping: {str(e)}", extra={"user_id": user_id})
+        return False, f"Error during scraping: {str(e)}"
 
 def generate_user_preferences(user):
 
@@ -618,7 +567,7 @@ def automation_pipeline_user(user):
 
         # Step 3: Search for and save jobs
         logger.info("Step 3: Searching and saving jobs", extra={"user_id": user.id})
-        success, msg = get_and_save_user_jobs(user)
+        success, msg = scrape_and_save_jobs_for_title(user)
         if not success:
             logger.error(
                 "Failed to save user jobs",
