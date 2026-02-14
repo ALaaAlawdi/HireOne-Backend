@@ -7,7 +7,7 @@ from pathlib import Path
 
 # Add project root to Python path to allow imports like 'from linkedin...'
 project_root = Path(__file__).resolve().parent.parent
-print(f"The project root {project_root}")
+
 
 sys.path.insert(0, str(project_root))
 
