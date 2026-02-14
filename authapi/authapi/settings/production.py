@@ -4,8 +4,8 @@ DEBUG = False
 
 # Put your real domains here – NEVER use "*"
 ALLOWED_HOSTS = [
-    "cleverwayai.com",
-    "www.cleverwayai.com",
+    "hireoneai.com",
+    "www.hireoneai.com",
     # "api.cleverwayai.com",  # if you use subdomain
 ]
 
@@ -34,8 +34,7 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 # Email – real SMTP
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_USE_TLS = True   # port 587
+# EMAIL_USE_TLS = True   # port 587
 # EMAIL_USE_SSL = True  # if you switch to port 465
 
 # Celery – real async (remove Windows hacks if server is Linux)
