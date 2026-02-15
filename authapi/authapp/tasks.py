@@ -61,7 +61,7 @@ def safe_job_search_for_user(user):
         user_lock.release()
         logger.info(f"Lock released for job search", extra={"user_id": user.id})
 
-# @shared_task
+@shared_task
 def run_job_search_for_all_users(max_workers=5):
     """
     Runs job search for all active users concurrently using ThreadPoolExecutor.
