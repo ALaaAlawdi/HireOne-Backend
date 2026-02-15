@@ -1,55 +1,60 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from rest_framework.response import Response
-from rest_framework import status as http_status
-from .llms import openai_chat , deepseek_chat
 from pathlib import Path
-import threading
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import List, Tuple
-import asyncio
 from queue import Queue
-import os
-import re
-import base64
-import io
 from urllib.parse import unquote_plus
-import base64
-import asyncio
-
-# load env
-from dotenv import load_dotenv
-load_dotenv()
-
-import pdfplumber
-import re
-from .models import (
-    User,
-    UserDetails,
-    UserExperience,
-    UserProjects,
-    UserCertifications,
-    UserFiles,
-    UserFilesRag,
-)
-from .job_search import run_linkedin_scraper
-
-from django.conf import settings
-from .prompts import build_prompt_resume_extraction , get_user_cvPrompt , build_prompt_user_preferences, build_prompt_code_message
-from .crud.user import ( get_user_details , get_or_update_userDetails, update_or_create_userExperience, 
-                        update_or_create_userProjects, update_or_create_userEducation , update_or_create_userCertifications, update_or_create_user_preferences)
-from .crud.jobs import save_jobs_from_response , get_jobs_tiltes
-import requests
-import time
+from uuid import uuid4
 from typing import Any
-import os
-import uuid
-import json
-from .models import User
-from .logger import setup_logger
+
+import asyncio
 import base64
 import binascii
-from uuid import uuid4
+import io
+import json
+import os
+import re
+import threading
+import uuid
+
+import pdfplumber
+from dotenv import load_dotenv
+from rest_framework import status as http_status
+from rest_framework.response import Response
+
+from .llms import openai_chat
+
+# load env
+load_dotenv()
+
+from django.conf import settings
+
+from .crud.jobs import get_jobs_tiltes, save_jobs_from_response
+from .crud.user import (
+    get_or_update_userDetails,
+    get_user_details,
+    update_or_create_user_preferences,
+    update_or_create_userCertifications,
+    update_or_create_userEducation,
+    update_or_create_userExperience,
+    update_or_create_userProjects,
+)
+from .job_search import run_linkedin_scraper
 from .knowledge_center.rag import KnowledgeCenter
+from .logger import setup_logger
+from .models import (
+    User,
+    UserCertifications,
+    UserDetails,
+    UserExperience,
+    UserFiles,
+    UserFilesRag,
+    UserProjects,
+)
+from .prompts import (
+    build_prompt_code_message,
+    build_prompt_resume_extraction,
+    build_prompt_user_preferences,
+    get_user_cvPrompt,
+)
 
 
 logger = setup_logger(__name__)
@@ -144,7 +149,10 @@ def extract_and_save_resume_info(user):
         logger.warning("Resume file path is empty", extra={"user_id": user.id})
         return False, "Resume file path is empty"
 
-    print(f"settings medai: {settings.MEDIA_ROOT} settings: {settings.BASE_DIR}" )
+    logger.debug(
+        "Resolved resume file settings",
+        extra={"media_root": settings.MEDIA_ROOT, "base_dir": str(settings.BASE_DIR)},
+    )
 
     rel_path = str(file_path).lstrip("/\\")
     full_path = Path(settings.BASE_DIR) / rel_path
@@ -167,7 +175,7 @@ def extract_and_save_resume_info(user):
     last_error = None
     # Step 3: Llms Extract & Valied the json 
     max_retries = 3 
-    for attempt in range(1, max_retries):
+    for attempt in range(1, max_retries + 1):
         try:
             logger.info("Calling OpenAI for resume extraction", extra={"user_id": user.id, "attempt": attempt})
             openai_response = openai_chat(prompt)
@@ -235,9 +243,10 @@ def extract_valid_json(response_text: str) -> Any:
 
     # Try full parse first
     try:
-        return json.loads(response_text)
+        parsed_json = json.loads(response_text)
         logger.info("Successfully parsed full JSON string")
-    except json.JSONDecodeError:
+        return parsed_json
+    except json.JSONDecodeError as e:
         logger.debug("Full parse failed, trying fallback candidates", extra={"error": str(e)})
     
 
@@ -595,7 +604,7 @@ def decode_url_encoded_data(encoded_data):
         decoded_text = unquote_plus(encoded_data)
         return base64.b64encode(decoded_text.encode()).decode()
     except Exception as e:
-        print(f"Error decoding URL-encoded data: {e}")
+        logger.error("Error decoding URL-encoded data", extra={"error": str(e)})
         return None
     
 def extract_code_linkedin_message(messages):
