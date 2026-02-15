@@ -301,19 +301,3 @@ def generate_rag_task(self, user_id):
     except Exception as e:
         logger.error(f"[RAG] Error for user {user_id}: {str(e)}")
         raise self.retry(exc=e)
-    
-
-
-@shared_task
-def fetch_emails_task():
-    """
-    Celery task to fetch emails
-    """
-    result = fetch_last_five_emails()
-    
-    if result["success"]:
-        logger.info(f"Successfully fetched {result['count']} emails")
-        return result
-    else:
-        logger.error(f"Failed to fetch emails: {result['error']}")
-        return result
