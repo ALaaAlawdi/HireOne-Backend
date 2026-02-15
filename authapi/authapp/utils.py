@@ -497,9 +497,9 @@ def scrape_and_save_jobs_for_title_simple(user: User) -> tuple:
 def generate_user_preferences(user):
 
     if not user:
-        logger.error(f"generate_user_preferences user id not exsits ")
+        logger.error("generate_user_preferences called without user")
         return False, "User id required"
-    
+
     try:
         user_details = UserDetails.objects.filter(user_id=user).first()
         skills = user_details.user_skills if user_details else []
@@ -517,16 +517,23 @@ def generate_user_preferences(user):
         gpt_response = openai_chat(prompt)
         preferences = extract_valid_json(gpt_response)
         if not preferences:
-            logger.error(f"generate_user_preferencs no preferencs for  user id {user.id} ")
-            return False, "Failed to extract Json from response"
+            logger.error(
+                "generate_user_preferences no preferences extracted",
+                extra={"user_id": user.id},
+            )
+            return False, "Failed to extract JSON from response"
 
-        update_or_create_user_preferences(user , preferences)
+        update_or_create_user_preferences(user, preferences)
     except Exception as e:
-        logger.error(f"generate_user_preferencs  exception error message error {e}")
+        logger.exception(
+            "generate_user_preferences exception",
+            extra={"user_id": getattr(user, "id", None), "error": str(e)},
+        )
         return False, f"Error Exception data: {str(e)}"
-    
-    logger.info("generate_user_preferencs User preferences generated and saved successfully")
+
+    logger.info("generate_user_preferences generated and saved successfully")
     return True, "User preferences generated and saved successfully."
+
 
 def automation_pipeline_user(user):
     """
@@ -534,14 +541,14 @@ def automation_pipeline_user(user):
     1. Extracts and saves resume information
     2. Generates user preferences
     3. Searches and saves job listings
-    
+
     Args:
         user: User object
     """
     if not user:
         logger.error("automation_pipeline_user called without user")
         return
-    
+
     try:
         # Step 1: Extract and save resume info
         logger.info("Step 1: Extracting resume information", extra={"user_id": user.id})
@@ -572,12 +579,12 @@ def automation_pipeline_user(user):
                 extra={"user_id": user.id, "email": user.email, "detail": msg}
             )
             return
-        
+
         logger.info(
             "Automation pipeline completed successfully",
             extra={"user_id": user.id, "email": user.email}
         )
-        
+
     except Exception as e:
         logger.error(
             "Error in automation pipeline",
@@ -585,8 +592,16 @@ def automation_pipeline_user(user):
             exc_info=True
         )
 
+
 def decode_url_encoded_data(encoded_data):
     if encoded_data is None:
+        return None
+
+    if not isinstance(encoded_data, str):
+        logger.warning(
+            "decode_url_encoded_data received non-string input",
+            extra={"type": str(type(encoded_data))},
+        )
         return None
 
     try:
@@ -598,22 +613,30 @@ def decode_url_encoded_data(encoded_data):
     except Exception as e:
         logger.error("Error decoding URL-encoded data", extra={"error": str(e)})
         return None
-    
-def extract_code_linkedin_message(messages):
-    logger.info(f"Extract LinkedIn verification code from messages{messages}")
-    messages_text = ""
-    for m in messages:
-            messages_text += (
-    f"From: {m.get('from')}\n"
-    f"Subject: {m.get('subject')}\n"
-    f"Snippet: {m.get('snippet')}\n"
-    f"Date: {m.get('date')}\n\n"
-    )
 
+
+def extract_code_linkedin_message(messages):
+    logger.info("Extract LinkedIn verification code from messages")
+
+    if not messages:
+        return {"code": None, "error": "No messages provided"}
+
+    message_parts = []
+    for message in messages:
+        message_parts.append(
+            "\n".join(
+                [
+                    f"From: {message.get('from')}",
+                    f"Subject: {message.get('subject')}",
+                    f"Snippet: {message.get('snippet')}",
+                    f"Date: {message.get('date')}",
+                ]
+            )
+        )
+    messages_text = "\n\n".join(message_parts)
 
     prompt = build_prompt_code_message(messages_text)
 
-    
     try:
         response_text = openai_chat(prompt)
         result = extract_valid_json(response_text)
@@ -623,8 +646,9 @@ def extract_code_linkedin_message(messages):
 
     return result
 
+
 # generate user rag file
-def generate_user_text_rag( user_id: int )-> tuple:
+def generate_user_text_rag(user_id: int) -> tuple:
     """
     Fetches user data and builds prompt for RAG querying.
     """
@@ -633,7 +657,7 @@ def generate_user_text_rag( user_id: int )-> tuple:
         # --------------------------------------------
         # 1. Gather user data
         # --------------------------------------------
-        user_details, user_preferences, user_experiences , user_projects, user_education , user_certifications = get_user_details(user_id)
+        user_details, user_preferences, user_experiences, user_projects, user_education, user_certifications = get_user_details(user_id)
         rag_text = get_user_cvPrompt(
             user_details,
             user_preferences,
@@ -647,25 +671,22 @@ def generate_user_text_rag( user_id: int )-> tuple:
         filename = f"user_{user_id}_rag_{uuid4().hex}.txt"
         logger.info(f"Generating RAG file for user {user_id} with filename {filename}")
         file_path = os.path.join(settings.RAG_FILES_ROOT, filename)
-        
+
         # Save file
-        with open(file_path, "w", encoding="utf-8") as f:
-            f.write(rag_text)
-        
+        with open(file_path, "w", encoding="utf-8") as file_obj:
+            file_obj.write(rag_text)
+
         UserFilesRag.objects.update_or_create(
             user_id=user_id,
             file_name=filename,
             defaults={"file_path": file_path}
         )
 
-        
-        kc =  KnowledgeCenter(collection_name=filename)
-        status , message = asyncio.run( kc.add_document( document_path = file_path ) )
-        
+        kc = KnowledgeCenter(collection_name=filename)
+        status, message = asyncio.run(kc.add_document(document_path=file_path))
+
         logger.info(f"RAG file generated for user {user_id} at {file_path}")
-        return  status , message
+        return status, message
     except Exception as e:
         logger.error(f"Error generating RAG file for user {user_id}: {str(e)}")
-        return  False , f"Error generating RAG file: {str(e)}"
-
-    
+        return False, f"Error generating RAG file: {str(e)}"
