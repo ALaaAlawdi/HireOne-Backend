@@ -1,4 +1,4 @@
-import base64 
+import base64
 import binascii
 from datetime import datetime
 
@@ -6,11 +6,10 @@ from datetime import datetime
 def safe_b64encode(text: str) -> str:
     return base64.b64encode(text.encode()).decode()
 
+
 def safe_b64decode(encoded: str) -> str:
     try:
-        print(encoded)
         ascii_encoded = encoded.encode("ascii")
-        print(ascii_encoded)
         return base64.b64decode(ascii_encoded).decode("utf-8")
     except (binascii.Error, UnicodeEncodeError, UnicodeDecodeError, ValueError):
         return encoded
@@ -37,7 +36,6 @@ def format_to_yyyy_mm_dd(date_str):
             parsed_date = datetime.strptime(date_str, fmt)
             return parsed_date.strftime("%Y-%m-%d")
         except ValueError:
-            
             continue
-    
+
     return None
