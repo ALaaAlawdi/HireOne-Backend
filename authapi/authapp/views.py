@@ -15,7 +15,6 @@ import json
 import base64
 from asgiref.sync import async_to_sync
 from .llms import openai_chat , deepseek_chat
-from .report_service import send_login_error_email 
 from .helpers import safe_b64decode , safe_b64encode
 from rest_framework.pagination import PageNumberPagination
 from django.db.models import Case, When, Value, IntegerField
@@ -23,38 +22,29 @@ from django.db.models import Sum
 from django.utils.timezone import now
 
 from .utils import (
-    build_response,
-    generate_reference,
-    extract_valid_json,
-    extract_and_save_resume_info,
-    generate_user_preferences,
     automation_pipeline_user,
-    get_user_cv_text,
-    extract_code_linkedin_message,
     build_response,
-    generate_reference,
-    extract_valid_json,
-    automation_pipeline_user,
-    generate_user_preferences,
-    extract_and_save_resume_info,
     decode_url_encoded_data,
+    extract_and_save_resume_info,
+    extract_code_linkedin_message,
+    extract_valid_json,
+    generate_reference,
+    generate_user_preferences,
+    get_user_cv_text,
 )
 
-from .report_service import prepare_job_report_data , generate_report_html, send_login_error_email, get_user_preferences_form_html
+from .report_service import generate_report_html, get_user_preferences_form_html, prepare_job_report_data, send_login_error_email
 from .crud.steel_profiles import get_or_create_steel_profile , save_profile_id , get_profile_id
 
 from .models import UserFiles, UserPreferences , LocationFilterChoices, PlanNames, DurationChoices , GoogleAccount
 import re
 from django.conf import settings
 from django.core.mail import EmailMessage
-from rest_framework.permissions import IsAuthenticated
-
 from .models import (
-    UserFiles,
     User,
-    UserPreferences,
     UserDetails,
     UserFiles,
+    UserPreferences,
     UserJobs,
     AdditionalData,
     JobStatus,
@@ -63,15 +53,13 @@ from .models import (
     UserCommonQuestions,
     UserFilesRag,
 )
-from datetime import timedelta, date
+from datetime import date
 from django.core.paginator import Paginator
 
 # Load environment variables
 dotenv.load_dotenv()
 from rest_framework.response import Response
 from rest_framework.authentication import TokenAuthentication
-from rest_framework.permissions import IsAuthenticated
-
 from .models import (
     UserLinkedInAccountCredentials,
     UserFiles,
@@ -99,9 +87,8 @@ from google.auth.transport import requests as google_requests
 import time
 from .prompts import getAIPredictionPrompt, getPromptAnswerFromCV
 from django.db.models import Q
-import json, traceback
+import traceback
 from django.contrib.auth import get_user_model
-from datetime import  timedelta
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request   # ✅ FIXED
 from googleapiclient.discovery import build
