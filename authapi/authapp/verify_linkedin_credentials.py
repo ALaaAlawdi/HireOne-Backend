@@ -265,7 +265,7 @@ def create_or_load_session(user):
 
     # 2️⃣ If profile exists → reuse it
     if existing_profile_id:
-        print(f"🔁 Reusing Steel Profile: {existing_profile_id}")
+        logger.info(f"Reusing Steel Profile: {existing_profile_id}")
 
         session = create_session(
             user_profile_id=existing_profile_id,
@@ -275,7 +275,7 @@ def create_or_load_session(user):
         return session
 
     # 3️⃣ If no profile → create new one
-    print("🆕 Creating a new Steel Profile...")
+    logger.info("Creating a new Steel Profile...")
 
     session = create_session(
         # user_profile_id=None,          # new profile
@@ -286,7 +286,7 @@ def create_or_load_session(user):
     new_profile_id = session.profileId
     save_profile_id(user, new_profile_id)
 
-    print(f"💾 New profile saved: {new_profile_id}")
+    logger.info(f"New profile saved: {new_profile_id}")
 
     return session
 

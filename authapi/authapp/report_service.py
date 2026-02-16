@@ -1523,12 +1523,14 @@ def send_login_error_email(user_email, error_message):
             subject=subject,
             body=html_content,
             to=[user_email],
-            from_email=f"{os.getenv("EMAIL_HOST_USER")}",
+            from_email=os.getenv("EMAIL_HOST_USER"),
         )
         email.content_subtype = "html"
         email.send(fail_silently=False)
     except Exception as e:
-        print(f"could not send email {e}")
+        return False
+
+    return True
 
 def get_user_preferences_form_html():
     return """

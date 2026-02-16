@@ -1,55 +1,60 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from rest_framework.response import Response
-from rest_framework import status as http_status
-from .llms import openai_chat , deepseek_chat
 from pathlib import Path
-import threading
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import List, Tuple
-import asyncio
 from queue import Queue
-import os
-import re
-import base64
-import io
 from urllib.parse import unquote_plus
-import base64
-import asyncio
-
-# load env
-from dotenv import load_dotenv
-load_dotenv()
-
-import pdfplumber
-import re
-from .models import (
-    User,
-    UserDetails,
-    UserExperience,
-    UserProjects,
-    UserCertifications,
-    UserFiles,
-    UserFilesRag,
-)
-from .job_search import run_linkedin_scraper
-
-from django.conf import settings
-from .prompts import build_prompt_resume_extraction , get_user_cvPrompt , build_prompt_user_preferences, build_prompt_code_message
-from .crud.user import ( get_user_details , get_or_update_userDetails, update_or_create_userExperience, 
-                        update_or_create_userProjects, update_or_create_userEducation , update_or_create_userCertifications, update_or_create_user_preferences)
-from .crud.jobs import save_jobs_from_response , get_jobs_tiltes
-import requests
-import time
+from uuid import uuid4
 from typing import Any
-import os
-import uuid
-import json
-from .models import User
-from .logger import setup_logger
+
+import asyncio
 import base64
 import binascii
-from uuid import uuid4
+import io
+import json
+import os
+import re
+import threading
+import uuid
+
+import pdfplumber
+from dotenv import load_dotenv
+from rest_framework import status as http_status
+from rest_framework.response import Response
+
+from .llms import openai_chat
+
+# load env
+load_dotenv()
+
+from django.conf import settings
+
+from .crud.jobs import get_jobs_tiltes, save_jobs_from_response
+from .crud.user import (
+    get_or_update_userDetails,
+    get_user_details,
+    update_or_create_user_preferences,
+    update_or_create_userCertifications,
+    update_or_create_userEducation,
+    update_or_create_userExperience,
+    update_or_create_userProjects,
+)
+from .job_search import run_linkedin_scraper
 from .knowledge_center.rag import KnowledgeCenter
+from .logger import setup_logger
+from .models import (
+    User,
+    UserCertifications,
+    UserDetails,
+    UserExperience,
+    UserFiles,
+    UserFilesRag,
+    UserProjects,
+)
+from .prompts import (
+    build_prompt_code_message,
+    build_prompt_resume_extraction,
+    build_prompt_user_preferences,
+    get_user_cvPrompt,
+)
 
 
 logger = setup_logger(__name__)
@@ -144,7 +149,10 @@ def extract_and_save_resume_info(user):
         logger.warning("Resume file path is empty", extra={"user_id": user.id})
         return False, "Resume file path is empty"
 
-    print(f"settings medai: {settings.MEDIA_ROOT} settings: {settings.BASE_DIR}" )
+    logger.debug(
+        "Resolved resume file settings",
+        extra={"media_root": settings.MEDIA_ROOT, "base_dir": str(settings.BASE_DIR)},
+    )
 
     rel_path = str(file_path).lstrip("/\\")
     full_path = Path(settings.BASE_DIR) / rel_path
@@ -167,7 +175,7 @@ def extract_and_save_resume_info(user):
     last_error = None
     # Step 3: Llms Extract & Valied the json 
     max_retries = 3 
-    for attempt in range(1, max_retries):
+    for attempt in range(1, max_retries + 1):
         try:
             logger.info("Calling OpenAI for resume extraction", extra={"user_id": user.id, "attempt": attempt})
             openai_response = openai_chat(prompt)
@@ -235,9 +243,10 @@ def extract_valid_json(response_text: str) -> Any:
 
     # Try full parse first
     try:
-        return json.loads(response_text)
+        parsed_json = json.loads(response_text)
         logger.info("Successfully parsed full JSON string")
-    except json.JSONDecodeError:
+        return parsed_json
+    except json.JSONDecodeError as e:
         logger.debug("Full parse failed, trying fallback candidates", extra={"error": str(e)})
     
 
@@ -259,12 +268,11 @@ def generate_reference(user_id, uploaded_file):
     if not user_id or not uploaded_file:
         logger.error("generate_reference the user_id or uploaded_file not exsits")
         return None
-    
+
     user_folder_name = f"user_{str(user_id).strip()}"
-    
     folder_path = os.path.join(settings.MEDIA_ROOT, user_folder_name)
     os.makedirs(folder_path, exist_ok=True)
-    
+
     file_name = f"cv_{uuid.uuid4()}.pdf"
     file_path = os.path.join(folder_path, file_name)
 
@@ -275,122 +283,125 @@ def generate_reference(user_id, uploaded_file):
         with open(file_path, "wb") as destination:
             for chunk in uploaded_file.chunks():
                 destination.write(chunk)
-
     except Exception as e:
-        logger.error("generate_reference Error writing file " , extra={"user_id": user_id , "detail": e})
+        logger.error(
+            "generate_reference Error writing file",
+            extra={"user_id": user_id, "detail": str(e)},
+        )
+        return None
 
-    logger.info("generate_reference successfully writting file", extra={"file_path":file_path })
-
+    logger.info("generate_reference successfully writting file", extra={"file_path": file_path})
     return f"{settings.MEDIA_URL}{user_folder_name}/{file_name}"
 
-def get_user_cv_text(user_id,  system_prompt ):
+
+def get_user_cv_text(user_id, system_prompt):
     """
     Fetches and formats all user data from various tables into a readable template.
     """
-    user_details, user_preferences, user_experiences , user_projects, user_education , user_certifications = get_user_details(user_id)
+    user_details, user_preferences, user_experiences, user_projects, user_education, user_certifications = get_user_details(user_id)
 
     return get_user_cvPrompt(
         user_details,
-        user_preferences, 
-        user_experiences , 
-        user_projects, 
-        user_education ,
+        user_preferences,
+        user_experiences,
+        user_projects,
+        user_education,
         user_certifications,
-        system_prompt)
+        system_prompt,
+    )
 
+
+def _run_scraper_with_event_loop(title: str, location: str, is_easy_apply: bool, limit: int):
+    """Run async linkedin scraper safely inside a dedicated event loop."""
+    loop = asyncio.new_event_loop()
+    try:
+        asyncio.set_event_loop(loop)
+        return loop.run_until_complete(
+            run_linkedin_scraper(
+                keywords=title,
+                location=location,
+                time_filter="past_week",
+                limit=limit,
+                easy_apply=is_easy_apply,
+            )
+        )
+    finally:
+        loop.close()
 
 
 def scrape_and_save_jobs_for_title(user: User) -> tuple:
     """
     Scrape and save jobs for a user based on their preferences using thread-safe operations.
-    
+
     Args:
         user: User object
-        
+
     Returns:
         tuple: (success: bool, message: str)
     """
+    if not user:
+        logger.error("scrape_and_save_jobs_for_title called without user")
+        return False, "Missing required parameters"
+
     user_id = user.id
     logger.info(f"Starting job scraping for user {user_id}")
-    
-    # Get user job preferences
+
     jobs_titles, jobs_location, title_exist, location_exist = get_jobs_tiltes(user_id)
-    
-    # Validate required parameters
-    if not user or not title_exist or not location_exist:
+    if not title_exist or not location_exist:
         logger.error(
             f"scrape_and_save_jobs_for_title missing required parameters for user {user_id}"
         )
         return False, "Missing required parameters"
-    
+
+    tasks = [
+        (title, location, is_easy_apply)
+        for title in jobs_titles
+        for location in jobs_location
+        for is_easy_apply in (True, False)
+    ]
+    if not tasks:
+        logger.warning("No scraping tasks generated", extra={"user_id": user_id})
+        return False, "No job search tasks generated"
+
     try:
         logger.debug(
             f"scrape_and_save_jobs_for_title Starting job scraping for user {user_id}"
         )
-        
-        # Thread-safe results collection
+
         results_lock = threading.Lock()
         all_results = []
         errors = []
-        
+
         def scrape_single_job(title: str, location: str, is_easy_apply: bool) -> dict:
             """Worker function to scrape a single job configuration."""
             try:
-                # Create new event loop for this thread
-                loop = asyncio.new_event_loop()
-                asyncio.set_event_loop(loop)
-                
-                result = loop.run_until_complete(
-                    run_linkedin_scraper(
-                        keywords=title,
-                        location=location,
-                        time_filter="past_week",
-                        limit=25,
-                        easy_apply=is_easy_apply,
-                    )
-                )
-                
-                loop.close()
-                
+                result = _run_scraper_with_event_loop(title, location, is_easy_apply, limit=25)
                 logger.info(f"Result for {title} - {location} - Easy Apply: {is_easy_apply}")
-                
-                # Save jobs to database (thread-safe)
-                with results_lock:
-                    success, message = save_jobs_from_response(user, result)
-                    if success:
-                        logger.info(
-                            f"Jobs saved for title '{title}' and location '{location}': {message}"
-                        )
-                        return {"success": True, "title": title, "location": location, "message": message}
-                    else:
-                        return {"success": False, "title": title, "location": location, "error": message}
-                        
+
+                success, message = save_jobs_from_response(user, result)
+                if success:
+                    logger.info(
+                        f"Jobs saved for title '{title}' and location '{location}': {message}"
+                    )
+                    return {"success": True, "title": title, "location": location, "message": message}
+                return {"success": False, "title": title, "location": location, "error": message}
+
             except Exception as e:
                 error_msg = f"Error scraping {title} - {location}: {str(e)}"
                 logger.error(error_msg, extra={"user_id": user_id})
                 with results_lock:
                     errors.append(error_msg)
                 return {"success": False, "title": title, "location": location, "error": str(e)}
-        
-        # Generate all task combinations
-        tasks = []
-        for title in jobs_titles:
-            for location in jobs_location:
-                for is_easy_apply in [True, False]:
-                    tasks.append((title, location, is_easy_apply))
-        
-        # Use ThreadPoolExecutor for parallel execution
-        max_workers = min(len(tasks), 10)  # Limit concurrent threads
-        
+
+        max_workers = max(1, min(len(tasks), 10))
+
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            # Submit all tasks
             future_to_task = {
-                executor.submit(scrape_single_job, title, location, is_easy_apply): 
+                executor.submit(scrape_single_job, title, location, is_easy_apply):
                 (title, location, is_easy_apply)
                 for title, location, is_easy_apply in tasks
             }
-            
-            # Collect results as they complete
+
             for future in as_completed(future_to_task):
                 task_info = future_to_task[future]
                 try:
@@ -402,22 +413,20 @@ def scrape_and_save_jobs_for_title(user: User) -> tuple:
                     logger.error(error_msg, extra={"user_id": user_id})
                     with results_lock:
                         errors.append(error_msg)
-        
-        # Determine final status
+
         successful_tasks = sum(1 for r in all_results if r.get("success", False))
         total_tasks = len(tasks)
-        
+
         if successful_tasks == total_tasks:
             return True, f"Job scraping completed successfully ({successful_tasks}/{total_tasks} tasks)"
-        elif successful_tasks > 0:
+        if successful_tasks > 0:
             return True, f"Job scraping partially completed ({successful_tasks}/{total_tasks} tasks). Errors: {len(errors)}"
-        else:
-            return False, f"Job scraping failed. Errors: {'; '.join(errors[:3])}"
-        
+        return False, f"Job scraping failed. Errors: {'; '.join(errors[:3])}"
+
     except Exception as e:
         logger.error(
-            f"scrape_and_save_jobs_for_title Error during scraping: {str(e)}", 
-            extra={"user_id": user_id}
+            f"scrape_and_save_jobs_for_title Error during scraping: {str(e)}",
+            extra={"user_id": user_id},
         )
         return False, f"Error during scraping: {str(e)}"
 
@@ -427,81 +436,70 @@ def scrape_and_save_jobs_for_title_simple(user: User) -> tuple:
     """
     Simple threading version using manual thread management.
     """
+    if not user:
+        logger.error("scrape_and_save_jobs_for_title_simple called without user")
+        return False, "Missing required parameters"
+
     user_id = user.id
     logger.info(f"Starting job scraping for user {user_id}")
-    
+
     jobs_titles, jobs_location, title_exist, location_exist = get_jobs_tiltes(user_id)
-    
-    if not user or not title_exist or not location_exist:
+
+    if not title_exist or not location_exist:
         logger.error(f"Missing required parameters for user {user_id}")
         return False, "Missing required parameters"
-    
+
     try:
         results_lock = threading.Lock()
         results_queue = Queue()
         threads = []
-        
+
         def worker(title: str, location: str, is_easy_apply: bool):
             """Thread worker function."""
             try:
-                loop = asyncio.new_event_loop()
-                asyncio.set_event_loop(loop)
-                
-                result = loop.run_until_complete(
-                    run_linkedin_scraper(
-                        keywords=title,
-                        location=location,
-                        time_filter="past_week",
-                        limit=100,
-                        easy_apply=is_easy_apply,
-                    )
-                )
-                loop.close()
-                
+                result = _run_scraper_with_event_loop(title, location, is_easy_apply, limit=100)
                 with results_lock:
                     success, message = save_jobs_from_response(user, result)
                     results_queue.put((success, message, title, location))
-                    
+
             except Exception as e:
                 logger.error(f"Worker error: {str(e)}", extra={"user_id": user_id})
                 results_queue.put((False, str(e), title, location))
-        
-        # Create and start threads
+
         for title in jobs_titles:
             for location in jobs_location:
                 for is_easy_apply in [True, False]:
                     thread = threading.Thread(
                         target=worker,
                         args=(title, location, is_easy_apply),
-                        daemon=False
+                        daemon=False,
                     )
                     threads.append(thread)
                     thread.start()
-        
-        # Wait for all threads to complete
+
         for thread in threads:
             thread.join()
-        
-        # Collect results
+
         successful = 0
         while not results_queue.empty():
             success, message, title, location = results_queue.get()
             if success:
                 successful += 1
                 logger.info(f"Jobs saved for '{title}' - '{location}': {message}")
-        
+
         return True, f"Job scraping completed ({successful}/{len(threads)} successful)"
-        
+
     except Exception as e:
         logger.error(f"Error during scraping: {str(e)}", extra={"user_id": user_id})
         return False, f"Error during scraping: {str(e)}"
 
+
 def generate_user_preferences(user):
 
     if not user:
-        logger.error(f"generate_user_preferences user id not exsits ")
+        logger.error("generate_user_preferences called without user")
         return False, "User id required"
-    
+
     try:
         user_details = UserDetails.objects.filter(user_id=user).first()
         skills = user_details.user_skills if user_details else []
@@ -519,16 +517,23 @@ def generate_user_preferences(user):
         gpt_response = openai_chat(prompt)
         preferences = extract_valid_json(gpt_response)
         if not preferences:
-            logger.error(f"generate_user_preferencs no preferencs for  user id {user.id} ")
-            return False, "Failed to extract Json from response"
+            logger.error(
+                "generate_user_preferences no preferences extracted",
+                extra={"user_id": user.id},
+            )
+            return False, "Failed to extract JSON from response"
 
-        update_or_create_user_preferences(user , preferences)
+        update_or_create_user_preferences(user, preferences)
     except Exception as e:
-        logger.error(f"generate_user_preferencs  exception error message error {e}")
+        logger.exception(
+            "generate_user_preferences exception",
+            extra={"user_id": getattr(user, "id", None), "error": str(e)},
+        )
         return False, f"Error Exception data: {str(e)}"
-    
-    logger.info("generate_user_preferencs User preferences generated and saved successfully")
+
+    logger.info("generate_user_preferences generated and saved successfully")
     return True, "User preferences generated and saved successfully."
+
 
 def automation_pipeline_user(user):
     """
@@ -536,14 +541,14 @@ def automation_pipeline_user(user):
     1. Extracts and saves resume information
     2. Generates user preferences
     3. Searches and saves job listings
-    
+
     Args:
         user: User object
     """
     if not user:
         logger.error("automation_pipeline_user called without user")
         return
-    
+
     try:
         # Step 1: Extract and save resume info
         logger.info("Step 1: Extracting resume information", extra={"user_id": user.id})
@@ -574,12 +579,12 @@ def automation_pipeline_user(user):
                 extra={"user_id": user.id, "email": user.email, "detail": msg}
             )
             return
-        
+
         logger.info(
             "Automation pipeline completed successfully",
             extra={"user_id": user.id, "email": user.email}
         )
-        
+
     except Exception as e:
         logger.error(
             "Error in automation pipeline",
@@ -587,7 +592,18 @@ def automation_pipeline_user(user):
             exc_info=True
         )
 
+
 def decode_url_encoded_data(encoded_data):
+    if encoded_data is None:
+        return None
+
+    if not isinstance(encoded_data, str):
+        logger.warning(
+            "decode_url_encoded_data received non-string input",
+            extra={"type": str(type(encoded_data))},
+        )
+        return None
+
     try:
         if "%" not in encoded_data and "+" not in encoded_data:
             return encoded_data
@@ -595,24 +611,32 @@ def decode_url_encoded_data(encoded_data):
         decoded_text = unquote_plus(encoded_data)
         return base64.b64encode(decoded_text.encode()).decode()
     except Exception as e:
-        print(f"Error decoding URL-encoded data: {e}")
+        logger.error("Error decoding URL-encoded data", extra={"error": str(e)})
         return None
-    
-def extract_code_linkedin_message(messages):
-    logger.info(f"Extract LinkedIn verification code from messages{messages}")
-    messages_text = ""
-    for m in messages:
-            messages_text += (
-    f"From: {m.get('from')}\n"
-    f"Subject: {m.get('subject')}\n"
-    f"Snippet: {m.get('snippet')}\n"
-    f"Date: {m.get('date')}\n\n"
-    )
 
+
+def extract_code_linkedin_message(messages):
+    logger.info("Extract LinkedIn verification code from messages")
+
+    if not messages:
+        return {"code": None, "error": "No messages provided"}
+
+    message_parts = []
+    for message in messages:
+        message_parts.append(
+            "\n".join(
+                [
+                    f"From: {message.get('from')}",
+                    f"Subject: {message.get('subject')}",
+                    f"Snippet: {message.get('snippet')}",
+                    f"Date: {message.get('date')}",
+                ]
+            )
+        )
+    messages_text = "\n\n".join(message_parts)
 
     prompt = build_prompt_code_message(messages_text)
 
-    
     try:
         response_text = openai_chat(prompt)
         result = extract_valid_json(response_text)
@@ -622,8 +646,9 @@ def extract_code_linkedin_message(messages):
 
     return result
 
+
 # generate user rag file
-def generate_user_text_rag( user_id: int )-> tuple:
+def generate_user_text_rag(user_id: int) -> tuple:
     """
     Fetches user data and builds prompt for RAG querying.
     """
@@ -632,7 +657,7 @@ def generate_user_text_rag( user_id: int )-> tuple:
         # --------------------------------------------
         # 1. Gather user data
         # --------------------------------------------
-        user_details, user_preferences, user_experiences , user_projects, user_education , user_certifications = get_user_details(user_id)
+        user_details, user_preferences, user_experiences, user_projects, user_education, user_certifications = get_user_details(user_id)
         rag_text = get_user_cvPrompt(
             user_details,
             user_preferences,
@@ -646,25 +671,22 @@ def generate_user_text_rag( user_id: int )-> tuple:
         filename = f"user_{user_id}_rag_{uuid4().hex}.txt"
         logger.info(f"Generating RAG file for user {user_id} with filename {filename}")
         file_path = os.path.join(settings.RAG_FILES_ROOT, filename)
-        
+
         # Save file
-        with open(file_path, "w", encoding="utf-8") as f:
-            f.write(rag_text)
-        
+        with open(file_path, "w", encoding="utf-8") as file_obj:
+            file_obj.write(rag_text)
+
         UserFilesRag.objects.update_or_create(
             user_id=user_id,
             file_name=filename,
             defaults={"file_path": file_path}
         )
 
-        
-        kc =  KnowledgeCenter(collection_name=filename)
-        status , message = asyncio.run( kc.add_document( document_path = file_path ) )
-        
+        kc = KnowledgeCenter(collection_name=filename)
+        status, message = asyncio.run(kc.add_document(document_path=file_path))
+
         logger.info(f"RAG file generated for user {user_id} at {file_path}")
-        return  status , message
+        return status, message
     except Exception as e:
         logger.error(f"Error generating RAG file for user {user_id}: {str(e)}")
-        return  False , f"Error generating RAG file: {str(e)}"
-
-    
+        return False, f"Error generating RAG file: {str(e)}"
