@@ -53,6 +53,8 @@ INSTALLED_APPS = [
     "rest_framework.authtoken",
     "corsheaders",
     "authapp",
+    "reporting",
+    "communications",
     "django_extensions",
 ]
 

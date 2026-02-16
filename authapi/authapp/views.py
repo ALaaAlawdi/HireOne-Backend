@@ -66,7 +66,7 @@ from .models import (
     UserScraperLogs,
 )
 from .prompts import getAIPredictionPrompt, getPromptAnswerFromCV
-from .report_service import (
+from reporting.services import (
     generate_report_html,
     get_user_preferences_form_html,
     prepare_job_report_data,
