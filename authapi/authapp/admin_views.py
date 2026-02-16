@@ -207,8 +207,8 @@ class AdminLogoutView(APIView):
             # Delete token
             try:
                 request.user.auth_token.delete()
-            except:
-                pass
+            except Exception:
+                logger.debug("No auth token found during admin logout")
 
             logger.info(f"Admin logout: {request.user.email}")
 

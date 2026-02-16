@@ -1,12 +1,11 @@
 import asyncio
-import logging
-import json
 import random
 from datetime import datetime
-from typing import List, Optional, Dict, Any
+from typing import Any, Dict, List, Optional
 from urllib.parse import urlencode
+
 from .logger import setup_logger
-from linkedin.linkedin_scraper import BrowserManager, JobSearchScraper, JobScraper, ConsoleCallback
+from linkedin.linkedin_scraper import BrowserManager, JobSearchScraper, JobScraper
 from linkedin.linkedin_scraper.core.exceptions import RateLimitError
 
 
@@ -69,7 +68,7 @@ class RobustJobScraper(JobScraper):
                         return text.strip()
 
         except Exception as e:
-            print(f"Error extracting description: {e}")
+            logger.debug(f"Error extracting description: {e}")
 
         return None
 
@@ -111,7 +110,8 @@ class RobustJobScraper(JobScraper):
                     text = await elem.inner_text()
                     if "$" in text:
                         return text.strip()
-            except: continue
+            except Exception:
+                continue
         return ""
 
     async def _extract_work_type(self) -> Optional[str]:
@@ -132,7 +132,7 @@ class RobustJobScraper(JobScraper):
                     return value.strip()  
 
         except Exception as e:
-            print(f"Error extracting work type: {e}")
+            logger.debug(f"Error extracting work type: {e}")
 
         return None
 
@@ -145,7 +145,8 @@ class RobustJobScraper(JobScraper):
                 # Sometimes it's a link, sometimes it triggers a popup
                 href = await apply_btn.get_attribute('href')
                 if href: return href
-        except: pass
+        except Exception:
+            return ""
         return ""
 
     async def _check_easy_apply(self) -> bool:
@@ -194,9 +195,9 @@ class RobustJobSearchScraper(JobSearchScraper):
         
         # Add Easy Apply filter if requested
         if easy_apply:
-            print(f"Easy apply status {easy_apply}")
+            logger.debug(f"Easy apply status: {easy_apply}")
             params['f_AL'] = 'true'
-        print(params)
+        logger.debug(f"LinkedIn search params: {params}")
         return f"{base_url}?{urlencode(params)}"
 
     async def search_jobs(
@@ -223,7 +224,7 @@ class RobustJobSearchScraper(JobSearchScraper):
         
         try:
             await self.page.wait_for_selector('a[href*="/jobs/view/"]', timeout=15000)
-        except:
+        except Exception:
             logger.warning(f"No jobs found for {keywords} in {location}")
             return []
             
