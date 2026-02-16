@@ -1,26 +1,77 @@
-from django.shortcuts import redirect
-from django.contrib.auth.models import User
-from django.contrib.auth import authenticate
-from django.http import HttpResponse
-from django.utils import timezone
-from datetime import timedelta
-from rest_framework.authtoken.models import Token
-from rest_framework.views import APIView
-from rest_framework import status
-from urllib.parse import quote, unquote
-import requests
-import dotenv
-import os
-import json
 import base64
-from asgiref.sync import async_to_sync
-from .llms import openai_chat , deepseek_chat
-from .helpers import safe_b64decode , safe_b64encode
-from rest_framework.pagination import PageNumberPagination
-from django.db.models import Case, When, Value, IntegerField
-from django.db.models import Sum
-from django.utils.timezone import now
+import json
+import os
+import threading
+import time
+import traceback
+from copy import copy
+from datetime import date, timedelta
+from urllib.parse import quote, unquote
 
+import dotenv
+import requests
+from asgiref.sync import async_to_sync
+from django.conf import settings
+from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth.models import User
+from django.core.mail import EmailMessage
+from django.core.paginator import Paginator
+from django.db.models import Case, IntegerField, Q, Sum, Value, When
+from django.http import HttpResponse
+from django.shortcuts import redirect
+from django.utils import timezone
+from django.utils.timezone import now
+from google.auth.transport import requests as google_requests
+from google.auth.transport.requests import Request
+from google.oauth2 import id_token
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import Flow
+from googleapiclient.discovery import build
+from rest_framework import status
+from rest_framework.authentication import TokenAuthentication
+from rest_framework.authtoken.models import Token
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .admin_permissions import admin_required_class_view, get_client_ip
+from .crud.steel_profiles import get_or_create_steel_profile, get_profile_id, save_profile_id
+from .helpers import safe_b64decode, safe_b64encode
+from .knowledge_center.rag import KnowledgeCenter
+from .llms import deepseek_chat, openai_chat
+from .logger import setup_logger
+from .models import (
+    AdditionalData,
+    AdminAuditLog,
+    AdminRole,
+    AdminUser,
+    DurationChoices,
+    GoogleAccount,
+    JobStatus,
+    LocationFilterChoices,
+    PlanNames,
+    Plans,
+    ReportType,
+    ReportingFrequency,
+    UserCommonQuestions,
+    UserDetails,
+    UserFiles,
+    UserFilesRag,
+    UserJobs,
+    UserLinkedInAccountCredentials,
+    UserPlans,
+    UserPreferences,
+    UserReports,
+    UserScraperLogs,
+)
+from .prompts import getAIPredictionPrompt, getPromptAnswerFromCV
+from .report_service import (
+    generate_report_html,
+    get_user_preferences_form_html,
+    prepare_job_report_data,
+    send_login_error_email,
+)
 from .utils import (
     automation_pipeline_user,
     build_response,
@@ -30,75 +81,13 @@ from .utils import (
     extract_valid_json,
     generate_reference,
     generate_user_preferences,
+    generate_user_text_rag,
     get_user_cv_text,
 )
-
-from .report_service import generate_report_html, get_user_preferences_form_html, prepare_job_report_data, send_login_error_email
-from .crud.steel_profiles import get_or_create_steel_profile , save_profile_id , get_profile_id
-
-from .models import UserFiles, UserPreferences , LocationFilterChoices, PlanNames, DurationChoices , GoogleAccount
-import re
-from django.conf import settings
-from django.core.mail import EmailMessage
-from .models import (
-    User,
-    UserDetails,
-    UserFiles,
-    UserPreferences,
-    UserJobs,
-    AdditionalData,
-    JobStatus,
-    Plans,
-    UserPlans,
-    UserCommonQuestions,
-    UserFilesRag,
-)
-from datetime import date
-from django.core.paginator import Paginator
+from .verify_linkedin_credentials import test_linkedin_credentials
 
 # Load environment variables
 dotenv.load_dotenv()
-from rest_framework.response import Response
-from rest_framework.authentication import TokenAuthentication
-from .models import (
-    UserLinkedInAccountCredentials,
-    UserFiles,
-    UserPreferences,
-    UserDetails,
-    UserJobs,
-    ReportingFrequency,
-    ReportType,
-    UserReports,
-    UserScraperLogs,
-)
-
-# ────────────────────────────────────────────────────────────
-# ADMIN & SECURITY IMPORTS
-# ────────────────────────────────────────────────────────────
-from .admin_permissions import admin_required_class_view, get_client_ip
-from .models import AdminUser, AdminRole, AdminAuditLog
-from copy import copy
-
-import threading
-from .verify_linkedin_credentials import test_linkedin_credentials
-from google_auth_oauthlib.flow import Flow
-from google.oauth2 import id_token
-from google.auth.transport import requests as google_requests
-import time
-from .prompts import getAIPredictionPrompt, getPromptAnswerFromCV
-from django.db.models import Q
-import traceback
-from django.contrib.auth import get_user_model
-from google.oauth2.credentials import Credentials
-from google.auth.transport.requests import Request   # ✅ FIXED
-from googleapiclient.discovery import build
-from .utils import generate_user_text_rag
-
-# import RAG
-from .knowledge_center.rag import KnowledgeCenter
-
-
-from .logger import setup_logger
 
 logger = setup_logger(__name__)
 
