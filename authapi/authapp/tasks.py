@@ -25,6 +25,28 @@ dotenv.load_dotenv()
 redis_client = Redis(host="localhost", port=6379, db=0)
 
 
+def _should_mark_report_pending(reporting_frequency, delivered_on, now):
+    """Determine whether a report should be marked pending based on frequency."""
+    if not delivered_on:
+        return True
+
+    time_diff = now - delivered_on
+    if reporting_frequency == "daily":
+        return time_diff >= timedelta(days=1)
+    if reporting_frequency == "weekly":
+        return time_diff >= timedelta(weeks=1)
+    if reporting_frequency == "monthly":
+        return time_diff >= timedelta(days=30)
+    return False
+
+
+def _build_report_url(user_id):
+    base_url = os.getenv("Generate_REPORT")
+    if not base_url:
+        return None
+    return f"{base_url}{user_id}"
+
+
 def safe_job_search_for_user(user):
     """Safely perform job search for a single user with Redis locking."""
     user_lock = redis_client.lock(f"job-search-lock:{user.pk}", timeout=300)
@@ -150,27 +172,26 @@ def report_frequency():
 
         delivered_on = user_report.delivered_on
         reporting_frequency = user_report.reporting_frequency
-
-        if not delivered_on:
-            user_report.is_pending = True
-        else:
-            time_diff = now - delivered_on
-            if reporting_frequency == "daily" and time_diff >= timedelta(days=1):
-                user_report.is_pending = True
-            elif reporting_frequency == "weekly" and time_diff >= timedelta(weeks=1):
-                user_report.is_pending = True
-            elif reporting_frequency == "monthly" and time_diff >= timedelta(days=30):
-                user_report.is_pending = True
-            else:
-                user_report.is_pending = False
+        user_report.is_pending = _should_mark_report_pending(reporting_frequency, delivered_on, now)
 
         user_report.save()
 
         if not user_report.is_pending:
             continue
 
-        api_url = f"{os.getenv('Generate_REPORT')}{user.id}"
-        response = requests.get(api_url, timeout=30)
+        api_url = _build_report_url(user.id)
+        if not api_url:
+            logger.error("Generate_REPORT env var is not set", extra={"user_id": user.id})
+            continue
+
+        try:
+            response = requests.get(api_url, timeout=30)
+        except requests.RequestException as e:
+            logger.error(
+                "Failed to call report generation endpoint",
+                extra={"user_id": user.id, "error": str(e)},
+            )
+            continue
 
         if response.status_code == 200:
             html_content = response.text
@@ -190,7 +211,10 @@ def report_frequency():
             user_report.save()
             logger.info(f"Report sent to {user.email}")
         else:
-            logger.error(f"Failed to generate report for user {user.id}")
+            logger.error(
+                "Failed to generate report for user",
+                extra={"user_id": user.id, "status_code": response.status_code},
+            )
 
 
 @shared_task
@@ -206,20 +230,7 @@ def change_report_frequency():
 
         delivered_on = user_report.delivered_on
         frequency = user_report.reporting_frequency
-
-        if not delivered_on:
-            user_report.is_pending = True
-        else:
-            time_diff = now - delivered_on
-
-            if frequency == "daily" and time_diff >= timedelta(days=1):
-                user_report.is_pending = True
-            elif frequency == "weekly" and time_diff >= timedelta(weeks=1):
-                user_report.is_pending = True
-            elif frequency == "monthly" and time_diff >= timedelta(days=30):
-                user_report.is_pending = True
-            else:
-                user_report.is_pending = False
+        user_report.is_pending = _should_mark_report_pending(frequency, delivered_on, now)
 
         user_report.save()
 
@@ -229,7 +240,7 @@ def generate_rag_task(self, user_id):
     try:
         status, message = generate_user_text_rag(user_id)
         if not status:
-            raise Exception(message)
+            raise RuntimeError(message)
 
         logger.info(f"[RAG] Updated successfully for user {user_id}: {message}")
         return True
