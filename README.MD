@@ -1,177 +1,142 @@
-# HireOne
+# HireOne Backend
 
-HireOne is a Django-based job application automation platform with LinkedIn integration, resume parsing, AI-powered user preference generation, and job scraping features.
+HireOne Backend is a monorepo containing:
 
-## Features
+- **`authapi/`**: Django + DRF API for authentication, resume parsing, reporting, job workflows, and Celery tasks.
+- **`linkedin/`**: LinkedIn scraping library used by the backend automation flows.
 
-- User authentication (email, Google OAuth)
-- Resume upload and extraction (PDF parsing)
-- LinkedIn credential management and verification
-- AI-powered user preferences and chatbot (OpenAI integration)
-- Job search and easy apply automation
-- Email notifications and reporting
-- RESTful API endpoints
+---
 
-## Project Structure
+## Repository Structure
 
-```
-authapi/
-  ├── authapi/         # Django project settings, celery, wsgi/asgi
-  ├── authapp/         # Main app: models, views, utils, migrations
-  ├── media/           # Uploaded files (resumes, etc.)
-  ├── resumes/         # Resume storage
-  ├── user_x/          # Per-user folders
-  ├── db.sqlite3       # Default SQLite DB (for dev)
-  ├── manage.py        # Django management script
-  ├── requirements.txt # Python dependencies
-  ├── email.html       # Email templates
-  └── app.log          # Log files
-.env                   # Environment variables
-README.MD              # This file
+```text
+HireOne-Backend/
+├── authapi/                  # Django project
+│   ├── authapi/              # Django settings, urls, celery app
+│   ├── authapp/              # Core domain logic (auth, jobs, AI, etc.)
+│   ├── reporting/            # Reporting app boundary (services/tasks)
+│   ├── communications/       # Communications app boundary (email façade)
+│   ├── manage.py
+│   └── requirements.txt
+├── linkedin/                 # Local LinkedIn scraper package
+│   ├── linkedin_scraper/
+│   ├── tests/
+│   └── requirements.txt
+├── requirements.txt          # Project-level install entrypoint
+└── README.MD
 ```
 
-## Prerequisites
+---
 
-- Python 3.10+
-- Docker (for PostgreSQL)
-- Node.js (if using frontend)
-- [Playwright](https://playwright.dev/python/) (for LinkedIn automation)
-- OpenAI API key (for AI features)
+## Requirements
 
-## Setup
+- Python **3.10+**
+- PostgreSQL
+- Redis (for Celery broker/result backend + locks)
+- (Optional) Docker for local DB/Redis setup
 
-1. **Clone the repository**
-   ```sh
-   git clone <your-repo-url>
-   cd hire1
-   ```
+---
 
-2. **Install Python dependencies**
-   ```sh
-   pip install -r authapi/requirements.txt
-   ```
+## Installation
 
-3. **Configure environment variables**
-   - Copy `.env.example` to `.env` and fill in required values (DB, OpenAI, Google OAuth, email, etc.)
+From the repository root:
 
-4. **Run PostgreSQL with Docker**
-   ```sh
-   docker run -d --name my_postgres \
-     -e POSTGRES_USER=postgres \
-     -e POSTGRES_PASSWORD=postgres \
-     -e POSTGRES_DB=postgres \
-     -p 5432:5432 postgres
-   ```
+```bash
+pip install -r requirements.txt
+```
 
-5. **Apply migrations**
-   ```sh
-   cd authapi
-   python manage.py migrate
-   ```
+This installs:
 
-6. **Create superuser (optional)**
-   ```sh
-   python manage.py createsuperuser
-   ```
+- backend dependencies from `authapi/requirements.txt`
+- local `linkedin/` package in editable mode
 
-## Running the Application
+---
 
-### Django Server
+## Environment Variables
 
-```sh
+Create `.env` (or export env vars) for runtime configuration. Key variables:
+
+### Django & Core
+- `DJANGO_SECRET_KEY`
+- `DJANGO_SETTINGS_MODULE` (examples below)
+
+### Database
+- `DATABASE_NAME`
+- `DATABASE_USER`
+- `DATABASE_PASSWORD`
+- `DATABASE_HOST`
+- `DATABASE_PORT`
+
+### Celery / Redis
+- `CELERY_BROKER_URL` (default: `redis://localhost:6379/0`)
+- `CELERY_RESULT_BACKEND` (default: `redis://localhost:6379/0`)
+
+### AI / Integrations
+- `OPENAI_API_KEY`
+- `DEEPSEEK_API_KEY`
+- `STEEL_API_KEY`
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `GOOGLE_CALLBACK`
+- `GOOGLE_REDIRECT_URI_EMAIL`
+
+### Reporting / Email
+- `Generate_REPORT`
+- `EMAIL_HOST`
+- `EMAIL_PORT`
+- `EMAIL_HOST_USER`
+- `EMAIL_HOST_PASSWORD`
+- `IMAP_HOST`
+- `IMAP_PORT`
+
+---
+
+## Run the API
+
+```bash
 cd authapi
+export DJANGO_SETTINGS_MODULE=authapi.settings.local
+python manage.py migrate
 python manage.py runserver
 ```
 
-### Celery Worker & Beat
-
-
-```sh
-celery -A authapi beat --loglevel=info
-celery -A authapi worker --loglevel=info --pool=solo
-```
-
-
-### Database Access
-
-- Connect to PostgreSQL:
-  ```sh
-  psql -h localhost -U postgres -d postgres
-  ```
-
-- Or via Docker:
-  ```sh
-  docker exec -it my_postgres psql -U postgres -d postgres
-  ```
-
-## API Endpoints
-
-See [authapi/authapp/urls.py](authapi/authapp/urls.py) for a full list. Common endpoints:
-
-- `/api/auth/signup/` – User registration
-- `/api/login/` – User login
-- `/api/google/signin/` – Google OAuth
-- `/api/accounts/` – LinkedIn credentials
-- `/api/resume/` – Resume upload
-- `/api/preferences/update/` – Update user preferences
-- `/api/jobs/easyapply/` – Easy apply jobs
-- `/api/jobs/noteasyapply/` – Non-easy apply jobs
-- `/api/report/` – Generate user report
-
-
-## Frontend
-
-- Preferences form: [http://127.0.0.1:8000/api/preferences/get-form/](http://127.0.0.1:8000/api/preferences/get-form/)
-
-## Testing
-
-- Run Django tests:
-  ```sh
-  python manage.py test
-  ```
-
-## License
-
-MIT (or specify your license)
-
-## Contact
-
-For support, email: noreply@cleverwayai.com
-
 ---
 
-*See [authapi/authapp/utils.py](authapi/authapp/utils.py) and [authapi/authapp/views.py](authapi/authapp/views.py) for implementation details.*
+## Run Celery
 
----
-
-## 5. Run the Project
-
-### 🔹 Local Development (Recommended)
-
-#### Using `--settings` parameter
-```bash
-python manage.py runserver --settings=authapi.settings.local
-
-Mac/Linux
+From `authapi/` directory:
 
 ```bash
-export DJANGO_SETTINGS_MODULE=authapi.settings.local
-
-Windows PowerShell
-
-$env:DJANGO_SETTINGS_MODULE="authapi.settings.local"
-
-Production
-Set the environment variable
-
-export DJANGO_SETTINGS_MODULE=authapi.settings.production
-
 export DJANGO_SETTINGS_MODULE=authapi.settings.local
 celery -A authapi worker -l info
+celery -A authapi beat -l info
+```
 
-export DJANGO_SETTINGS_MODULE=authapi.settings.production
-celery -A authapi worker -l info -c 4  # Use more concurrency (-c 4) in production
+---
 
-Create database
+## Quality Checks
 
-docker rm -f hireingoneai-db; docker volume rm hireone_pgdata; docker run -d --name hireingoneai-db -v hireone_pgdata:/var/lib/postgresql/data -e POSTGRES_DB= -e POSTGRES_USER= -e POSTGRES_PASSWORD= -p 5432:5432 postgres:15
+From repo root:
+
+```bash
+python -m compileall authapi linkedin
+```
+
+From `authapi/`:
+
+```bash
+python manage.py check
+```
+
+> Note: `manage.py check` requires all runtime dependencies (e.g., `django_extensions`) to be installed.
+
+---
+
+## Notes on Ongoing Refactor
+
+The codebase is being incrementally split into domain apps:
+
+- `reporting` now owns reporting task entrypoints and reporting service façade.
+- `communications` provides stable communication/email service façade.
+
+Backward-compatible wrappers remain in `authapp` during migration to avoid breaking imports.
