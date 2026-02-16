@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 import requests
 from django.utils import timezone
 from steel import Steel
-from .report_service import send_login_error_email
+from reporting.services import send_login_error_email
 from .logger import setup_logger
 import os
 import dotenv

@@ -53,6 +53,8 @@ INSTALLED_APPS = [
     "rest_framework.authtoken",
     "corsheaders",
     "authapp",
+    "reporting",
+    "communications",
     "django_extensions",
 ]
 
@@ -235,12 +237,12 @@ CELERY_BEAT_SCHEDULE = {
     #     #     ),  # runs 00:30, 01:30, 02:30, ... 23:30
     # },
     "report_frequency": {
-        "task": "authapp.tasks.report_frequency",
+        "task": "reporting.tasks.report_frequency",
         "schedule": crontab(minute=0, hour="*/2"),
         # "schedule": 60,
     },
     "change_report_frequency":{
-        "task":"authapp.tasks.change_report_frequency",
+        "task":"reporting.tasks.change_report_frequency",
        "schedule": crontab(minute=0, hour="*/2"),
         # "schedule": 60,
     },
