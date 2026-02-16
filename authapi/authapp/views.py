@@ -1639,7 +1639,14 @@ class ChatbotAPIView(APIView):
                     userRagfiles = UserFilesRag.objects.filter(user_id=user_id).last()
             except Exception as e:
                 logger.error(f"[RAG] Error for user {user_id}: {str(e)}")
-                pass
+
+        if not userRagfiles:
+            return build_response(
+                message="Unable to prepare RAG context for this user",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
         else:
             logger.info(f"[RAG] RAG already exists for user {user_id}, skipping regeneration.")
 
@@ -1653,10 +1660,10 @@ class ChatbotAPIView(APIView):
             file_path=userRagfiles.file_path,
             
         )
-        print(f"RAG DOCS: {docs_rag}")
+        logger.debug(f"RAG DOCS: {docs_rag}")
         rag_text = "\n\n".join([doc["text"] for doc in docs_rag])
-        print(f"RAG TEXT: {rag_text}")
-        print(f"file name : {userRagfiles.file_name} file path: {userRagfiles.file_path}")
+        logger.debug(f"RAG TEXT: {rag_text}")
+        logger.debug(f"file name : {userRagfiles.file_name} file path: {userRagfiles.file_path}")
 
 
         ai_prediction = getattr(common_questions, "answer_mode", None)
@@ -2043,7 +2050,7 @@ class GetUSerJobsForWebView(APIView):
 
         job_list = []
         for job in current_page.object_list:
-            print(f"showing job date {job.created_at} with easy apply {job.is_easy_apply}")
+            logger.debug(f"showing job date {job.created_at} with easy apply {job.is_easy_apply}")
             job_list.append(
                 {
                     "id": job.id,
