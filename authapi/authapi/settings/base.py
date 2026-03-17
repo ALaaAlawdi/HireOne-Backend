@@ -53,6 +53,15 @@ INSTALLED_APPS = [
     "rest_framework.authtoken",
     "corsheaders",
     "authapp",
+    "apps.core",
+    "apps.accounts",
+    "apps.profiles",
+    "apps.linkedin",
+    "apps.jobs",
+    "apps.reports",
+    "apps.subscriptions",
+    "apps.payments",
+    "apps.adminpanel",
     "django_extensions",
 ]
 
@@ -172,6 +181,18 @@ CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/0")
 CELERY_ACCEPT_CONTENT = ["application/json"]
 
+# Route browser-heavy tasks to a dedicated queue.
+# That queue's worker is started with --concurrency=1 so only
+# ONE browser opens at a time, protecting the server on low RAM.
+CELERY_TASK_ROUTES = {
+    "authapp.tasks.run_job_search_for_single_user": {"queue": "browser"},
+    "authapp.tasks.run_scraper_for_single_user":    {"queue": "browser"},
+}
+
+# Prefetch=1 means a worker takes only one task at a time from the queue,
+# which prevents tasks from being "grabbed" before the previous one finishes.
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+
 
 # ────────────────────────────────────────────────────────────────
 # EMAIL (common – will be overridden in local.py)
@@ -223,8 +244,8 @@ Generate_REPORT = os.getenv("Generate_REPORT")
 CELERY_BEAT_SCHEDULE = {
     "search_for_jobs_after_24_hours": {
         "task": "authapp.tasks.run_job_search_for_all_users",
-        # "schedule": 60,
-        "schedule": crontab(minute=30, hour="1,6,10,21"),
+        "schedule": 60,
+        # "schedule": crontab(minute=30, hour="1,6,10,21"),
     },
     # "apply_for_user_jobs_every_hour": {
     #     "task": "authapp.tasks.run_single_scraper",
