@@ -1,4 +1,4 @@
-from apps.jobs.models import UserScraperLogs
+from apps.linkedin.models import UserScraperLogs
 from apps.profiles.models import UserDetails
 from django.contrib.auth.models import User
 import requests
