@@ -7,6 +7,7 @@ version: '3.8'
 # Usage:
 #   docker compose up -d          # start in background
 #   docker compose down           # stop (keeps data volumes)
+
 #   docker compose down -v        # stop + wipe all data
 
 services:
