@@ -14,15 +14,17 @@ from django.utils import timezone
 from django.db.models import Q
 from rest_framework.pagination import PageNumberPagination
 
-from authapp.models import AdminUser, AdminAuditLog, AdminRole, UserDetails, UserPlans
-from authapp.admin_permissions import (
+from apps.adminpanel.models import AdminUser, AdminAuditLog, AdminRole
+from apps.profiles.models import UserDetails
+from apps.subscriptions.models import UserPlans
+from apps.adminpanel.permissions import (
     admin_required_class_view,
     log_admin_action,
     get_client_ip,
 )
 from authapp.utils import build_response
-from authapp.logger import setup_logger
-from authapp.helpers import safe_b64decode, safe_b64encode
+from apps.core.logger import setup_logger
+from apps.core.helpers import safe_b64decode
 
 logger = setup_logger(__name__)
 

@@ -9,14 +9,12 @@ from rest_framework.response import Response
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 
-from authapp.helpers import safe_b64decode, safe_b64encode
+from apps.core.helpers import safe_b64decode, safe_b64encode
 from authapp.utils import build_response
-from authapp.models import (
-    UserLinkedInAccountCredentials,
-    UserFiles,
-)
+from apps.linkedin.models import UserLinkedInAccountCredentials
+from apps.profiles.models import UserFiles
 from authapp.verify_linkedin_credentials import test_linkedin_credentials
-from authapp.logger import setup_logger
+from apps.core.logger import setup_logger
 
 logger = setup_logger(__name__)
 

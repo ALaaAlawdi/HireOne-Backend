@@ -13,18 +13,11 @@ from rest_framework.permissions import IsAuthenticated
 from django.db.models import Q
 
 from authapp.utils import build_response
-from authapp.models import (
-    UserFiles,
-    UserPreferences,
-    UserDetails,
-    UserJobs,
-    AdditionalData,
-    JobStatus,
-    UserLinkedInAccountCredentials,
-    UserScraperLogs,
-)
+from apps.profiles.models import UserFiles, UserPreferences, UserDetails
+from apps.jobs.models import UserJobs, AdditionalData, JobStatus
+from apps.linkedin.models import UserLinkedInAccountCredentials, UserScraperLogs
 from authapp.report_service import send_login_error_email
-from authapp.logger import setup_logger
+from apps.core.logger import setup_logger
 
 logger = setup_logger(__name__)
 

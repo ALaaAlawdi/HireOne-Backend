@@ -7,14 +7,9 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 
 from authapp.utils import build_response
-from authapp.models import (
-    Plans,
-    UserPlans,
-    PlanNames,
-    DurationChoices,
-)
-from authapp.admin_permissions import admin_required_class_view
-from authapp.logger import setup_logger
+from apps.subscriptions.models import Plans, UserPlans, PlanNames, DurationChoices
+from apps.adminpanel.permissions import admin_required_class_view
+from apps.core.logger import setup_logger
 
 logger = setup_logger(__name__)
 

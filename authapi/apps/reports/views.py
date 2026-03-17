@@ -13,19 +13,13 @@ from django.db.models import Q, Sum
 from django.utils.timezone import now
 
 from authapp.utils import build_response
-from authapp.models import (
-    UserPreferences,
-    UserJobs,
-    JobStatus,
-    UserPlans,
-    LocationFilterChoices,
-    UserReports,
-    ReportingFrequency,
-    ReportType,
-)
+from apps.profiles.models import UserPreferences, LocationFilterChoices
+from apps.jobs.models import UserJobs, JobStatus
+from apps.subscriptions.models import UserPlans
+from apps.reports.models import UserReports, ReportingFrequency, ReportType
 from authapp.report_service import prepare_job_report_data, generate_report_html
-from authapp.admin_permissions import admin_required_class_view
-from authapp.logger import setup_logger
+from apps.adminpanel.permissions import admin_required_class_view
+from apps.core.logger import setup_logger
 
 logger = setup_logger(__name__)
 

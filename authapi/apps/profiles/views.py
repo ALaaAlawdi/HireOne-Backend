@@ -13,8 +13,8 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 from copy import copy
 
-from authapp.llms import openai_chat, deepseek_chat
-from authapp.helpers import safe_b64decode, safe_b64encode
+from apps.core.llms import openai_chat, deepseek_chat
+from apps.core.helpers import safe_b64decode, safe_b64encode
 from authapp.utils import (
     build_response,
     generate_reference,
@@ -26,21 +26,21 @@ from authapp.utils import (
     generate_user_text_rag,
 )
 from authapp.report_service import get_user_preferences_form_html
-from authapp.crud.steel_profiles import get_or_create_steel_profile, save_profile_id, get_profile_id
-from authapp.models import (
+from apps.linkedin.queries import get_or_create_steel_profile, save_profile_id, get_profile_id
+from apps.profiles.models import (
     UserFiles,
     UserPreferences,
     UserDetails,
-    UserJobs,
-    UserPlans,
     UserCommonQuestions,
     UserFilesRag,
-    UserLinkedInAccountCredentials,
 )
-from authapp.admin_permissions import admin_required_class_view
+from apps.jobs.models import UserJobs
+from apps.subscriptions.models import UserPlans
+from apps.linkedin.models import UserLinkedInAccountCredentials
+from apps.adminpanel.permissions import admin_required_class_view
 from authapp.knowledge_center.rag import KnowledgeCenter
 from authapp.prompts import getAIPredictionPrompt, getPromptAnswerFromCV
-from authapp.logger import setup_logger
+from apps.core.logger import setup_logger
 from django.conf import settings
 
 logger = setup_logger(__name__)

@@ -32,9 +32,9 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 from django.conf import settings
 
-from authapp.llms import openai_chat, deepseek_chat
+from apps.core.llms import openai_chat, deepseek_chat
 from authapp.report_service import send_login_error_email
-from authapp.helpers import safe_b64decode, safe_b64encode
+from apps.core.helpers import safe_b64decode, safe_b64encode
 from authapp.utils import (
     build_response,
     generate_reference,
@@ -47,33 +47,23 @@ from authapp.utils import (
     decode_url_encoded_data,
     generate_user_text_rag,
 )
-from authapp.models import (
+from apps.profiles.models import (
     UserFiles,
     UserPreferences,
     LocationFilterChoices,
-    PlanNames,
-    DurationChoices,
-    GoogleAccount,
     UserDetails,
-    UserJobs,
-    AdditionalData,
-    JobStatus,
-    Plans,
-    UserPlans,
     UserCommonQuestions,
     UserFilesRag,
-    UserLinkedInAccountCredentials,
-    ReportingFrequency,
-    ReportType,
-    UserReports,
-    UserScraperLogs,
-    AdminUser,
-    AdminRole,
-    AdminAuditLog,
 )
-from authapp.admin_permissions import admin_required_class_view, get_client_ip
+from apps.jobs.models import UserJobs, AdditionalData, JobStatus
+from apps.linkedin.models import UserLinkedInAccountCredentials, UserScraperLogs
+from apps.subscriptions.models import Plans, UserPlans, PlanNames, DurationChoices
+from apps.accounts.models import GoogleAccount
+from apps.reports.models import UserReports, ReportingFrequency, ReportType
+from apps.adminpanel.models import AdminUser, AdminRole, AdminAuditLog
+from apps.adminpanel.permissions import admin_required_class_view, get_client_ip
 from authapp.knowledge_center.rag import KnowledgeCenter
-from authapp.logger import setup_logger
+from apps.core.logger import setup_logger
 
 # Load environment variables
 dotenv.load_dotenv()

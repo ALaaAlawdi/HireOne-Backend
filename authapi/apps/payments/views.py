@@ -11,9 +11,10 @@ import json
 from django.conf import settings
 from django.http import HttpResponse
 
-from authapp.stripe_service import StripeService
-from authapp.models import Plans, StripePaymentIntent, UserPlans
-from authapp.logger import setup_logger
+from apps.payments.services import StripeService
+from apps.subscriptions.models import Plans, UserPlans
+from apps.payments.models import StripePaymentIntent
+from apps.core.logger import setup_logger
 from authapp.utils import build_response
 
 logger = setup_logger(__name__)
