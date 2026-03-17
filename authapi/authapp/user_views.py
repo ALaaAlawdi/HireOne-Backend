@@ -1,0 +1,31 @@
+from apps.profiles.views import (
+    UserResumeView,
+    ExtractAndSaveResumeView,
+    GenerateUserPreferencesView,
+    UserPreferencesView,
+    RenderUserPreferencesForm,
+    UpdateUserPrefrencesView,
+    UpdateUserPrefrencesFromWebView,
+    UpdateUserDetailsView,
+    ChatbotAPIView,
+    UserCommonQuestionsView,
+    UserAccountStatusView,
+    UserRagFilesView,
+    UserSteelProfileView,
+)
+
+__all__ = [
+    "UserResumeView",
+    "ExtractAndSaveResumeView",
+    "GenerateUserPreferencesView",
+    "UserPreferencesView",
+    "RenderUserPreferencesForm",
+    "UpdateUserPrefrencesView",
+    "UpdateUserPrefrencesFromWebView",
+    "UpdateUserDetailsView",
+    "ChatbotAPIView",
+    "UserCommonQuestionsView",
+    "UserAccountStatusView",
+    "UserRagFilesView",
+    "UserSteelProfileView",
+]

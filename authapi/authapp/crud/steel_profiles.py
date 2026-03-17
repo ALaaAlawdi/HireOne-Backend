@@ -1,15 +1,4 @@
-from ..models import SteelProfile
+# Moved to apps/linkedin/queries.py — kept here for backward-compatible imports.
+from apps.linkedin.queries import get_or_create_steel_profile, save_profile_id, get_profile_id
 
-def get_or_create_steel_profile(user):
-    profile, _ = SteelProfile.objects.get_or_create(user=user)
-    return profile
-
-def save_profile_id(user, profile_id):
-    profile = get_or_create_steel_profile(user)
-    profile.profile_id = profile_id
-    profile.save()
-    return profile
-
-def get_profile_id(user):
-    profile = get_or_create_steel_profile(user)
-    return profile.profile_id
+__all__ = ["get_or_create_steel_profile", "save_profile_id", "get_profile_id"]
