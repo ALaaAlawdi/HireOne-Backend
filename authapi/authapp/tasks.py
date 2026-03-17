@@ -1,25 +1,18 @@
 from celery import shared_task
 from django.contrib.auth.models import User
-from .models import UserApplyTurn,UserReports 
-from .utils import  scrape_and_save_jobs_for_title
-from .crud.jobs import get_jobs_tiltes
+from apps.reports.models import UserReports
+from .utils import scrape_and_save_jobs_for_title, generate_user_text_rag
 from django.utils import timezone
 from datetime import timedelta
-from threading import Thread
 from django.conf import settings
-import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from .scraper_jobs import apply_for_user_jobs
-from .email_helpers import fetch_last_five_emails
 from redis import Redis
-from django.core.mail import EmailMessage
 from django.utils.html import strip_tags
-from django.core.mail import EmailMultiAlternatives 
+from django.core.mail import EmailMultiAlternatives
 import requests
 import os
 import dotenv
-from .utils import generate_user_text_rag
-from .logger import setup_logger
+from apps.core.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -29,263 +22,244 @@ dotenv.load_dotenv()
 redis_client = Redis(host='localhost', port=6379, db=0)
 
 
-def safe_job_search_for_user(user):
-    """
-    Safely perform job search for a single user with Redis locking
-    to prevent duplicate processing.
-    """
-    user_lock = redis_client.lock(f"job-search-lock:{user.pk}", timeout=300)
-
-    if not user_lock.acquire(blocking=False):
-        logger.warning(f"Skipping user {user.username} — job search already in progress", 
-                      extra={"user_id": user.id})
-        return
-
-    try:
-        logger.info(f"Lock acquired for job search", extra={"user_id": user.id, "email": user.email})
-        
-        # Call the updated function that handles everything internally
-        success, message = scrape_and_save_jobs_for_title(user)
-        
-        if success:
-            logger.info(f"{message}", extra={"user_id": user.id})
-        else:
-            logger.warning(message, extra={"user_id": user.id})
-            
-    except Exception as e:
-        logger.error(
-            "Error processing user job search",
-            extra={"user_id": user.id, "email": user.email, "error": str(e)}
-        )
-    finally:
-        user_lock.release()
-        logger.info(f"Lock released for job search", extra={"user_id": user.id})
+# ────────────────────────────────────────────────────────────────
+# Job Search Tasks
+# ────────────────────────────────────────────────────────────────
 
 @shared_task
-def run_job_search_for_all_users(max_workers=5):
+def run_job_search_for_single_user(user_id):
     """
-    Runs job search for all active users concurrently using ThreadPoolExecutor.
-    
-    Args:
-        max_workers (int): Maximum number of concurrent threads (default: 5)
+    Run job search for a single user. Called with a staggered countdown
+    by run_job_search_for_all_users so users are processed at different times.
     """
-    # Add global task lock to prevent multiple instances
-    task_lock = redis_client.lock("global-job-search-task-lock", timeout=1800)  # 30 min timeout
+    user_lock = redis_client.lock(f"job-search-lock:{user_id}", timeout=300)
 
-    if not task_lock.acquire(blocking=False):
-        logger.warning("Another job search task is already running. Aborting.")
+    if not user_lock.acquire(blocking=False):
+        logger.warning("Skipping user — job search already in progress",
+                       extra={"user_id": user_id})
         return
 
     try:
-        users = list(User.objects.all())
-        
-        logger.info(f"Starting concurrent job search for {len(users)} users with {max_workers} workers")
+        user = User.objects.get(pk=user_id)
+        logger.info("Starting job search", extra={"user_id": user_id, "email": user.email})
 
-        # Use ThreadPoolExecutor for concurrent processing
-        with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            # Submit all user job search tasks
-            futures = {executor.submit(safe_job_search_for_user, user): user for user in users}
+        success, message = scrape_and_save_jobs_for_title(user)
 
-            # Process completed tasks
-            for future in as_completed(futures):
-                user = futures[future]
-                try:
-                    future.result()  # This will raise any exception that occurred
-                except Exception as e:
-                    logger.error(
-                        f"Failed to process job search for user",
-                        extra={"user_id": user.id, "email": user.email, "error": str(e)}
-                    )
-                
-                # Add delay between processing to avoid rate limiting
-                # This happens after each user completes
-                time.sleep(5)
+        if success:
+            logger.info(message, extra={"user_id": user_id})
+        else:
+            logger.warning(message, extra={"user_id": user_id})
 
-        logger.info("Completed job search for all users")
-        
+    except User.DoesNotExist:
+        logger.warning(f"User {user_id} not found — skipping job search")
+    except Exception as e:
+        logger.error("Error processing user job search",
+                     extra={"user_id": user_id, "error": str(e)})
     finally:
-        task_lock.release()
-        logger.info("Global job search task lock released")
+        try:
+            user_lock.release()
+        except Exception:
+            pass
+        logger.info("Lock released for job search", extra={"user_id": user_id})
+
 
 @shared_task
 def run_job_search_for_all_users():
     """
-    Runs job search for all active users by retrieving their
-    job preferences and scraping/saving jobs.
+    Schedules a staggered job search for every user so they are NOT all
+    searched at the same moment. Each user's task is dispatched with an
+    increasing countdown (STAGGER_SECONDS apart), spreading the load over time.
     """
-    users = User.objects.all()
-    
-    logger.info(f"Starting job search for {users.count()} users")
+    STAGGER_SECONDS = 90  # seconds between each user's search
 
-    for user in users:
-        logger.info(f"Processing job search for user", extra={"user_id": user.id, "email": user.email})
-        
-        try:
-            # Call the updated function that handles everything internally
-            success, message = scrape_and_save_jobs_for_title(user)
-            
-            if success:
-                logger.info(f"{message}", extra={"user_id": user.id})
-            else:
-                logger.warning(message, extra={"user_id": user.id})
-                
-        except Exception as e:
-            logger.error(
-                "Error processing user",
-                extra={"user_id": user.id, "email": user.email, "error": str(e)}
-            )
-            continue
-        
-        # Delay between users to avoid rate limiting
-        time.sleep(30)
+    task_lock = redis_client.lock("global-job-search-task-lock", timeout=1800)
 
-
-def safe_apply_for_user_jobs(user):
-    """Apply for jobs for a specific user, using a Redis lock to prevent duplicate processing."""
-    user_lock = redis_client.lock(f"user-lock:{user.pk}", timeout=300)
-
-    if not user_lock.acquire(blocking=False):
-        print(f"🔒 Skipping user {user.username} — already being processed.")
+    if not task_lock.acquire(blocking=False):
+        logger.warning("Another job search scheduling task is already running. Aborting.")
         return
 
     try:
-        print(f"🔓 Lock acquired for user {user.username}")
-        apply_for_user_jobs(user)
+        user_ids = list(User.objects.values_list("id", flat=True))
+        logger.info(
+            f"Scheduling staggered job search for {len(user_ids)} users "
+            f"({STAGGER_SECONDS}s apart)"
+        )
+
+        for i, user_id in enumerate(user_ids):
+            countdown = i * STAGGER_SECONDS
+            run_job_search_for_single_user.apply_async(
+                args=[user_id],
+                countdown=countdown,
+            )
+            logger.info(f"User {user_id} scheduled in {countdown}s")
+
+        logger.info("All user job searches have been scheduled.")
+
     finally:
-        user_lock.release()
-        print(f"🔓 Lock released for user {user.username}")
+        task_lock.release()
+        logger.info("Global job search scheduling lock released")
+
+
+# ────────────────────────────────────────────────────────────────
+# Job Application Scraper Tasks
+# ────────────────────────────────────────────────────────────────
+
+@shared_task
+def run_scraper_for_single_user(user_id):
+    """
+    Apply for jobs for ONE user. Runs in the 'browser' queue so that
+    only one browser is open at a time on the server.
+    Routed to: browser queue (concurrency=1).
+    """
+    user_lock = redis_client.lock(f"user-lock:{user_id}", timeout=300)
+
+    if not user_lock.acquire(blocking=False):
+        logger.warning("Skipping user — scraper already running", extra={"user_id": user_id})
+        return
+
+    try:
+        user = User.objects.get(pk=user_id)
+        logger.info("Starting job application scraper", extra={"user_id": user_id})
+        apply_for_user_jobs(user)
+    except User.DoesNotExist:
+        logger.warning(f"User {user_id} not found — skipping scraper")
+    except Exception as e:
+        logger.error("Scraper error", extra={"user_id": user_id, "error": str(e)})
+    finally:
+        try:
+            user_lock.release()
+        except Exception:
+            pass
+        logger.info("Scraper lock released", extra={"user_id": user_id})
 
 
 @shared_task
 def run_single_scraper():
-    """Run the job [application scraper for all users with global & per-user locking."""
+    """
+    Schedule job-application scraping for a batch of users.
+    Instead of opening 10 browsers at once (old behaviour), each user is
+    dispatched as a separate task to the 'browser' queue which runs with
+    concurrency=1 — so browsers open one at a time, protecting the server.
+    """
     task_lock = redis_client.lock("global-scraper-task-lock", timeout=600)
 
     if not task_lock.acquire(blocking=False):
-        print("⛔ Another run_single_scraper task is already running. Aborting.")
+        logger.warning("Another run_single_scraper task is already running. Aborting.")
         return
 
-    print("🚀 run_single_scraper started and acquired global lock.")
-
-    # Get all user IDs and shuffle to randomize the processing order
     try:
-        users = list(User.objects.order_by("?")[:11])
-        # user_ids_to_replace = []
-        print(f"User to be processed: {[u.username for u in users ]}")
-           
-        max_threads = 10
-        with ThreadPoolExecutor(max_workers=max_threads) as executor:
-                futures = {executor.submit(safe_apply_for_user_jobs, user): user for user in users}
+        # Pick a random batch; keep small for low-resource servers
+        MAX_BATCH = int(os.getenv("SCRAPER_BATCH_SIZE", 10))
+        users = list(User.objects.order_by("?")[:MAX_BATCH])
+        logger.info(f"Scheduling scraper for {len(users)} users (one at a time via browser queue)")
 
-                for future in as_completed(futures):
-                    user = futures[future]
-                    try:
-                        future.result()
-                    except Exception as e:
-                        print(f"❌ [Error] Failed to process user {user.pk}: {e}")
+        for i, user in enumerate(users):
+            # Small stagger so the queue doesn't get flooded all at once
+            countdown = i * int(os.getenv("SCRAPER_STAGGER_SECONDS", 30))
+            run_scraper_for_single_user.apply_async(
+                args=[user.pk],
+                countdown=countdown,
+            )
+            logger.info(f"User {user.pk} scraper scheduled in {countdown}s")
 
     finally:
         task_lock.release()
-        print("✅ Global task lock released. Task complete.")
+        logger.info("Global scraper scheduling lock released.")
+
+
+# ────────────────────────────────────────────────────────────────
+# Reporting Tasks
+# ────────────────────────────────────────────────────────────────
+
+def _compute_pending_status(user_report, now):
+    """
+    Determine whether a user's report is due based on their reporting frequency.
+    Returns True if a report should be sent/marked pending, False otherwise.
+    """
+    delivered_on = user_report.delivered_on
+
+    if not delivered_on:
+        return True
+
+    time_diff = now - delivered_on
+    frequency = user_report.reporting_frequency
+
+    if frequency == "daily" and time_diff >= timedelta(days=1):
+        return True
+    if frequency == "weekly" and time_diff >= timedelta(weeks=1):
+        return True
+    if frequency == "monthly" and time_diff >= timedelta(days=30):
+        return True
+
+    return False
 
 
 @shared_task
 def report_frequency():
     """
-    Check reporting frequency for each user and send report email
+    Check reporting frequency for each user and send a report email
     if the threshold since last delivery has passed.
     """
-    
     now = timezone.now()
-    users = User.objects.all()
 
-    for user in users:
+    for user in User.objects.all():
         user_report = UserReports.objects.filter(user_id=user).first()
         if not user_report:
-            continue  # no report config for this user
+            continue
 
-        delivered_on = user_report.delivered_on
-        reporting_frequency = user_report.reporting_frequency
-        
-        # If no report was ever delivered
-        if not delivered_on:
-            user_report.is_pending = True
-        else:
-            time_diff = now - delivered_on
-
-            if reporting_frequency == "daily" and time_diff >= timedelta(days=1):
-                user_report.is_pending = True
-            elif reporting_frequency == "weekly" and time_diff >= timedelta(weeks=1):
-                user_report.is_pending = True
-            elif reporting_frequency == "monthly" and time_diff >= timedelta(days=30):
-                user_report.is_pending = True
-            else:
-                user_report.is_pending = False
-
+        user_report.is_pending = _compute_pending_status(user_report, now)
         user_report.save()
 
-        # If pending → generate and email report
-        if user_report.is_pending:
-            api_url = f"{os.getenv("Generate_REPORT")}{user.id}"
-            
-            response = requests.get(api_url, timeout=30)
-            
-            if response.status_code == 200:
-                html_content = response.text
-                text_content = strip_tags(html_content)
-                logger.debug(f"Host User {settings.EMAIL_HOST} email host user {settings.EMAIL_HOST_USER}")
-                email = EmailMultiAlternatives(
-                    subject=f"HireOne {user_report.reporting_frequency} Report {user_report.report_type}",
-                    body=text_content,
-                    from_email=settings.EMAIL_HOST_USER,
-                    to=[user.email],
-                    
+        if not user_report.is_pending:
+            continue
 
-                )
-            
-                email.attach_alternative(html_content, "text/html")
-                result = email.send(fail_silently=False)
-                logger.info(f"Email send result: {result}")
-                user_report.delivered_on = now
-                user_report.is_pending = False
-                user_report.save()
-                logger.info(f"Report sent to {user.email}")
-            else:
-                logger.error(f"Failed to generate report for user {user.id}")
+        api_url = f"{os.getenv('Generate_REPORT')}{user.id}"
+        response = requests.get(api_url, timeout=30)
+
+        if response.status_code == 200:
+            html_content = response.text
+            text_content = strip_tags(html_content)
+            logger.debug(
+                f"Sending report email via {settings.EMAIL_HOST}",
+                extra={"user_id": user.id, "email": user.email}
+            )
+            email = EmailMultiAlternatives(
+                subject=f"HireOne {user_report.reporting_frequency} Report {user_report.report_type}",
+                body=text_content,
+                from_email=settings.EMAIL_HOST_USER,
+                to=[user.email],
+            )
+            email.attach_alternative(html_content, "text/html")
+            result = email.send(fail_silently=False)
+            logger.info(f"Email send result: {result}", extra={"user_id": user.id})
+            user_report.delivered_on = now
+            user_report.is_pending = False
+            user_report.save()
+            logger.info("Report sent", extra={"user_id": user.id, "email": user.email})
+        else:
+            logger.error("Failed to generate report", extra={"user_id": user.id})
 
 
 @shared_task
 def change_report_frequency():
     """
-    Just update is_pending based on frequency, no email sending.
+    Update is_pending status for all users based on their reporting frequency.
+    Does not send emails — that is handled by report_frequency().
     """
     now = timezone.now()
-    users = User.objects.all()
 
-    for user in users:
+    for user in User.objects.all():
         user_report = UserReports.objects.filter(user_id=user).first()
         if not user_report:
             continue
 
-        delivered_on = user_report.delivered_on
-        frequency = user_report.reporting_frequency
-
-        if not delivered_on:
-            user_report.is_pending = True
-        else:
-            time_diff = now - delivered_on
-
-            if frequency == "daily" and time_diff >= timedelta(days=1):
-                user_report.is_pending = True
-            elif frequency == "weekly" and time_diff >= timedelta(weeks=1):
-                user_report.is_pending = True
-            elif frequency == "monthly" and time_diff >= timedelta(days=30):
-                user_report.is_pending = True
-            else:
-                user_report.is_pending = False
-
+        user_report.is_pending = _compute_pending_status(user_report, now)
         user_report.save()
 
+
+# ────────────────────────────────────────────────────────────────
+# RAG Tasks
+# ────────────────────────────────────────────────────────────────
 
 @shared_task(bind=True, max_retries=3, default_retry_delay=5)
 def generate_rag_task(self, user_id):
@@ -294,7 +268,7 @@ def generate_rag_task(self, user_id):
 
         if not status:
             raise Exception(message)
-        
+
         logger.info(f"[RAG] Updated successfully for user {user_id}: {message}")
         return True
 

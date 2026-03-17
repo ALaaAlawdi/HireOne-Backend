@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wc -l /e/ai_projects/hire1/authapi/authapp/*.py)",
+      "Bash(grep -n \"^\\\\s\\\\{16,\\\\}\" /e/ai_projects/hire1/authapi/authapp/views.py)",
+      "Bash(python manage.py check)",
+      "Bash(xargs wc:*)",
+      "Bash(ls /e/ai_projects/hire1/authapi/authapp/migrations/*.py)",
+      "Bash(for app:*)",
+      "Bash(do)",
+      "Bash(touch /e/ai_projects/hire1/authapi/apps/$app/migrations/__init__.py)",
+      "Bash(done)",
+      "Bash(mkdir -p \"/e/ai_projects/hire1/authapi/apps/$app/migrations\")",
+      "Bash(grep -l \"from apps\\\\.\" /e/ai_projects/hire1/authapi/authapp/*.py)",
+      "Bash(rm authapp/models.py authapp/logger.py authapp/helpers.py authapp/llms.py authapp/stripe_service.py authapp/admin_permissions.py authapp/views.py authapp/auth_views.py authapp/admin_views.py authapp/admin_user_views.py authapp/job_views.py authapp/linkedin_views.py authapp/user_views.py authapp/report_views.py authapp/plan_views.py authapp/stripe_views.py)",
+      "Bash(rm -r authapp/crud/)",
+      "Bash(python manage.py check --settings=authapi.settings.local)"
+    ]
+  }
+}

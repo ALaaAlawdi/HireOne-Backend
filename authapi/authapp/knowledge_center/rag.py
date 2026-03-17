@@ -1,5 +1,5 @@
 from ..knowledge_center.setup import get_vector_store, read_txt
-from ..logger import setup_logger
+from apps.core.logger import setup_logger
 from langchain_chroma import Chroma
 from typing import Optional
 from uuid import uuid4
