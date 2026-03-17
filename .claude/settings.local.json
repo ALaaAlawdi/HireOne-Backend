@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wc -l /e/ai_projects/hire1/authapi/authapp/*.py)",
+      "Bash(grep -n \"^\\\\s\\\\{16,\\\\}\" /e/ai_projects/hire1/authapi/authapp/views.py)",
+      "Bash(python manage.py check)",
+      "Bash(xargs wc:*)",
+      "Bash(ls /e/ai_projects/hire1/authapi/authapp/migrations/*.py)",
+      "Bash(for app:*)",
+      "Bash(do)",
+      "Bash(touch /e/ai_projects/hire1/authapi/apps/$app/migrations/__init__.py)",
+      "Bash(done)",
+      "Bash(mkdir -p \"/e/ai_projects/hire1/authapi/apps/$app/migrations\")",
+      "Bash(grep -l \"from apps\\\\.\" /e/ai_projects/hire1/authapi/authapp/*.py)"
+    ]
+  }
+}
