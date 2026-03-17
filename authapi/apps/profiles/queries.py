@@ -1,0 +1,138 @@
+from .models import (
+    UserDetails,
+    UserPreferences,
+    UserExperience,
+    UserProjects,
+    UserEducation,
+    UserCertifications,
+)
+from apps.core.helpers import safe_b64encode, format_to_yyyy_mm_dd
+from apps.core.logger import setup_logger
+import json
+from typing import Tuple, Any, Dict
+
+logger = setup_logger(__name__)
+
+
+def get_user_details(user_id: int):
+    try:
+        return (
+            UserDetails.objects.filter(user_id=user_id).first(),
+            UserPreferences.objects.filter(user_id=user_id).first(),
+            UserExperience.objects.filter(user_id=user_id),
+            UserProjects.objects.filter(user_id=user_id),
+            UserEducation.objects.filter(user_id=user_id),
+            UserCertifications.objects.filter(user_id=user_id),
+        )
+    except Exception as e:
+        return f"Error fetching user data: {str(e)}"
+
+
+def get_or_update_userDetails(user: int, extracted_info: Dict[str, Any]) -> None:
+    try:
+        UserDetails.objects.update_or_create(
+            user_id=user,
+            defaults={
+                "first_name": safe_b64encode(extracted_info.get("first_name", "")),
+                "last_name": safe_b64encode(extracted_info.get("last_name", "")),
+                "position": safe_b64encode(extracted_info.get("Job_title", "")),
+                "location": safe_b64encode(extracted_info.get("location", "")),
+                "mobile_number": safe_b64encode(extracted_info.get("telephone", "")),
+                "user_skills": safe_b64encode(
+                    json.dumps(extracted_info.get("Skills", []))
+                ),
+                "country_code": safe_b64encode("+966"),
+                "nationality": safe_b64encode("Saudi"),
+                "english_proficiency": safe_b64encode("Professional"),
+                "arabic_proficiency": safe_b64encode("Native"),
+            },
+        )
+    except Exception:
+        logger.exception("Failed to save UserDetails", extra={"user_id": user})
+
+
+def update_or_create_userExperience(user: int, extracted_info: Dict[str, Any]) -> None:
+    for exp in extracted_info.get("Experience", []):
+        try:
+            UserExperience.objects.update_or_create(
+                user_id=user,
+                title=exp.get("title", ""),
+                company=exp.get("company", ""),
+                description=exp.get("description", ""),
+                start_date=format_to_yyyy_mm_dd(exp.get("start_date")),
+                end_date=format_to_yyyy_mm_dd(exp.get("end_date")),
+            )
+        except Exception:
+            logger.exception(
+                "Failed to upsert UserExperience",
+                extra={"user_id": user, "title": exp.get("title"), "company": exp.get("company")},
+            )
+
+
+def update_or_create_userProjects(user: int, extracted_info: Dict[str, Any]) -> None:
+    for proj in extracted_info.get("Projects", []):
+        try:
+            UserProjects.objects.update_or_create(
+                user_id=user,
+                name=proj.get("name", ""),
+                description=proj.get("description", ""),
+                link=proj.get("link", ""),
+                start_date=format_to_yyyy_mm_dd(proj.get("start_date", "")),
+                end_date=format_to_yyyy_mm_dd(proj.get("end_date", "")),
+            )
+        except Exception:
+            logger.exception(
+                "Failed to upsert UserProjects",
+                extra={"user_id": user, "name": proj.get("name")},
+            )
+
+
+def update_or_create_userEducation(user: int, extracted_info: Dict[str, Any]) -> None:
+    for edu in extracted_info.get("Education", []):
+        try:
+            UserEducation.objects.update_or_create(
+                user_id=user,
+                institute=edu.get("instituteName", ""),
+                major=edu.get("description", ""),
+                start_date=format_to_yyyy_mm_dd(edu.get("startDate", "")),
+                end_date=format_to_yyyy_mm_dd(edu.get("endDate", "")),
+                grade=edu.get("grade", ""),
+            )
+        except Exception:
+            logger.exception(
+                "Failed to upsert UserEducation",
+                extra={"user_id": user, "institute": edu.get("instituteName")},
+            )
+
+
+def update_or_create_userCertifications(user: int, extracted_info: Dict[str, Any]) -> None:
+    for cert in extracted_info.get("Certifications", []):
+        try:
+            UserCertifications.objects.update_or_create(
+                user_id=user,
+                ceritification_name=cert.get("name", ""),
+                certification_link=cert.get("url", ""),
+                description=cert.get("description", ""),
+            )
+        except Exception:
+            logger.exception(
+                "Failed to upsert UserCertifications",
+                extra={"user_id": user, "name": cert.get("name")},
+            )
+
+
+def update_or_create_user_preferences(user: int, preferences: Dict[str, Any]) -> None:
+    """Upsert user preferences."""
+    try:
+        UserPreferences.objects.update_or_create(
+            user_id=user,
+            defaults={
+                "job_locations": preferences.get("job_locations", []),
+                "job_titles": preferences.get("job_titles", []),
+                "headline": preferences.get("headline", ""),
+                "cover_letter": preferences.get("cover_letter", ""),
+                "summary": preferences.get("summary", ""),
+            },
+        )
+    except Exception:
+        logger.exception("Failed to upsert UserPreferences", extra={"user_id": user})
