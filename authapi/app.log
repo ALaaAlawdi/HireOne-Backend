@@ -36280,3 +36280,77 @@ Call log:
 2026-03-17 07:57:00 - authapp.job_search - job_search.py - INFO: [13/25] Scraping: https://sa.linkedin.com/jobs/view/software-engineer-ll-backend-fulfilment-at-hungerstation-%D9%87%D9%86%D9%82%D8%B1%D8%B3%D8%AA%D9%8A%D8%B4%D9%86-4366805175
 2026-03-17 07:57:03 - authapp.job_search - job_search.py - INFO: Scraped: Software Engineer ll - Backend (Fulfilment)
 2026-03-17 07:57:03 - authapp.job_search - job_search.py - DEBUG: Waiting 7.7s before next job...
+2026-03-17 07:57:11 - authapp.job_search - job_search.py - INFO: [14/25] Scraping: https://sa.linkedin.com/jobs/view/pcg-eng-staff-te-at-lenovo-4329060681
+2026-03-17 07:57:13 - authapp.job_search - job_search.py - INFO: Scraped: PCG Eng Staff TE
+2026-03-17 07:57:13 - authapp.job_search - job_search.py - DEBUG: Waiting 5.1s before next job...
+2026-03-17 07:57:18 - authapp.job_search - job_search.py - INFO: [15/25] Scraping: https://sa.linkedin.com/jobs/view/payment-tmsx-developer-at-tat-it-technolgies-4383926529
+2026-03-17 07:57:21 - authapp.job_search - job_search.py - INFO: Scraped: Payment TMSX Developer
+2026-03-17 07:57:21 - authapp.job_search - job_search.py - DEBUG: Waiting 5.4s before next job...
+2026-03-17 07:57:26 - authapp.job_search - job_search.py - INFO: [16/25] Scraping: https://sa.linkedin.com/jobs/view/primavera-unifier-developer-at-consertus-4366191242
+2026-03-17 07:57:30 - authapp.job_search - job_search.py - INFO: Scraped: Primavera Unifier Developer
+2026-03-17 07:57:30 - authapp.job_search - job_search.py - DEBUG: Waiting 7.1s before next job...
+2026-03-17 07:57:37 - authapp.job_search - job_search.py - INFO: [17/25] Scraping: https://sa.linkedin.com/jobs/view/software-engineer-ii-backend-growth-at-hungerstation-%D9%87%D9%86%D9%82%D8%B1%D8%B3%D8%AA%D9%8A%D8%B4%D9%86-4365961156
+2026-03-17 07:57:41 - authapp.job_search - job_search.py - INFO: Scraped: Software Engineer II - Backend (Growth)
+2026-03-17 07:57:41 - authapp.job_search - job_search.py - DEBUG: Waiting 7.6s before next job...
+2026-03-17 07:57:49 - authapp.job_search - job_search.py - INFO: [18/25] Scraping: https://sa.linkedin.com/jobs/view/data-engineer-i-at-mozn-4351322423
+2026-03-17 07:57:51 - authapp.job_search - job_search.py - INFO: Scraped: Data Engineer I
+2026-03-17 07:57:51 - authapp.job_search - job_search.py - DEBUG: Waiting 5.1s before next job...
+2026-03-17 07:57:56 - authapp.job_search - job_search.py - INFO: [19/25] Scraping: https://sa.linkedin.com/jobs/view/performance-analyst-1010-at-team-saudi-4383235719
+2026-03-17 07:58:00 - authapp.job_search - job_search.py - INFO: Scraped: Performance Analyst (1010)
+2026-03-17 07:58:00 - authapp.job_search - job_search.py - DEBUG: Waiting 7.3s before next job...
+2026-03-17 07:58:07 - authapp.job_search - job_search.py - INFO: [20/25] Scraping: https://sa.linkedin.com/jobs/view/test-lead-at-cognizant-4374998821
+2026-03-17 07:58:11 - authapp.job_search - job_search.py - INFO: Scraped: Test Lead
+2026-03-17 07:58:11 - authapp.job_search - job_search.py - DEBUG: Waiting 5.9s before next job...
+2026-03-17 07:58:17 - authapp.job_search - job_search.py - INFO: [21/25] Scraping: https://sa.linkedin.com/jobs/view/research-analyst-at-savills-middle-east-4366114057
+2026-03-17 07:58:22 - authapp.job_search - job_search.py - INFO: Scraped: Research Analyst
+2026-03-17 07:58:22 - authapp.job_search - job_search.py - DEBUG: Waiting 6.9s before next job...
+2026-03-17 07:58:29 - authapp.job_search - job_search.py - INFO: [22/25] Scraping: https://sa.linkedin.com/jobs/view/monitoring-tools-engineer-at-dxc-technology-4324391790
+2026-03-17 07:58:32 - authapp.job_search - job_search.py - INFO: Scraped: Monitoring Tools Engineer
+2026-03-17 07:58:32 - authapp.job_search - job_search.py - DEBUG: Waiting 5.9s before next job...
+2026-03-17 07:58:38 - authapp.job_search - job_search.py - INFO: [23/25] Scraping: https://sa.linkedin.com/jobs/view/system-integration-engineer-at-airbus-defence-and-space-4373776784
+2026-03-17 07:58:42 - authapp.job_search - job_search.py - INFO: Scraped: System Integration Engineer
+2026-03-17 07:58:42 - authapp.job_search - job_search.py - DEBUG: Waiting 7.9s before next job...
+2026-03-17 07:58:50 - authapp.job_search - job_search.py - INFO: [24/25] Scraping: https://sa.linkedin.com/jobs/view/staff-cloud-support-engineer-data-integration-etl-clients-connectivity-at-snowflake-4373818351
+2026-03-17 07:58:53 - authapp.job_search - job_search.py - INFO: Scraped: Staff Cloud Support Engineer - Data Integration & ETL, Clients & Connectivity
+2026-03-17 07:58:53 - authapp.job_search - job_search.py - DEBUG: Waiting 7.6s before next job...
+2026-03-17 07:59:01 - authapp.job_search - job_search.py - INFO: [25/25] Scraping: https://sa.linkedin.com/jobs/view/expert-resident-engineer-at-aptiv-4359427167
+2026-03-17 07:59:01 - authapp.job_search - job_search.py - WARNING: Error scraping https://sa.linkedin.com/jobs/view/expert-resident-engineer-at-aptiv-4359427167: Page.goto: net::ERR_ABORTED at https://sa.linkedin.com/jobs/view/expert-resident-engineer-at-aptiv-4359427167
+Call log:
+  - navigating to "https://sa.linkedin.com/jobs/view/expert-resident-engineer-at-aptiv-4359427167", waiting until "domcontentloaded"
+
+2026-03-17 07:59:01 - authapp.job_search - job_search.py - WARNING: Failed to scrape job: Page.goto: net::ERR_ABORTED at https://sa.linkedin.com/jobs/view/expert-resident-engineer-at-aptiv-4359427167
+Call log:
+  - navigating to "https://sa.linkedin.com/jobs/view/expert-resident-engineer-at-aptiv-4359427167", waiting until "domcontentloaded"
+
+2026-03-17 07:59:01 - authapp.job_search - job_search.py - INFO: Scraping complete — 24 jobs scraped successfully.
+2026-03-17 07:59:01 - authapp.utils - utils.py - INFO: Result for Data Scientist - Riyadh, Saudi Arabia - Easy Apply: True
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/data-scientist-at-intellisense-io-4385601116
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/senior-data-scientist-riyadh-at-mozn-4299277452
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/splunk-consulting-engineer-at-flint-international-4384032273
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/applications-engineer-saudi-arabia-at-qsc-4383920712
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/flight-data-analysis-officer-at-riyadh-air-%D8%B7%D9%8A%D8%B1%D8%A7%D9%86-%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6-4382282827
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/software-engineer-ll-backend-new-verticals-at-hungerstation-%D9%87%D9%86%D9%82%D8%B1%D8%B3%D8%AA%D9%8A%D8%B4%D9%86-4365995852
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - ERROR: save_jobs_from_response: failed to save job https://sa.linkedin.com/jobs/view/%D9%85%D9%87%D9%86%D8%AF%D8%B3-%D8%B0%D9%83%D8%A7%D8%A1-%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A-at-%D8%B4%D8%B1%D9%83%D8%A9-%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2-%D8%A7%D9%84%D8%B2%D9%8A%D8%AF-%D9%84%D9%84%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%87%D9%86%D9%8A%D8%A9-abdulaziz-alzaid-professional-consulting-company-4383640868: value too long for type character varying(255)
+
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/junior-social-media-insights-reporting-coordinator-at-ethos-interactive-4386539446
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/osi-pi-engineeer-at-larsen-toubro-4359784591
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/analyst-in-riyadh-gender-female-location-riyadh-at-kanz-4386091339
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/osi-pi-engineeer-at-larsen-toubro-4359974071
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/principal-specialist-techops-solution-ii-at-maaden-4372828912
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/software-engineer-ll-backend-fulfilment-at-hungerstation-%D9%87%D9%86%D9%82%D8%B1%D8%B3%D8%AA%D9%8A%D8%B4%D9%86-4366805175
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/pcg-eng-staff-te-at-lenovo-4329060681
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/payment-tmsx-developer-at-tat-it-technolgies-4383926529
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/primavera-unifier-developer-at-consertus-4366191242
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/software-engineer-ii-backend-growth-at-hungerstation-%D9%87%D9%86%D9%82%D8%B1%D8%B3%D8%AA%D9%8A%D8%B4%D9%86-4365961156
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/data-engineer-i-at-mozn-4351322423
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/performance-analyst-1010-at-team-saudi-4383235719
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/test-lead-at-cognizant-4374998821
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/research-analyst-at-savills-middle-east-4366114057
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/monitoring-tools-engineer-at-dxc-technology-4324391790
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/system-integration-engineer-at-airbus-defence-and-space-4373776784
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - WARNING: save_jobs_from_response duplicate job skipped: https://sa.linkedin.com/jobs/view/staff-cloud-support-engineer-data-integration-etl-clients-connectivity-at-snowflake-4373818351
+2026-03-17 07:59:01 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 8, 24 skipped
+2026-03-17 07:59:01 - authapp.utils - utils.py - INFO: Jobs saved for title 'Data Scientist' and location 'Riyadh, Saudi Arabia': 0 jobs saved for user 8, 24 skipped
+2026-03-17 07:59:01 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-03-17 07:59:01 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
