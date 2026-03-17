@@ -3,7 +3,7 @@ from langchain_openai import OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import chromadb
 from langchain_core.documents import Document
-from ..logger import setup_logger
+from apps.core.logger import setup_logger
 from typing import Optional, List
 import os 
 logger = setup_logger(__name__)

@@ -22,6 +22,6 @@ from django.conf import settings
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('authapp.urls')),  # include app-level urls here
-    path('api/admin/', include('authapp.admin_urls', namespace='auth_admin')),  # Admin-specific endpoints
+    path('api/admin/', include('apps.adminpanel.admin_urls', namespace='auth_admin')),  # Admin-specific endpoints
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 

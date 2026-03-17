@@ -1,12 +1,12 @@
 from playwright.sync_api import sync_playwright
-from .logger import setup_logger
+from apps.core.logger import setup_logger
 import random
 from dotenv import load_dotenv
 from playwright.sync_api import sync_playwright, TimeoutError
 from steel import Steel
 from django.conf import settings
 import requests  # ✅ Added missing import
-from .crud.steel_profiles import get_profile_id,  save_profile_id , get_or_create_steel_profile
+from apps.linkedin.queries import get_profile_id, save_profile_id
 from django.contrib.auth.models import User
 
 load_dotenv()
