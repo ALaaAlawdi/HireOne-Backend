@@ -1,10 +1,9 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from .models import UserDetails , UserPreferences
+from apps.profiles.models import UserDetails, UserPreferences
 from .tasks import generate_rag_task
 
-
-from .logger import setup_logger
+from apps.core.logger import setup_logger
 logger = setup_logger(__name__)
 
 

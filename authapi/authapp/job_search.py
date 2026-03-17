@@ -4,7 +4,7 @@ import random
 from datetime import datetime
 from typing import List, Optional, Dict, Any
 from urllib.parse import urlencode
-from .logger import setup_logger
+from apps.core.logger import setup_logger
 from linkedin.linkedin_scraper import BrowserManager, JobSearchScraper, JobScraper, ConsoleCallback
 from linkedin.linkedin_scraper.core.exceptions import RateLimitError
 

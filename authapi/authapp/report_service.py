@@ -1,4 +1,4 @@
-from .models import UserJobs , JobStatus
+from apps.jobs.models import UserJobs, JobStatus
 from django.core.mail import EmailMessage
 
 import random

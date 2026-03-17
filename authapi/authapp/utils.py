@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from rest_framework.response import Response
 from rest_framework import status as http_status
-from .llms import openai_chat
+from apps.core.llms import openai_chat
 from pathlib import Path
 import threading
 import asyncio
@@ -21,8 +21,8 @@ load_dotenv()
 
 import pdfplumber
 from django.conf import settings
-from .models import (
-    User,
+from django.contrib.auth.models import User
+from apps.profiles.models import (
     UserDetails,
     UserExperience,
     UserProjects,
@@ -37,7 +37,7 @@ from .prompts import (
     build_prompt_user_preferences,
     build_prompt_code_message,
 )
-from .crud.user import (
+from apps.profiles.queries import (
     get_user_details,
     get_or_update_userDetails,
     update_or_create_userExperience,
@@ -46,8 +46,8 @@ from .crud.user import (
     update_or_create_userCertifications,
     update_or_create_user_preferences,
 )
-from .crud.jobs import save_jobs_from_response, get_jobs_tiltes
-from .logger import setup_logger
+from apps.jobs.queries import save_jobs_from_response, get_jobs_tiltes
+from apps.core.logger import setup_logger
 from .knowledge_center.rag import KnowledgeCenter
 
 

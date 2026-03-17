@@ -1,8 +1,9 @@
-from .models import UserScraperLogs, UserDetails
+from apps.jobs.models import UserScraperLogs
+from apps.profiles.models import UserDetails
 from django.contrib.auth.models import User
 import requests
 from django.utils import timezone
-from .logger import setup_logger
+from apps.core.logger import setup_logger
 import os
 import dotenv
 

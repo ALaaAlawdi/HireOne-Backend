@@ -1,6 +1,6 @@
 from celery import shared_task
 from django.contrib.auth.models import User
-from .models import UserReports
+from apps.reports.models import UserReports
 from .utils import scrape_and_save_jobs_for_title, generate_user_text_rag
 from django.utils import timezone
 from datetime import timedelta
@@ -12,7 +12,7 @@ from django.core.mail import EmailMultiAlternatives
 import requests
 import os
 import dotenv
-from .logger import setup_logger
+from apps.core.logger import setup_logger
 
 logger = setup_logger(__name__)
 

@@ -8,8 +8,8 @@ import stripe
 import json
 from django.conf import settings
 
-from .stripe_service import StripeService
-from .logger import setup_logger
+from apps.payments.services import StripeService
+from apps.core.logger import setup_logger
 
 logger = setup_logger(__name__)
 stripe.api_key = settings.STRIPE_API_KEY
