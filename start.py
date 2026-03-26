@@ -1,10 +1,20 @@
 """
-start.py  –  Run Django + Celery Worker + Celery Beat in one terminal.
+start.py  –  LOCAL development launcher.
+             Runs Django dev server + Celery Worker + Browser Worker + Beat
+             all in one terminal with colour-coded output.
 
 Usage:
     python start.py
 
 Press Ctrl+C to stop all processes.
+
+────────────────────────────────────────
+PRODUCTION → use PM2 instead:
+    pm2 start ecosystem.config.js
+    pm2 save          # persist across reboots
+    pm2 startup       # auto-start on server boot
+    pm2 logs          # tail all logs
+────────────────────────────────────────
 """
 import subprocess
 import sys
@@ -104,9 +114,10 @@ if __name__ == "__main__":
     signal.signal(signal.SIGINT, shutdown)
     signal.signal(signal.SIGTERM, shutdown)
 
-    print(f"\n{BOLD}{'=' * 50}")
-    print(f"  HireOne Development Environment")
-    print(f"{'=' * 50}{RESET}\n")
+    print(f"\n{BOLD}{'=' * 54}")
+    print(f"  HireOne  ·  LOCAL Development Environment")
+    print(f"  (for production: pm2 start ecosystem.config.js)")
+    print(f"{'=' * 54}{RESET}\n")
 
     for service in SERVICES:
         print(f"{service['color']}{BOLD}Starting {service['name'].strip()}...{RESET}")

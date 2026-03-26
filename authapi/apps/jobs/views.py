@@ -443,7 +443,7 @@ class RunScraperView(APIView):
     def post(self, request):
 
         flask_url = os.getenv("EASY_APPLY_FLASK_URL")
-
+        
         if not flask_url:
             return build_response(
                 message="Flask Url not found",
