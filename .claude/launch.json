@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "Django Dev Server",
+      "runtimeExecutable": "E:/ai_projects/hire1/venv/Scripts/python.exe",
+      "runtimeArgs": ["authapi/manage.py", "runserver"],
+      "port": 8000
+    },
+    {
+      "name": "Celery Worker",
+      "runtimeExecutable": "E:/ai_projects/hire1/venv/Scripts/python.exe",
+      "runtimeArgs": ["-c", "import os; os.chdir('authapi'); os.system('E:/ai_projects/hire1/venv/Scripts/celery.exe -A authapi worker -l info --pool=solo')"],
+      "port": null
+    },
+    {
+      "name": "Celery Beat",
+      "runtimeExecutable": "E:/ai_projects/hire1/venv/Scripts/python.exe",
+      "runtimeArgs": ["-c", "import os; os.chdir('authapi'); os.system('E:/ai_projects/hire1/venv/Scripts/celery.exe -A authapi beat --loglevel=info')"],
+      "port": null,
+      "autoPort": true
+    },
+    {
+      "name": "PostgreSQL (Docker)",
+      "runtimeExecutable": "docker",
+      "runtimeArgs": ["compose", "-f", "authapi/docker-compose.yml", "up", "-d"],
+      "port": 5432
+    }
+  ]
+}
