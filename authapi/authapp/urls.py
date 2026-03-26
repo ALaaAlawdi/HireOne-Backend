@@ -20,6 +20,8 @@ urlpatterns = [
      path("google/gmail/authorize/", GoogleEmailAccessView.as_view(), name="gmail-authorize"),
     path("google/gmail/callback/", GoogleEmailAccessView.as_view(), name="gmail-callback"),
     path("signup/", UserSignupView.as_view(), name="signup"),
+    path("verify-email/", VerifyEmailView.as_view(), name="verify-email"),
+    path("resend-verification/", ResendVerificationView.as_view(), name="resend-verification"),
     path("login/", UserLoginView.as_view(), name="login"),
     path("email/", GetUserEmailView.as_view(), name="email"),
     path("change_password/", ChangePasswordView.as_view(), name="change_password"),
@@ -68,6 +70,8 @@ urlpatterns = [
         name="user-generate-report",
     ),
     path("run-scraper/", RunScraperView.as_view(), name="run-scraper"),
+    path("smooth-apply/", RunExternalScraperView.as_view(), name="smooth-apply"),
+    path("smooth-apply/prompt/", SmoothApplyPromptView.as_view(), name="smooth-apply-prompt"),
     path("get-scraper-logs/", UserScraperLogsView.as_view(), name="scraper-logs"),
     path(
         "reference/generate/",
