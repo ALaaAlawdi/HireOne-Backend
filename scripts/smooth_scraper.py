@@ -66,15 +66,16 @@ def get_config() -> dict:
     domain = settings.DOMAIN_NAME
     timestamp = int(time.time())
 
-    smooth_email = os.environ.get("SMOOTH_EMAIL") or f"smooth_{timestamp}@{domain}"
-    smooth_password = os.environ.get("SMOOTH_EMAIL_PASSWORD") or _random_password()
+    # Email and password are always auto-generated — never read from .env
+    smooth_email = f"smooth_{timestamp}@{domain}"
+    smooth_password = _random_password()
 
     return {
         "smooth_email": smooth_email,
         "smooth_password": smooth_password,
         "imap_host": settings.IMAP_HOST,
         "imap_port": settings.IMAP_PORT,
-        "imap_password": settings.EMAIL_HOST_PASSWORD,
+        "imap_password": smooth_password,
         "org_name": os.environ.get("ORG_NAME", "HireOne"),
         "headless": os.environ.get("HEADLESS", "false").lower() == "true",
     }
