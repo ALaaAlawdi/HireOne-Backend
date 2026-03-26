@@ -12,166 +12,265 @@ HireOne is a Django-based job application automation platform with LinkedIn inte
 - Email notifications and reporting
 - RESTful API endpoints
 
+---
+
 ## Project Structure
 
 ```
-authapi/
-  ├── authapi/         # Django project settings, celery, wsgi/asgi
-  ├── authapp/         # Main app: models, views, utils, migrations
-  ├── media/           # Uploaded files (resumes, etc.)
-  ├── resumes/         # Resume storage
-  ├── user_x/          # Per-user folders
-  ├── db.sqlite3       # Default SQLite DB (for dev)
-  ├── manage.py        # Django management script
-  ├── requirements.txt # Python dependencies
-  ├── email.html       # Email templates
-  └── app.log          # Log files
-.env                   # Environment variables
-README.MD              # This file
+hire1/
+├── authapi/                  # Django project root
+│   ├── authapi/              # Settings, celery, wsgi/asgi
+│   ├── authapp/              # Main app: models, views, tasks, utils
+│   ├── apps/                 # Sub-apps (jobs, profiles, linkedin, ...)
+│   ├── manage.py
+│   ├── requirements.txt
+│   └── docker-compose.yml    # PostgreSQL container
+├── linkedin/                 # Playwright LinkedIn scraper library
+├── ecosystem.config.js       # PM2 process config (production)
+└── README.MD
 ```
+
+---
 
 ## Prerequisites
 
 - Python 3.10+
 - Docker (for PostgreSQL)
-- Node.js (if using frontend)
-- [Playwright](https://playwright.dev/python/) (for LinkedIn automation)
-- OpenAI API key (for AI features)
+- Redis (installed on the server/host)
+- Node.js + PM2 (`npm install -g pm2`) — production only
+- Playwright (`playwright install chromium`)
+- OpenAI API key
 
-## Setup
+---
 
-1. **Clone the repository**
-   ```sh
-   git clone <your-repo-url>
-   cd hire1
-   ```
+## Environment Variables
 
-2. **Install Python dependencies**
-   ```sh
-   pip install -r authapi/requirements.txt
-   ```
+Create a `.env` file in the project root (next to `manage.py`) with:
 
-3. **Configure environment variables**
-   - Copy `.env.example` to `.env` and fill in required values (DB, OpenAI, Google OAuth, email, etc.)
+```env
+# Django
+DJANGO_SETTINGS_MODULE=authapi.settings.production
+SECRET_KEY=your-secret-key
 
-4. **Run PostgreSQL with Docker**
-   ```sh
-   docker run -d --name my_postgres \
-     -e POSTGRES_USER=postgres \
-     -e POSTGRES_PASSWORD=postgres \
-     -e POSTGRES_DB=postgres \
-     -p 5432:5432 postgres
-   ```
+# Database (PostgreSQL)
+DATABASE_NAME=hireone
+DATABASE_USER=hireone
+DATABASE_PASSWORD=yourpassword
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
 
-5. **Apply migrations**
-   ```sh
-   cd authapi
-   python manage.py migrate
-   ```
+# Redis / Celery
+CELERY_BROKER_URL=redis://localhost:6379/0
+CELERY_RESULT_BACKEND=redis://localhost:6379/0
 
-6. **Create superuser (optional)**
-   ```sh
-   python manage.py createsuperuser
-   ```
+# OpenAI
+OPENAI_API_KEY=sk-...
 
-## Running the Application
+# Email
+EMAIL_HOST=smtp.example.com
+EMAIL_HOST_USER=noreply@example.com
+EMAIL_HOST_PASSWORD=yourpassword
+```
 
-### Django Server
+---
 
-```sh
+## Setup (first time)
+
+```bash
+# 1. Install dependencies
+pip install -r authapi/requirements.txt
+
+# 2. Install Playwright browser
+playwright install chromium
+
+# 3. Start PostgreSQL via Docker
 cd authapi
+docker compose up -d
+
+# 4. Apply migrations
+cd authapi
+python manage.py migrate --settings=authapi.settings.production
+
+# 5. Create admin user (optional)
+python manage.py createsuperuser --settings=authapi.settings.production
+```
+
+---
+
+## Running — Local Development
+
+All commands run from the `authapi/` directory.
+
+### Django dev server
+
+```bash
+# Local settings (SQLite, DEBUG=True)
+python manage.py runserver --settings=authapi.settings.local
+
+# Or export once and drop the flag
+export DJANGO_SETTINGS_MODULE=authapi.settings.local
 python manage.py runserver
 ```
 
-### Celery Worker & Beat
+### Celery worker (local)
 
-
-```sh
-celery -A authapi beat --loglevel=info
+```bash
+export DJANGO_SETTINGS_MODULE=authapi.settings.local
 celery -A authapi worker --loglevel=info --pool=solo
 ```
 
+### Celery beat (local)
 
-### Database Access
+```bash
+export DJANGO_SETTINGS_MODULE=authapi.settings.local
+celery -A authapi beat --loglevel=info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+```
 
-- Connect to PostgreSQL:
-  ```sh
-  psql -h localhost -U postgres -d postgres
-  ```
+---
 
-- Or via Docker:
-  ```sh
-  docker exec -it my_postgres psql -U postgres -d postgres
-  ```
+## Running — Production (manual PM2 commands)
+
+Use these when you want to start each service individually instead of all at once.
+All commands run from the project root (`hire1/`).
+
+```bash
+# Set production settings once
+export DJANGO_SETTINGS_MODULE=authapi.settings.production
+```
+
+### 1. Django server
+
+```bash
+pm2 start python \
+  --name hireone-django \
+  --cwd ./authapi \
+  -- manage.py runserver 0.0.0.0:8000
+```
+
+### 2. Celery default worker
+
+Handles lightweight tasks: reports, RAG, scheduling.
+
+```bash
+pm2 start celery \
+  --name hireone-worker \
+  --cwd ./authapi \
+  -- -A authapi worker --loglevel=info --pool=solo -Q celery --concurrency=2
+```
+
+### 3. Celery browser worker
+
+Handles LinkedIn browser automation — concurrency=1 keeps only one browser open at a time.
+
+```bash
+pm2 start celery \
+  --name hireone-browser \
+  --cwd ./authapi \
+  -- -A authapi worker --loglevel=info --pool=solo -Q browser --concurrency=1
+```
+
+### 4. Celery beat (scheduler)
+
+```bash
+pm2 start celery \
+  --name hireone-beat \
+  --cwd ./authapi \
+  -- -A authapi beat --loglevel=info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+```
+
+---
+
+## Running — Production with PM2 (recommended)
+
+PM2 keeps all processes alive and restarts them on crash or server reboot.
+
+```bash
+# Start all services defined in ecosystem.config.js
+pm2 start ecosystem.config.js
+
+# Check status
+pm2 status
+
+# Stream logs (all processes)
+pm2 logs
+
+# Stream logs for one process
+pm2 logs hireone-django
+pm2 logs hireone-worker
+pm2 logs hireone-browser
+pm2 logs hireone-beat
+
+# Restart all
+pm2 restart ecosystem.config.js
+
+# Stop all
+pm2 stop ecosystem.config.js
+
+# Save process list (survives server reboot)
+pm2 save
+
+# Enable auto-start on server boot (run once)
+pm2 startup
+```
+
+---
+
+## Database
+
+### Start / stop PostgreSQL container
+
+```bash
+cd authapi
+
+docker compose up -d        # start
+docker compose down         # stop (data is kept)
+docker compose down -v      # stop + DELETE all data
+```
+
+### Connect to the database
+
+```bash
+# Via Docker
+docker exec -it hireone-postgres psql -U hireone -d hireone
+
+# Via psql on host
+psql -h localhost -U hireone -d hireone
+```
+
+### Run migrations
+
+```bash
+cd authapi
+python manage.py migrate --settings=authapi.settings.production
+```
+
+---
 
 ## API Endpoints
 
-See [authapi/authapp/urls.py](authapi/authapp/urls.py) for a full list. Common endpoints:
+| Method | URL | Description |
+|--------|-----|-------------|
+| POST | `/api/auth/signup/` | Register |
+| POST | `/api/login/` | Login |
+| POST | `/api/google/signin/` | Google OAuth |
+| GET/POST | `/api/accounts/` | LinkedIn credentials |
+| POST | `/api/resume/` | Upload resume |
+| POST | `/api/preferences/update/` | Update preferences |
+| GET | `/api/jobs/easyapply/` | Easy apply jobs |
+| GET | `/api/jobs/noteasyapply/` | Non-easy apply jobs |
+| GET | `/api/report/` | Generate report |
 
-- `/api/auth/signup/` – User registration
-- `/api/login/` – User login
-- `/api/google/signin/` – Google OAuth
-- `/api/accounts/` – LinkedIn credentials
-- `/api/resume/` – Resume upload
-- `/api/preferences/update/` – Update user preferences
-- `/api/jobs/easyapply/` – Easy apply jobs
-- `/api/jobs/noteasyapply/` – Non-easy apply jobs
-- `/api/report/` – Generate user report
-
-
-## Frontend
-
-- Preferences form: [http://127.0.0.1:8000/api/preferences/get-form/](http://127.0.0.1:8000/api/preferences/get-form/)
+---
 
 ## Testing
 
-- Run Django tests:
-  ```sh
-  python manage.py test
-  ```
+```bash
+cd authapi
+python manage.py test --settings=authapi.settings.local
+```
 
-## License
-
-MIT (or specify your license)
+---
 
 ## Contact
 
-For support, email: noreply@cleverwayai.com
-
----
-
-*See [authapi/authapp/utils.py](authapi/authapp/utils.py) and [authapi/authapp/views.py](authapi/authapp/views.py) for implementation details.*
-
----
-
-## 5. Run the Project
-
-### 🔹 Local Development (Recommended)
-
-#### Using `--settings` parameter
-```bash
-python manage.py runserver --settings=authapi.settings.local
-
-Mac/Linux
-
-```bash
-export DJANGO_SETTINGS_MODULE=authapi.settings.local
-
-Windows PowerShell
-
-$env:DJANGO_SETTINGS_MODULE="authapi.settings.local"
-
-Production
-Set the environment variable
-
-export DJANGO_SETTINGS_MODULE=authapi.settings.production
-
-export DJANGO_SETTINGS_MODULE=authapi.settings.local
-celery -A authapi worker -l info
-
-export DJANGO_SETTINGS_MODULE=authapi.settings.production
-celery -A authapi worker -l info -c 4  # Use more concurrency (-c 4) in production
-
-Create database
-
-docker rm -f hireingoneai-db; docker volume rm hireone_pgdata; docker run -d --name hireingoneai-db -v hireone_pgdata:/var/lib/postgresql/data -e POSTGRES_DB= -e POSTGRES_USER= -e POSTGRES_PASSWORD= -p 5432:5432 postgres:15
+For support: noreply@cleverwayai.com
