@@ -22,6 +22,9 @@ from django.db.models import Case, When, Value, IntegerField
 from django.db.models import Sum
 from django.utils.timezone import now
 
+from django.core.mail import send_mail
+from django.conf import settings as django_settings
+from .models import EmailVerification
 from .utils import (
     build_response,
     generate_reference,
@@ -395,19 +398,36 @@ class UserSignupView(APIView):
             user = User.objects.create_user(
                 username=username, email=email, password=password
             )
-            if user.first_name:
+            if first_name:
                 user.first_name = first_name
-            if user.last_name:
+            if last_name:
                 user.last_name = last_name
+            user.is_active = False
             user.save()
 
-            token, _ = Token.objects.get_or_create(user=user)
+            verification = EmailVerification.objects.create(user=user)
+
+            verify_url = f"{django_settings.FRONTEND_URL}/verify-email?token={verification.token}"
+            send_mail(
+                subject="Verify your email - HireOne",
+                message=f"Hi {user.username},\n\nPlease verify your email by clicking this link:\n{verify_url}\n\nThis link expires in 24 hours.\n\nThanks,\nHireOne Team",
+                from_email=django_settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[email],
+                html_message=f"""
+                <h2>Welcome to HireOne!</h2>
+                <p>Hi {user.username},</p>
+                <p>Please verify your email by clicking the button below:</p>
+                <p><a href="{verify_url}" style="background-color:#4CAF50;color:white;padding:12px 24px;text-decoration:none;border-radius:4px;display:inline-block;">Verify Email</a></p>
+                <p>Or copy this link: {verify_url}</p>
+                <p>This link expires in 24 hours.</p>
+                <br><p>Thanks,<br>HireOne Team</p>
+                """,
+            )
 
             return build_response(
-                message="Signup successful",
+                message="Signup successful. Please check your email to verify your account.",
                 status=True,
                 status_code=201,
-                response={"token": token.key},
                 http_status_code=status.HTTP_201_CREATED,
             )
 
@@ -421,20 +441,121 @@ class UserSignupView(APIView):
             )
 
 
+class VerifyEmailView(APIView):
+    def get(self, request):
+        token = request.query_params.get("token")
+        if not token:
+            return build_response(
+                message="Missing verification token",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            verification = EmailVerification.objects.get(token=token)
+        except EmailVerification.DoesNotExist:
+            return build_response(
+                message="Invalid verification token",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if verification.is_expired:
+            return build_response(
+                message="Verification link has expired. Please request a new one.",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = verification.user
+        user.is_active = True
+        user.save()
+
+        auth_token, _ = Token.objects.get_or_create(user=user)
+
+        verification.delete()
+
+        return build_response(
+            message="Email verified successfully",
+            status=True,
+            status_code=200,
+            response={"token": auth_token.key},
+            http_status_code=status.HTTP_200_OK,
+        )
+
+
+class ResendVerificationView(APIView):
+    def post(self, request):
+        email = request.data.get("email")
+        if not email:
+            return build_response(
+                message="Missing email",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = User.objects.filter(email=email, is_active=False).first()
+        if not user:
+            return build_response(
+                message="No pending verification for this email",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        EmailVerification.objects.filter(user=user).delete()
+        verification = EmailVerification.objects.create(user=user)
+
+        verify_url = f"{django_settings.FRONTEND_URL}/verify-email?token={verification.token}"
+        send_mail(
+            subject="Verify your email - HireOne",
+            message=f"Hi {user.username},\n\nPlease verify your email by clicking this link:\n{verify_url}\n\nThis link expires in 24 hours.\n\nThanks,\nHireOne Team",
+            from_email=django_settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[email],
+            html_message=f"""
+            <h2>Welcome to HireOne!</h2>
+            <p>Hi {user.username},</p>
+            <p>Please verify your email by clicking the button below:</p>
+            <p><a href="{verify_url}" style="background-color:#4CAF50;color:white;padding:12px 24px;text-decoration:none;border-radius:4px;display:inline-block;">Verify Email</a></p>
+            <p>Or copy this link: {verify_url}</p>
+            <p>This link expires in 24 hours.</p>
+            <br><p>Thanks,<br>HireOne Team</p>
+            """,
+        )
+
+        return build_response(
+            message="Verification email resent. Please check your inbox.",
+            status=True,
+            status_code=200,
+            http_status_code=status.HTTP_200_OK,
+        )
+
+
 class UserLoginView(APIView):
     
     def post(self, request):
         email = request.data.get("email")
         password = request.data.get("password")
 
-        try:
-            user = User.objects.filter(email=email).first()
-        except User.DoesNotExist:
+        user = User.objects.filter(email=email).first()
+        if not user:
             return build_response(
                 message="Invalid email",
                 status=False,
                 status_code=404,
                 http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        if not user.is_active:
+            return build_response(
+                message="Please verify your email before logging in.",
+                status=False,
+                status_code=403,
+                http_status_code=status.HTTP_403_FORBIDDEN,
             )
 
         user = authenticate(username=user.username, password=password)
@@ -2123,7 +2244,7 @@ class RunScraperView(APIView):
                         log_entry.number_of_retries = attempts
                         log_entry.save()
                         logger.info(f"✅ Finished job with no errors")
-                        return
+                        return 200
 
                 elif data:
                     status = data["status"]
@@ -2229,6 +2350,160 @@ class RunScraperView(APIView):
                 status_code=status_code,
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+
+class RunExternalScraperView(RunScraperView):
+    """Triggers the external apply Flask service for non-easy-apply jobs."""
+
+    def post(self, request):
+        flask_url = os.getenv("EXTERNAL_APPLY_FLASK_URL")
+
+        if not flask_url:
+            return build_response(
+                message="External Apply Flask Url not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        attempts = 1
+        user_id = request.data.get("user_id")
+        payload = {"user_id": user_id}
+
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        if not UserDetails.objects.filter(user_id=user).exists():
+            return build_response(
+                message="UserDetails not found. Please complete your details.",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        log_entry = UserScraperLogs.objects.create(
+            user=user,
+            scraper_logs=[],
+            number_of_retries=0,
+        )
+
+        status_code = self.runScraper(flask_url, payload, attempts, log_entry, user)
+
+        if status_code == 200:
+            return build_response(
+                message="External apply triggered successfully",
+                status=True,
+                status_code=status_code,
+                http_status_code=status.HTTP_200_OK,
+            )
+        else:
+            return build_response(
+                message="External apply error occurred",
+                status=False,
+                status_code=status_code,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+class SmoothApplyPromptView(APIView):
+    """Returns the built prompt for a user without calling OpenAI."""
+
+    def post(self, request):
+        user_id = request.data.get("user_id")
+
+        if not user_id:
+            return build_response(
+                message="user_id is required",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            user = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return build_response(
+                message="User not found",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            common_questions, created = UserCommonQuestions.objects.get_or_create(user_id=user_id)
+        except Exception:
+            return build_response(
+                message="Failed to retrieve common questions",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Retrieve or generate RAG
+        userRagfiles = UserFilesRag.objects.filter(user_id=user_id).last()
+
+        if not userRagfiles:
+            try:
+                logger.info(f"Generate RAG for User: {user_id}")
+                s, message = generate_user_text_rag(user_id)
+                if s:
+                    userRagfiles = UserFilesRag.objects.filter(user_id=user_id).last()
+            except Exception as e:
+                logger.error(f"[RAG] Error for user {user_id}: {str(e)}")
+
+        rag_text = ""
+        if userRagfiles:
+            try:
+                kc = KnowledgeCenter(collection_name=str(userRagfiles.file_name))
+                docs_rag = async_to_sync(kc.get_answer)(
+                    query="user profile and experience",
+                    similarity_ratio=5,
+                    file_path=userRagfiles.file_path,
+                )
+                rag_text = "\n\n".join([doc["text"] for doc in docs_rag])
+            except Exception as e:
+                logger.error(f"[RAG] Failed to retrieve RAG docs for user {user_id}: {str(e)}")
+
+        ai_prediction = getattr(common_questions, "answer_mode", None)
+        if not ai_prediction:
+            ai_prediction = "ai"
+
+        common_q = getPromptAnswerFromCV(common_questions=common_questions)
+
+        if ai_prediction == "ai":
+            user_cv_text = getAIPredictionPrompt()
+        else:
+            user_cv_text = common_q
+
+        if not user_cv_text:
+            return build_response(
+                message="User CV not found or empty",
+                status=False,
+                status_code=404,
+                http_status_code=status.HTTP_404_NOT_FOUND,
+            )
+
+        prompt = (
+            f"{user_cv_text}\n\n"
+            "Remember answer the Question based on the User CV's\n"
+            f"\n\nContext : {rag_text}\n"
+            "Answer in JSON format with the key 'answer'.\n"
+            'Output as:  {"answer": { "string" }}'
+        )
+
+        return build_response(
+            message="Prompt generated successfully",
+            status=True,
+            status_code=200,
+            response={"prompt": prompt},
+            http_status_code=status.HTTP_200_OK,
+        )
+
 
 class UserScraperLogsView(APIView):
     def get(self, request):
