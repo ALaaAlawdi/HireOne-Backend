@@ -9,7 +9,7 @@ from threading import Thread
 from django.conf import settings
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from .scraper_jobs import apply_for_user_jobs
+from .scraper_jobs import apply_for_user_jobs, apply_external_jobs
 from .email_helpers import fetch_last_five_emails
 from redis import Redis
 from django.core.mail import EmailMessage
@@ -187,6 +187,53 @@ def run_single_scraper():
     finally:
         task_lock.release()
         print("✅ Global task lock released. Task complete.")
+
+
+def safe_apply_external_jobs(user):
+    """Apply external jobs for a user with Redis locking."""
+    user_lock = redis_client.lock(f"external-user-lock:{user.pk}", timeout=300)
+
+    if not user_lock.acquire(blocking=False):
+        logger.info(f"Skipping user {user.username} -- external apply already in progress.")
+        return
+
+    try:
+        logger.info(f"Lock acquired for external apply", extra={"user_id": user.id})
+        apply_external_jobs(user)
+    finally:
+        user_lock.release()
+        logger.info(f"Lock released for external apply", extra={"user_id": user.id})
+
+
+@shared_task
+def run_external_scraper():
+    """Run external apply scraper for users with global and per-user locking."""
+    task_lock = redis_client.lock("global-external-scraper-task-lock", timeout=600)
+
+    if not task_lock.acquire(blocking=False):
+        logger.info("Another run_external_scraper task is already running. Aborting.")
+        return
+
+    logger.info("run_external_scraper started and acquired global lock.")
+
+    try:
+        users = list(User.objects.order_by("?")[:11])
+        logger.info(f"External scraper users: {[u.username for u in users]}")
+
+        max_threads = 10
+        with ThreadPoolExecutor(max_workers=max_threads) as executor:
+            futures = {executor.submit(safe_apply_external_jobs, user): user for user in users}
+
+            for future in as_completed(futures):
+                user = futures[future]
+                try:
+                    future.result()
+                except Exception as e:
+                    logger.error(f"Failed external apply for user {user.pk}: {e}")
+
+    finally:
+        task_lock.release()
+        logger.info("External scraper global lock released.")
 
 
 @shared_task
