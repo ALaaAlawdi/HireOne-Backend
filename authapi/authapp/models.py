@@ -1,5 +1,7 @@
+import uuid
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils import timezone
 from enum import Enum
 
 
@@ -158,7 +160,8 @@ class UserReports(models.Model):
     is_pending = models.BooleanField(default=True)
 
 class UserScraperLogs(models.Model):
-    user_linkedin_account = models.ForeignKey(UserLinkedInAccountCredentials, on_delete=models.CASCADE)
+    user_linkedin_account = models.ForeignKey(UserLinkedInAccountCredentials, on_delete=models.CASCADE, null=True, blank=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     scraper_logs = models.JSONField(null=True, blank=True, default=None)
     number_of_retries = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
@@ -387,5 +390,23 @@ class AdminAuditLog(models.Model):
 
     def __str__(self):
         return f"{self.admin_user} - {self.action} ({self.created_at})"
-    
+
+
+class EmailVerification(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="email_verification")
+    token = models.UUIDField(default=uuid.uuid4, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+
+    def save(self, *args, **kwargs):
+        if not self.expires_at:
+            self.expires_at = timezone.now() + timezone.timedelta(hours=24)
+        super().save(*args, **kwargs)
+
+    @property
+    def is_expired(self):
+        return timezone.now() > self.expires_at
+
+    def __str__(self):
+        return f"EmailVerification for {self.user.email}"
 
