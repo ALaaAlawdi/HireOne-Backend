@@ -1,11 +1,13 @@
 version: '3.8'
 
 # ── HireOne — Infrastructure Services ──────────────────────────
-# Runs PostgreSQL only. Redis runs natively on the host server.
+# Runs PostgreSQL + Redis. The Django/Celery apps run on the host
+# via PM2 (see ecosystem.config.js) and connect to these containers.
 #
 # Usage:
 #   docker compose up -d          # start in background
 #   docker compose down           # stop (keeps data volumes)
+
 #   docker compose down -v        # stop + wipe all data
 
 services:
@@ -24,10 +26,26 @@ services:
     volumes:
       - hireone_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_NAME} -d ${DATABASE_NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER} -d ${DATABASE_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis ──────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: hireone-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - hireone_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
 
 volumes:
   hireone_pgdata:
+  hireone_redis_data:
