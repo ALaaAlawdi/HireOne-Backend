@@ -244,7 +244,10 @@ CELERY_BEAT_SCHEDULE = {
        "schedule": crontab(minute=0, hour="*/2"),
         # "schedule": 60,
     },
-    
+    "run_external_scraper": {
+        "task": "authapp.tasks.run_external_scraper",
+        "schedule": crontab(minute="*/30"),
+    },
 }
 
 
