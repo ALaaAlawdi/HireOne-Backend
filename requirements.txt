@@ -76,7 +76,7 @@ langgraph-checkpoint==3.0.1
 langgraph-prebuilt==1.0.5
 langgraph-sdk==0.2.10
 langsmith==0.3.45
-git+ssh://git@github.com/ALaaAlawdi/HireOne-Backend.git@582c387a2df5381e500c105b4cc0e75a2103d7b4#egg=linkedin_scraper&subdirectory=linkedin
+./linkedin
 lxml==6.0.2
 markdown-it-py==4.0.0
 mdurl==0.1.2
