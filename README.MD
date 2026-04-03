@@ -86,6 +86,7 @@ playwright install chromium
 # 3. Start PostgreSQL via Docker
 cd authapi
 docker compose up -d
+docker run -d --name hireingoneai-postgres -e POSTGRES_DB=hireingoneai -e POSTGRES_USER=hireingoneaiuser -e POSTGRES_PASSWORD=hireingoneaipassword -p 5432:5432 postgres:15
 
 # 4. Apply migrations
 cd authapi
