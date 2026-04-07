@@ -71,10 +71,23 @@ class BrowserManager:
                 )
                 logger.info(f"Chromium launched (headless={self.headless})")
             else:
-                # Connect to Lightpanda via CDP
+                # Connect to Lightpanda via CDP (with retries)
                 cdp_url = os.getenv("LIGHTPANDA_CDP_URL", "http://127.0.0.1:9222")
-                self._browser = await self._playwright.chromium.connect_over_cdp(cdp_url)
-                logger.info(f"Connected to Lightpanda at {cdp_url}")
+                max_retries = int(os.getenv("LIGHTPANDA_CONNECT_RETRIES", "5"))
+                retry_delay = float(os.getenv("LIGHTPANDA_RETRY_DELAY", "3"))
+                last_exc = None
+                for attempt in range(1, max_retries + 1):
+                    try:
+                        self._browser = await self._playwright.chromium.connect_over_cdp(cdp_url)
+                        logger.info(f"Connected to Lightpanda at {cdp_url} (attempt {attempt})")
+                        break
+                    except Exception as exc:
+                        last_exc = exc
+                        if attempt < max_retries:
+                            logger.warning(f"Lightpanda connect attempt {attempt} failed: {exc}. Retrying in {retry_delay}s...")
+                            await asyncio.sleep(retry_delay)
+                else:
+                    raise last_exc
 
             # Create context
             context_options: Dict[str, Any] = {

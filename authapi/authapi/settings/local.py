@@ -17,10 +17,10 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 
-# Celery → run tasks synchronously (instant feedback)
-CELERY_TASK_ALWAYS_EAGER = True
-CELERY_TASK_EAGER_PROPAGATES = True
-CELERY_WORKER_POOL = "solo"  # Windows friendly
+# Celery — tasks must run in proper workers so queue routing (browser queue,
+# concurrency=1) actually takes effect. ALWAYS_EAGER bypasses all routing.
+CELERY_TASK_ALWAYS_EAGER = False
+CELERY_WORKER_POOL = "solo"  # Windows-compatible pool
 
 # Security settings OFF in dev
 SESSION_COOKIE_SECURE = False

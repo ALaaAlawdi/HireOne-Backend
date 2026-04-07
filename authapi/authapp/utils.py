@@ -1,9 +1,7 @@
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from rest_framework.response import Response
 from rest_framework import status as http_status
 from apps.core.llms import openai_chat
 from pathlib import Path
-import threading
 import asyncio
 import os
 import re
@@ -30,7 +28,6 @@ from apps.profiles.models import (
     UserFiles,
     UserFilesRag,
 )
-from .job_search import run_linkedin_scraper
 from .prompts import (
     build_prompt_resume_extraction,
     get_user_cvPrompt,
@@ -289,121 +286,127 @@ def get_user_cv_text(user_id,  system_prompt ):
 
 def scrape_and_save_jobs_for_title(user: User) -> tuple:
     """
-    Scrape and save jobs for a user based on their preferences using thread-safe operations.
-    
-    Args:
-        user: User object
-        
-    Returns:
-        tuple: (success: bool, message: str)
+    Scrape and save jobs for a user based on their preferences.
+
+    Opens ONE browser session and runs all (title × location × easy_apply)
+    searches sequentially inside it.  This avoids the race condition that
+    occurred when multiple threads each opened their own CDP connection to
+    Lightpanda and one thread's browser.close() killed the shared Lightpanda
+    process for all other threads.
     """
+    import random
+    from authapp.job_search import RobustJobSearchScraper, RobustJobScraper
+    from linkedin.linkedin_scraper import BrowserManager
+    from linkedin.linkedin_scraper.core.exceptions import RateLimitError
+
     user_id = user.id
     logger.info(f"Starting job scraping for user {user_id}")
-    
-    # Get user job preferences
+
     jobs_titles, jobs_location, title_exist, location_exist = get_jobs_tiltes(user_id)
-    
-    # Validate required parameters
+
     if not user or not title_exist or not location_exist:
         logger.error(
             f"scrape_and_save_jobs_for_title missing required parameters for user {user_id}"
         )
         return False, "Missing required parameters"
-    
-    try:
-        logger.debug(
-            f"scrape_and_save_jobs_for_title Starting job scraping for user {user_id}"
+
+    tasks = [
+        (title, location, is_easy_apply)
+        for title in jobs_titles
+        for location in jobs_location
+        for is_easy_apply in [True, False]
+    ]
+
+    async def _run_all():
+        user_agent = (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         )
-        
-        # Thread-safe results collection
-        results_lock = threading.Lock()
-        all_results = []
-        errors = []
-        
-        def scrape_single_job(title: str, location: str, is_easy_apply: bool) -> dict:
-            """Worker function to scrape a single job configuration."""
-            try:
-                # Create new event loop for this thread
-                loop = asyncio.new_event_loop()
-                asyncio.set_event_loop(loop)
-                
-                result = loop.run_until_complete(
-                    run_linkedin_scraper(
+        session_file = os.getenv("LINKEDIN_SESSION_FILE")
+        results = []
+
+        async with BrowserManager(headless=True, user_agent=user_agent) as browser:
+            if session_file and os.path.exists(session_file):
+                try:
+                    await browser.load_session(session_file)
+                    logger.info(f"LinkedIn session loaded from {session_file}")
+                except Exception as e:
+                    logger.warning(f"Could not load LinkedIn session: {e}")
+            else:
+                logger.warning(
+                    "No LINKEDIN_SESSION_FILE configured — scraping without authentication. "
+                    "Set LINKEDIN_SESSION_FILE env var pointing to a saved session JSON."
+                )
+
+            search_scraper = RobustJobSearchScraper(browser.page)
+            job_scraper = RobustJobScraper(browser.page)
+
+            for title, location, is_easy_apply in tasks:
+                try:
+                    job_urls = await search_scraper.search_jobs(
                         keywords=title,
                         location=location,
                         time_filter="past_week",
                         limit=25,
                         easy_apply=is_easy_apply,
                     )
-                )
-                
-                loop.close()
-                
-                logger.info(f"Result for {title} - {location} - Easy Apply: {is_easy_apply}")
-                
-                # Save jobs to database (thread-safe)
-                with results_lock:
-                    success, message = save_jobs_from_response(user, result)
-                    if success:
-                        logger.info(
-                            f"Jobs saved for title '{title}' and location '{location}': {message}"
-                        )
-                        return {"success": True, "title": title, "location": location, "message": message}
-                    else:
-                        return {"success": False, "title": title, "location": location, "error": message}
-                        
-            except Exception as e:
-                error_msg = f"Error scraping {title} - {location}: {str(e)}"
-                logger.error(error_msg, extra={"user_id": user_id})
-                with results_lock:
-                    errors.append(error_msg)
-                return {"success": False, "title": title, "location": location, "error": str(e)}
-        
-        # Generate all task combinations
-        tasks = []
-        for title in jobs_titles:
-            for location in jobs_location:
-                for is_easy_apply in [True, False]:
-                    tasks.append((title, location, is_easy_apply))
-        
-        # Use ThreadPoolExecutor for parallel execution
-        max_workers = min(len(tasks), 10)  # Limit concurrent threads
-        
-        with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            # Submit all tasks
-            future_to_task = {
-                executor.submit(scrape_single_job, title, location, is_easy_apply): 
-                (title, location, is_easy_apply)
-                for title, location, is_easy_apply in tasks
-            }
-            
-            # Collect results as they complete
-            for future in as_completed(future_to_task):
-                task_info = future_to_task[future]
-                try:
-                    result = future.result()
-                    with results_lock:
-                        all_results.append(result)
+
+                    if not job_urls:
+                        logger.warning(f"No jobs found for: {title} in {location} (easy_apply={is_easy_apply})")
+                        results.append({"success": True, "title": title, "location": location, "jobs": []})
+                        continue
+
+                    logger.info(f"Found {len(job_urls)} jobs for {title} in {location}")
+
+                    scraped_jobs = []
+                    for i, url in enumerate(job_urls, 1):
+                        try:
+                            job_data = await job_scraper.scrape_detailed(url)
+                            if "error" not in job_data:
+                                scraped_jobs.append(job_data)
+                        except RateLimitError:
+                            logger.error("Rate limit detected — stopping scrape.")
+                            break
+                        except Exception as e:
+                            logger.warning(f"Error scraping job {url}: {e}")
+                        if i < len(job_urls):
+                            await asyncio.sleep(random.uniform(3, 6))
+
+                    success, message = save_jobs_from_response(user, scraped_jobs)
+                    logger.info(f"Jobs saved for '{title}' in '{location}' (easy_apply={is_easy_apply}): {message}")
+                    results.append({"success": success, "title": title, "location": location, "message": message})
+
                 except Exception as e:
-                    error_msg = f"Thread error for {task_info}: {str(e)}"
-                    logger.error(error_msg, extra={"user_id": user_id})
-                    with results_lock:
-                        errors.append(error_msg)
-        
-        # Determine final status
+                    logger.error(f"Error scraping {title} in {location}: {e}", extra={"user_id": user_id})
+                    results.append({"success": False, "title": title, "location": location, "error": str(e)})
+
+                await asyncio.sleep(random.uniform(2, 4))
+
+        return results
+
+    try:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        try:
+            all_results = loop.run_until_complete(_run_all())
+        finally:
+            loop.close()
+
         successful_tasks = sum(1 for r in all_results if r.get("success", False))
         total_tasks = len(tasks)
-        
+
         if successful_tasks == total_tasks:
-            return True, f"Job scraping completed successfully ({successful_tasks}/{total_tasks} tasks)"
+            return True, f"Job scraping completed ({successful_tasks}/{total_tasks} tasks)"
         elif successful_tasks > 0:
+            errors = [r.get("error", "") for r in all_results if not r.get("success")]
             return True, f"Job scraping partially completed ({successful_tasks}/{total_tasks} tasks). Errors: {len(errors)}"
         else:
-            return False, f"Job scraping failed. Errors: {'; '.join(errors[:3])}"
-        
+            errors = [r.get("error", "") for r in all_results if not r.get("success")]
+            return False, f"Job scraping failed. Errors: {'; '.join(str(e) for e in errors[:3])}"
+
     except Exception as e:
         logger.error(
-            f"scrape_and_save_jobs_for_title Error during scraping: {str(e)}", 
+            f"scrape_and_save_jobs_for_title Error during scraping: {str(e)}",
             extra={"user_id": user_id}
         )
         return False, f"Error during scraping: {str(e)}"
