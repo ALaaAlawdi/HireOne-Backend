@@ -30,18 +30,11 @@ Usage:
   python scripts/smooth_scraper.py
 """
 
-# ── Django bootstrap ─────────────────────────────────────────────────────────
 import sys
 import os
+from dotenv import load_dotenv
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "authapi"))
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "authapi.settings.local")
-
-import django
-django.setup()
-
-from django.conf import settings
-# ─────────────────────────────────────────────────────────────────────────────
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 
 import imaplib
 import email as email_lib
@@ -50,9 +43,36 @@ import re
 import secrets
 import string
 import time
+import requests
 
-from authapp.email_helpers import create_email_account
+def create_email_account(email: str , password:str ) -> bool:
+    """
+    Create an email account using cPanel API.
+    """
+    try:
+        payload = {
+            "email": email,
+            "password": password,
+            "domain": os.getenv("DOMAIN_NAME"),
+            "quota": 0  # Set to 0 for unlimited quota
+        }
 
+        headers = {
+            "Authorization": f"cpanel {os.getenv('CPANEL_USERNAME')}:{os.getenv('CPANEL_API_TOKEN')}"
+        }
+        print(os.getenv("CPANEL_URL"))
+        response = requests.post(os.getenv("CPANEL_URL"), json=payload, headers=headers)
+        
+        if response.status_code == 200:
+            print(f"Email account created successfully: {email}")
+            return True
+        else:
+            print(f"Failed to create email account: {response.text}")
+            return False
+    except Exception as e:
+        print(f"Error creating email account: {str(e)}")
+        return False
+ 
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 
@@ -63,18 +83,18 @@ def _random_password(length: int = 16) -> str:
 
 
 def get_config() -> dict:
-    domain = settings.DOMAIN_NAME
+    domain = os.getenv("DOMAIN_NAME")
     timestamp = int(time.time())
 
     # Email and password are always auto-generated — never read from .env
-    smooth_email = f"smooth_{timestamp}@{domain}"
+    smooth_email = f"alaalawdi_{timestamp}@{domain}"
     smooth_password = _random_password()
-
+    
     return {
         "smooth_email": smooth_email,
         "smooth_password": smooth_password,
-        "imap_host": settings.IMAP_HOST,
-        "imap_port": settings.IMAP_PORT,
+        "imap_host": os.getenv("IMAP_HOST"),
+        "imap_port": os.getenv("IMAP_PORT"),
         "imap_password": smooth_password,
         "org_name": os.environ.get("ORG_NAME", "HireOne"),
         "headless": os.environ.get("HEADLESS", "false").lower() == "true",
@@ -117,8 +137,8 @@ def fetch_magic_link(email_addr: str, password: str, timeout: int = 120) -> str:
     Uses the same IMAP_HOST / IMAP_PORT from Django settings, but logs in
     with the newly created account's credentials.
     """
-    imap_host = settings.IMAP_HOST
-    imap_port = settings.IMAP_PORT
+    imap_host = os.getenv("IMAP_HOST")
+    imap_port = os.getenv("IMAP_PORT")
 
     print(f"[3/6] Polling IMAP inbox ({imap_host}) for magic link...")
 
