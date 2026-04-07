@@ -313,7 +313,11 @@ def main():
 
     # Steps 2-6: browser automation
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=config["headless"])
+        if os.environ.get("USE_CHROMIUM", "false").lower() == "true":
+            browser = pw.chromium.launch(headless=config["headless"])
+        else:
+            cdp_url = os.environ.get("LIGHTPANDA_CDP_URL", "http://127.0.0.1:9222")
+            browser = pw.chromium.connect_over_cdp(cdp_url)
         context = browser.new_context(
             permissions=["clipboard-read", "clipboard-write"]
         )
