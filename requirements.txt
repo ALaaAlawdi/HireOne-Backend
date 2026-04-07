@@ -101,6 +101,7 @@ packaging==23.2
 pdfminer.six==20250506
 pdfplumber==0.11.7
 pillow==11.3.0
+lightpanda-py
 playwright==1.54.0
 posthog==5.4.0
 prompt_toolkit==3.0.51
