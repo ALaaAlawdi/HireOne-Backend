@@ -36354,3 +36354,752 @@ Call log:
 2026-03-17 07:59:01 - authapp.utils - utils.py - INFO: Jobs saved for title 'Data Scientist' and location 'Riyadh, Saudi Arabia': 0 jobs saved for user 8, 24 skipped
 2026-03-17 07:59:01 - authapp.tasks - tasks.py - INFO: Lock released for job search
 2026-03-17 07:59:01 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 01:42:43 - authapp.utils - utils.py - INFO: generate_reference File Name : cv_3b3255d5-a969-4487-9394-7955299e7323.pdf File path: C:\HireOne-Backend\media\user_1\cv_3b3255d5-a969-4487-9394-7955299e7323.pdf
+2026-04-05 01:42:43 - authapp.utils - utils.py - INFO: generate_reference successfully writting file
+2026-04-05 01:42:43 - authapp.utils - utils.py - INFO: Step 1: Extracting resume information
+2026-04-05 01:42:43 - authapp.utils - utils.py - INFO: Read File C:\HireOne-Backend\media\user_1\cv_3b3255d5-a969-4487-9394-7955299e7323.pdf 
+2026-04-05 01:42:44 - authapp.utils - utils.py - INFO: Info: Read File 
+2026-04-05 01:42:44 - authapp.utils - utils.py - INFO: Convert file to markdown 
+2026-04-05 01:42:44 - authapp.utils - utils.py - DEBUG: Convert Text to Markdown
+2026-04-05 01:42:44 - authapp.utils - utils.py - INFO: Successfully reading file
+2026-04-05 01:42:44 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-04-05 01:43:20 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 1, attempt: 1, error: Request timed out.
+2026-04-05 01:43:20 - authapp.utils - utils.py - INFO: Calling OpenAI for resume extraction
+2026-04-05 01:44:04 - authapp.utils - utils.py - WARNING: OpenAI call failed user_id: 1, attempt: 2, error: Request timed out.
+2026-04-05 01:44:04 - authapp.utils - utils.py - ERROR: Failed to extract JSON after retries
+2026-04-05 01:44:04 - authapp.utils - utils.py - ERROR: Failed to extract resume
+2026-04-05 02:55:39 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 02:55:39 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 02:55:39 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 02:55:39 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 02:55:41 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 02:55:41 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 02:55:41 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 02:55:41 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 02:55:41 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 02:55:41 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:55:41 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:55:41 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 02:55:41 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:55:41 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:55:41 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 02:55:41 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 02:55:41 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 02:55:41 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 02:55:41 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 02:56:35 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 02:56:35 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 02:56:35 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 02:56:35 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 02:56:36 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 02:56:36 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 02:56:36 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 02:56:36 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:56:36 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:56:36 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 02:56:36 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 02:56:36 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 02:56:36 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:56:36 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:56:36 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 02:56:36 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 02:56:36 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 02:56:36 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 02:56:36 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 02:57:35 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 02:57:35 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 02:57:35 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 02:57:35 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 02:57:38 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 02:57:38 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 02:57:38 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 02:57:38 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 02:57:38 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:57:38 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 02:57:38 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:57:38 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 02:57:38 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:57:38 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:57:38 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 02:57:38 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 02:57:38 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 02:57:38 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 02:57:38 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 02:58:35 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 02:58:35 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 02:58:35 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 02:58:35 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 02:58:36 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 02:58:36 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 02:58:36 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 02:58:36 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:58:36 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:58:36 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 02:58:36 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 02:58:36 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 02:58:36 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:58:36 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:58:36 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 02:58:36 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 02:58:36 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 02:58:36 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 02:58:36 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 02:59:35 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 02:59:35 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 02:59:35 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 02:59:35 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 02:59:36 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 02:59:36 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 02:59:36 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 02:59:36 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:59:36 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:59:36 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 02:59:36 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 02:59:36 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 02:59:36 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:59:36 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 02:59:36 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 02:59:36 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 02:59:36 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 02:59:36 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 02:59:36 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 03:00:35 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 03:00:35 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 03:00:35 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 03:00:35 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 03:00:37 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 03:00:37 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 03:00:37 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 03:00:37 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 03:00:37 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 03:00:37 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 03:00:37 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 03:00:37 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 03:00:37 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 03:00:37 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 03:00:37 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 03:00:37 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 03:00:37 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 03:00:37 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 03:00:37 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:23:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:23:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:23:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:23:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:23:15 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:23:15 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:23:15 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:23:15 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:23:16 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:23:16 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:23:16 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:23:16 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:23:16 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:23:16 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:23:16 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:23:16 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:23:16 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:23:16 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:23:16 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:24:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:24:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:24:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:24:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:24:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:24:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:24:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:24:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:24:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:24:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:24:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:24:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:24:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:24:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:24:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:24:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:24:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:24:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:24:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:25:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:25:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:25:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:25:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:25:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:25:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:25:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:25:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:25:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:25:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:25:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:25:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:25:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:25:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:25:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:25:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:25:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:25:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:25:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:26:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:26:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:26:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:26:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:26:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:26:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:26:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:26:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:26:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:26:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:26:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:26:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:26:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:26:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:26:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:26:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:26:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:26:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:26:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:27:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:27:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:27:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:27:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:27:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:27:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:27:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:27:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:27:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:27:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:27:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:27:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:27:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:27:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:27:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:27:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:27:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:27:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:27:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:28:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:28:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:28:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:28:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:28:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:28:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:28:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:28:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:28:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:28:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:28:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:28:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:28:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:28:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:28:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:28:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:28:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:28:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:28:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:29:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:29:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:29:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:29:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:29:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:29:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:29:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:29:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:29:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:29:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:29:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:29:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:29:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:29:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:29:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:29:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:29:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:29:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:29:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:30:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:30:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:30:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:30:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:30:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:30:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:30:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:30:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:30:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:30:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:30:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:30:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:30:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:30:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:30:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:30:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:30:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:30:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:30:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:31:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:31:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:31:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:31:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:31:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:31:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:31:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:31:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:31:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:31:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:31:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:31:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:31:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:31:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:31:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:31:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:31:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:31:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:31:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:32:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:32:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:32:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:32:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:32:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:32:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:32:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:32:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:32:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:32:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:32:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:32:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:32:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:32:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:32:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:32:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:32:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:32:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:32:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:33:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:33:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:33:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:33:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:33:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:33:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:33:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:33:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:33:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:33:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:33:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:33:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:33:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:33:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:33:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:33:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:33:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:33:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:33:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:34:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:34:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:34:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:34:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:34:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:34:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:34:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:34:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:34:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:34:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:34:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:34:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:34:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:34:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:34:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:34:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:34:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:34:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:34:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:35:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:35:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:35:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:35:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:35:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:35:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:35:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:35:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:35:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:35:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:35:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:35:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:35:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:35:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:35:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:35:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:35:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:35:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:35:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:36:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:36:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:36:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:36:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:36:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:36:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:36:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:36:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:36:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:36:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:36:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:36:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:36:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:36:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:36:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:36:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:36:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:36:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:36:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
+2026-04-05 21:37:10 - authapp.tasks - tasks.py - INFO: Scheduling staggered job search for 1 users (90s apart)
+2026-04-05 21:37:10 - authapp.tasks - tasks.py - INFO: Starting job search
+2026-04-05 21:37:10 - authapp.utils - utils.py - INFO: Starting job scraping for user 1
+2026-04-05 21:37:10 - authapp.utils - utils.py - DEBUG: scrape_and_save_jobs_for_title Starting job scraping for user 1
+2026-04-05 21:37:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:37:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: True
+2026-04-05 21:37:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:37:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:37:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:37:11 - authapp.job_search - job_search.py - ERROR: Critical error in scraper: Failed to start browser: BrowserType.launch: Executable doesn't exist at C:\Users\Zainon\AppData\Local\ms-playwright\chromium_headless_shell-1181\chrome-win\headless_shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+2026-04-05 21:37:11 - authapp.utils - utils.py - INFO: Result for Account Executive - Dammam, Saudi Arabia - Easy Apply: False
+2026-04-05 21:37:11 - apps.jobs.queries - queries.py - INFO: jobs list type <class 'list'>
+2026-04-05 21:37:11 - apps.jobs.queries - queries.py - INFO: save_jobs_from_response: 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:37:11 - authapp.utils - utils.py - INFO: Jobs saved for title 'Account Executive' and location 'Dammam, Saudi Arabia': 0 jobs saved for user 1, 0 skipped
+2026-04-05 21:37:11 - authapp.tasks - tasks.py - INFO: Job scraping completed successfully (2/2 tasks)
+2026-04-05 21:37:11 - authapp.tasks - tasks.py - INFO: Lock released for job search
+2026-04-05 21:37:11 - authapp.tasks - tasks.py - INFO: User 1 scheduled in 0s
+2026-04-05 21:37:11 - authapp.tasks - tasks.py - INFO: All user job searches have been scheduled.
+2026-04-05 21:37:11 - authapp.tasks - tasks.py - INFO: Global job search scheduling lock released
