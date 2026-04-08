@@ -46,6 +46,22 @@ services:
       timeout: 5s
       retries: 5
 
+  # ── Lightpanda (headless browser for scraping) ─────────────────
+  lightpanda:
+    image: lightpanda/browser:nightly
+    container_name: hireone-lightpanda
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9222:9222"
+    environment:
+      LIGHTPANDA_DISABLE_TELEMETRY: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9222/json/version || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
 volumes:
   hireone_pgdata:
   hireone_redis_data:

@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Optional, Dict, Any
 from playwright.async_api import async_playwright, Browser, BrowserContext, Page, Playwright
@@ -55,34 +56,41 @@ class BrowserManager:
         await self.close()
     
     async def start(self) -> None:
-        """Start Playwright and launch browser."""
+        """Start Playwright and connect to Lightpanda via CDP (or launch Chromium as fallback)."""
         try:
             self._playwright = await async_playwright().start()
-            
-            # Launch browser
-            self._browser = await self._playwright.chromium.launch(
-                headless=self.headless,
-                slow_mo=self.slow_mo,
-                **self.launch_options
-            )
-            
-            logger.info(f"Browser launched (headless={self.headless})")
-            
+
+            use_chromium = os.getenv("USE_CHROMIUM", "false").lower() == "true"
+
+            if use_chromium:
+                # Fallback: launch built-in Chromium (for development/testing)
+                self._browser = await self._playwright.chromium.launch(
+                    headless=self.headless,
+                    slow_mo=self.slow_mo,
+                    **self.launch_options
+                )
+                logger.info(f"Chromium launched (headless={self.headless})")
+            else:
+                # Connect to Lightpanda via CDP
+                cdp_url = os.getenv("LIGHTPANDA_CDP_URL", "http://127.0.0.1:9222")
+                self._browser = await self._playwright.chromium.connect_over_cdp(cdp_url)
+                logger.info(f"Connected to Lightpanda at {cdp_url}")
+
             # Create context
             context_options: Dict[str, Any] = {
                 "viewport": self.viewport,
             }
-            
+
             if self.user_agent:
                 context_options["user_agent"] = self.user_agent
-            
+
             self._context = await self._browser.new_context(**context_options)
-            
+
             # Create initial page
             self._page = await self._context.new_page()
-            
+
             logger.info("Browser context and page created")
-            
+
         except Exception as e:
             await self.close()
             raise NetworkError(f"Failed to start browser: {e}")
