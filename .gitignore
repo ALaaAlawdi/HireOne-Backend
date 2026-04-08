@@ -31,3 +31,4 @@ app.log
 *.dir
 *.dat
 *.log
+app.log
