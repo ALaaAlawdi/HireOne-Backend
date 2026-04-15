@@ -5,6 +5,7 @@ from apps.core.llms import openai_chat
 from pathlib import Path
 import threading
 import asyncio
+import time
 import os
 import re
 import base64
@@ -365,21 +366,27 @@ def scrape_and_save_jobs_for_title(user: User) -> tuple:
             for location in jobs_location:
                 for is_easy_apply in [True, False]:
                     tasks.append((title, location, is_easy_apply))
-        
-        # Use ThreadPoolExecutor for parallel execution
-        max_workers = min(len(tasks), 10)  # Limit concurrent threads
-        
+
+        # Cap at 3 concurrent browsers.
+        # Each worker launches its own Chrome instance, so high concurrency
+        # overwhelms the machine and causes browser crashes / ECONNREFUSED.
+        # If switching BrowserManager to CDP mode (shared remote browser),
+        # lower this to 1 to avoid simultaneous CDP connections.
+        MAX_WORKERS = int(os.getenv("SCRAPER_MAX_WORKERS", 3))
+        max_workers = min(len(tasks), MAX_WORKERS)
+
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            # Submit all tasks
-            future_to_task = {
-                executor.submit(scrape_single_job, title, location, is_easy_apply): 
-                (title, location, is_easy_apply)
-                for title, location, is_easy_apply in tasks
-            }
-            
+            futures = {}
+            for i, (title, location, is_easy_apply) in enumerate(tasks):
+                # Stagger submissions so browsers don't all launch at once
+                if i > 0:
+                    time.sleep(int(os.getenv("SCRAPER_LAUNCH_STAGGER_SECONDS", 5)))
+                future = executor.submit(scrape_single_job, title, location, is_easy_apply)
+                futures[future] = (title, location, is_easy_apply)
+
             # Collect results as they complete
-            for future in as_completed(future_to_task):
-                task_info = future_to_task[future]
+            for future in as_completed(futures):
+                task_info = futures[future]
                 try:
                     result = future.result()
                     with results_lock:

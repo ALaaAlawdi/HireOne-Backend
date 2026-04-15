@@ -9,6 +9,10 @@ Automates the full sign-in flow for app.smooth.sh:
   5. Fills in the organization name dialog (if it appears)
   6. Extracts and prints the API key
 
+Browser:
+  Defaults to Google Chrome (channel="chrome").
+  To switch browsers, see the BROWSER SELECTION section in main().
+
 Configuration:
   All IMAP / cPanel credentials are read from Django settings (no extra env vars
   needed beyond what is already in .env):
@@ -26,7 +30,7 @@ Configuration:
 
 Usage:
   pip install playwright
-  playwright install chromium
+  playwright install chrome          # installs Google Chrome via Playwright
   python scripts/smooth_scraper.py
 """
 
@@ -296,41 +300,117 @@ def save_api_key(api_key: str) -> None:
     print(f"    API key saved to: {output_path}")
 
 
-# ── Entry point ───────────────────────────────────────────────────────────────
+# ── Programmatic entry point (called from Celery task) ────────────────────────
+
+def run_for_user(
+    user_id: int,
+    org_name: str = "HireOne",
+    headless: bool = True,
+) -> tuple:
+    """
+    Provision a Smooth.sh account for a given Django user.
+
+    Creates a dedicated cPanel email address, signs up on smooth.sh via
+    browser automation, and returns the resulting API key.
+
+    Args:
+        user_id:  Django User PK — used to generate a unique email address.
+        org_name: Organization name shown in the smooth.sh onboarding dialog.
+        headless: Run Chrome in headless mode (True for server/Celery use).
+
+    Returns:
+        (smooth_email, smooth_password, api_key) — all strings.
+
+    Raises:
+        RuntimeError: if cPanel email creation fails.
+        TimeoutError: if the magic link is not received in time.
+    """
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        raise ImportError("playwright is not installed. Run: pip install playwright && playwright install chrome")
+
+    domain = os.getenv("DOMAIN_NAME")
+    timestamp = int(time.time())
+    smooth_email    = f"hireone_user_{user_id}_{timestamp}@{domain}"
+    smooth_password = _random_password()
+
+    # Step 1: create the cPanel email account
+    create_smooth_email(smooth_email, smooth_password)
+
+    # Steps 2-6: browser automation
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome", headless=headless)
+        context = browser.new_context(permissions=["clipboard-read", "clipboard-write"])
+        page    = context.new_page()
+        try:
+            submit_email(page, smooth_email)
+            magic_link = fetch_magic_link(smooth_email, smooth_password)
+            visit_magic_link(page, magic_link)
+            handle_org_dialog(page, org_name)
+            api_key = extract_api_key(page)
+            return smooth_email, smooth_password, api_key
+        finally:
+            browser.close()
+
+
+# ── CLI entry point ───────────────────────────────────────────────────────────
 
 def main():
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
         print("[ERROR] playwright is not installed.")
-        print("  Run: pip install playwright && playwright install chromium")
+        print("  Run: pip install playwright && playwright install chrome")
         sys.exit(1)
 
     config = get_config()
-
-    # Step 1: create a dedicated cPanel email account
-    create_smooth_email(config["smooth_email"], config["smooth_password"])
+    headless = config["headless"]
+    org_name = config["org_name"]
 
     # Steps 2-6: browser automation
     with sync_playwright() as pw:
-        if os.environ.get("USE_CHROMIUM", "false").lower() == "true":
-            browser = pw.chromium.launch(headless=config["headless"])
-        else:
-            cdp_url = os.environ.get("LIGHTPANDA_CDP_URL", "http://127.0.0.1:9222")
-            browser = pw.chromium.connect_over_cdp(cdp_url)
-        context = browser.new_context(
-            permissions=["clipboard-read", "clipboard-write"]
-        )
-        page = context.new_page()
+        # ── BROWSER SELECTION ──────────────────────────────────────────────────
+        # Default: Google Chrome (must be installed on the machine).
+        # Run once to register it with Playwright: `playwright install chrome`
+        browser = pw.chromium.launch(channel="chrome", headless=headless)
+
+        # ── To switch to a different browser, comment out the line above and
+        #    uncomment one of the alternatives below: ──────────────────────────
+
+        # Chromium (Playwright's built-in open-source browser — lightest option):
+        #   playwright install chromium
+        # browser = pw.chromium.launch(headless=headless)
+
+        # Firefox:
+        #   playwright install firefox
+        # browser = pw.firefox.launch(headless=headless)
+
+        # WebKit (Safari engine, macOS/Linux only):
+        #   playwright install webkit
+        # browser = pw.webkit.launch(headless=headless)
+
+        # Microsoft Edge:
+        #   playwright install msedge
+        # browser = pw.chromium.launch(channel="msedge", headless=headless)
+
+        # Remote browser / LightPanda via CDP (set LIGHTPANDA_CDP_URL in .env):
+        # browser = pw.chromium.connect_over_cdp(
+        #     os.environ.get("LIGHTPANDA_CDP_URL", "http://127.0.0.1:9222")
+        # )
+        # ──────────────────────────────────────────────────────────────────────
+
+        context = browser.new_context(permissions=["clipboard-read", "clipboard-write"])
+        page    = context.new_page()
+
+        # Step 1: create a dedicated cPanel email account
+        create_smooth_email(config["smooth_email"], config["smooth_password"])
 
         try:
             submit_email(page, config["smooth_email"])
-            magic_link = fetch_magic_link(
-                config["smooth_email"],
-                config["smooth_password"],
-            )
+            magic_link = fetch_magic_link(config["smooth_email"], config["smooth_password"])
             visit_magic_link(page, magic_link)
-            handle_org_dialog(page, config["org_name"])
+            handle_org_dialog(page, org_name)
             api_key = extract_api_key(page)
 
             print("\n" + "=" * 50)

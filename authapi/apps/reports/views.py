@@ -249,13 +249,15 @@ class UserAnalayticsView(APIView):
             easy_total = easy_apply_qs.count()
             direct_total = direct_qs.count()
 
-            successful_qs = easy_apply_qs.filter(status=JobStatus.APPLIED)
-            in_progress_qs = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS)
-            failed_qs = easy_apply_qs.filter(status="Retry Scheduled")
+            submitted_qs = qs.filter(status=JobStatus.APPLIED)
+            in_progress_qs = qs.filter(status=JobStatus.IN_PROGRESS)
+            failed_qs = qs.filter(status=JobStatus.Retry_Scheduled)
 
             # counts
-            successful = successful_qs.count()
-            in_progress = in_progress_qs.count()
+            submitted = submitted_qs.count()
+            in_progress_easy_apply = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS).count()
+            in_progress_external = direct_qs.filter(status=JobStatus.IN_PROGRESS).count()
+            in_progress = in_progress_easy_apply + in_progress_external
             failed = failed_qs.count()
 
             # pick queryset
@@ -266,7 +268,7 @@ class UserAnalayticsView(APIView):
             elif filter_jobs == "external_apply":
                 filtered_qs = direct_qs
             elif filter_jobs == "submitted":
-                filtered_qs = successful_qs
+                filtered_qs = submitted_qs
             elif filter_jobs == "in_progress":
                 filtered_qs = in_progress_qs
             elif filter_jobs == "Retry Scheduled":
@@ -310,13 +312,15 @@ class UserAnalayticsView(APIView):
 
             data = {
                 "total_jobs": total_jobs,
-                "easy_applied": {
-                    "total": easy_total,
-                    "successful": successful,
-                    "in_progress": in_progress,
-                    "failed": failed,
+                "easy_apply": easy_total,
+                "external": direct_total,
+                "submitted": submitted,
+                "in_progress": {
+                    "easy_apply": in_progress_easy_apply,
+                    "external": in_progress_external,
+                    "total": in_progress,
                 },
-                "direct_jobs": direct_total,
+                "retry": failed,
                 "selected_list": selected_list_paginated['items'],
                 "selected_list_pagination": {
                     'total_count': selected_list_paginated['total_count'],

@@ -187,6 +187,7 @@ CELERY_ACCEPT_CONTENT = ["application/json"]
 CELERY_TASK_ROUTES = {
     "authapp.tasks.run_job_search_for_single_user": {"queue": "browser"},
     "authapp.tasks.run_scraper_for_single_user":    {"queue": "browser"},
+    "authapp.tasks.run_smooth_apply_for_user":      {"queue": "browser"},
 }
 
 # Prefetch=1 means a worker takes only one task at a time from the queue,
@@ -255,16 +256,24 @@ CELERY_BEAT_SCHEDULE = {
     #     #         hour="*",
     #     #     ),  # runs 00:30, 01:30, 02:30, ... 23:30
     # },
-    "report_frequency": {
-        "task": "authapp.tasks.report_frequency",
-        "schedule": crontab(minute=0, hour="*/2"),
-        # "schedule": 60,
+    "smooth_apply_for_all_users_daily": {
+        "task": "authapp.tasks.run_smooth_apply_for_all_users",
+        "schedule": crontab(minute=0, hour=9),  # 09:00 UTC every day
+        # To change time: adjust hour/minute above.
+        # Examples:
+        #   hour=8,  minute=30  → 08:30 UTC
+        #   hour="9,18"         → 09:00 and 18:00 UTC (twice a day)
     },
-    "change_report_frequency":{
-        "task":"authapp.tasks.change_report_frequency",
-       "schedule": crontab(minute=0, hour="*/2"),
-        # "schedule": 60,
-    },
+    # "report_frequency": {
+    #     "task": "authapp.tasks.report_frequency",
+    #     "schedule": crontab(minute=0, hour="*/2"),
+    #     # "schedule": 60,
+    # },
+    # "change_report_frequency":{
+    #     "task":"authapp.tasks.change_report_frequency",
+    #    "schedule": crontab(minute=0, hour="*/2"),
+    #     # "schedule": 60,
+    # },
     
 }
 

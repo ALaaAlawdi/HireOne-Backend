@@ -56,44 +56,85 @@ class BrowserManager:
         await self.close()
     
     async def start(self) -> None:
-        """Start Playwright and connect to Lightpanda via CDP (or launch Chromium as fallback)."""
-        try:
-            self._playwright = await async_playwright().start()
+        """Start Playwright and launch Chrome. Retries up to 3 times with backoff."""
 
-            use_chromium = os.getenv("USE_CHROMIUM", "false").lower() == "true"
+        MAX_RETRIES = 3
 
-            if use_chromium:
-                # Fallback: launch built-in Chromium (for development/testing)
+        for attempt in range(1, MAX_RETRIES + 1):
+            try:
+                self._playwright = await async_playwright().start()
+
+                # ── BROWSER SELECTION ──────────────────────────────────────────
+                # Default: Google Chrome (must be installed on the machine).
+                # Run once to register it with Playwright: `playwright install chrome`
                 self._browser = await self._playwright.chromium.launch(
+                    channel="chrome",
                     headless=self.headless,
                     slow_mo=self.slow_mo,
-                    **self.launch_options
+                    **self.launch_options,
                 )
-                logger.info(f"Chromium launched (headless={self.headless})")
-            else:
-                # Connect to Lightpanda via CDP
-                cdp_url = os.getenv("LIGHTPANDA_CDP_URL", "http://127.0.0.1:9222")
-                self._browser = await self._playwright.chromium.connect_over_cdp(cdp_url)
-                logger.info(f"Connected to Lightpanda at {cdp_url}")
+                logger.info(f"Chrome launched (headless={self.headless})")
 
-            # Create context
-            context_options: Dict[str, Any] = {
-                "viewport": self.viewport,
-            }
+                # ── To switch to a different browser, comment out the block above
+                #    and uncomment one of the alternatives below: ────────────────
 
-            if self.user_agent:
-                context_options["user_agent"] = self.user_agent
+                # Chromium (Playwright's built-in, lighter than Chrome):
+                #   playwright install chromium
+                # self._browser = await self._playwright.chromium.launch(
+                #     headless=self.headless, slow_mo=self.slow_mo, **self.launch_options
+                # )
 
-            self._context = await self._browser.new_context(**context_options)
+                # Firefox:
+                #   playwright install firefox
+                # self._browser = await self._playwright.firefox.launch(
+                #     headless=self.headless, slow_mo=self.slow_mo
+                # )
 
-            # Create initial page
-            self._page = await self._context.new_page()
+                # WebKit (Safari engine, macOS/Linux only):
+                #   playwright install webkit
+                # self._browser = await self._playwright.webkit.launch(
+                #     headless=self.headless, slow_mo=self.slow_mo
+                # )
 
-            logger.info("Browser context and page created")
+                # Microsoft Edge:
+                #   playwright install msedge
+                # self._browser = await self._playwright.chromium.launch(
+                #     channel="msedge", headless=self.headless, slow_mo=self.slow_mo
+                # )
 
-        except Exception as e:
-            await self.close()
-            raise NetworkError(f"Failed to start browser: {e}")
+                # Remote browser via CDP (Lightpanda, remote Chrome, etc.):
+                #   Set LIGHTPANDA_CDP_URL in .env  (default: http://127.0.0.1:9222)
+                #   NOTE: all concurrent scrapers share the same remote process —
+                #   keep MAX_WORKERS in utils.py at 1-2 when using this mode.
+                # cdp_url = os.getenv("LIGHTPANDA_CDP_URL", "http://127.0.0.1:9222")
+                # self._browser = await self._playwright.chromium.connect_over_cdp(cdp_url)
+                # logger.info(f"Connected to remote browser at {cdp_url}")
+                # ──────────────────────────────────────────────────────────────
+
+                # Create context
+                context_options: Dict[str, Any] = {"viewport": self.viewport}
+                if self.user_agent:
+                    context_options["user_agent"] = self.user_agent
+
+                self._context = await self._browser.new_context(**context_options)
+                self._page = await self._context.new_page()
+
+                logger.info("Browser context and page created")
+                return  # success — exit retry loop
+
+            except Exception as e:
+                await self.close()
+                if attempt < MAX_RETRIES:
+                    wait = 2 ** attempt  # exponential backoff: 2s, 4s
+                    logger.warning(
+                        f"Browser start failed (attempt {attempt}/{MAX_RETRIES}): {e}"
+                        f" — retrying in {wait}s"
+                    )
+                    await asyncio.sleep(wait)
+                else:
+                    raise NetworkError(
+                        f"Failed to start browser after {MAX_RETRIES} attempts: {e}"
+                    )
     
     async def close(self) -> None:
         """Close browser and cleanup resources."""
