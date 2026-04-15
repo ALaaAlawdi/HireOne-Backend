@@ -244,7 +244,7 @@ async def run_linkedin_scraper(
 
     try:
         async with BrowserManager(
-            headless=True, user_agent=user_agent, args=["--lang=en-US"]
+            headless=False, user_agent=user_agent, args=["--lang=en-US"]
         ) as browser:
             if session_file:
                 try:

@@ -37,7 +37,7 @@ SERVICES = [
         "cmd": ["celery", "-A", "authapi", "worker",
                 "--loglevel=info", "--pool=solo",
                 "-Q", "celery",          # default queue only
-                "--concurrency=2"],
+                "--concurrency=10"],
     },
     {
         # Handles browser tasks ONE AT A TIME to protect server RAM/CPU
@@ -46,7 +46,7 @@ SERVICES = [
         "cmd": ["celery", "-A", "authapi", "worker",
                 "--loglevel=info", "--pool=solo",
                 "-Q", "browser",         # browser queue only
-                "--concurrency=1"],      # ← only 1 browser at a time
+                "--concurrency=10"],      # ← only 1 browser at a time
     },
     {
         "name": "Beat  ",
