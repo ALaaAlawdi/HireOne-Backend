@@ -4,7 +4,11 @@
       "Bash(grep -r \"media\\\\|MEDIA_ROOT\" /e/ai_projects/hire1/authapi/apps/*/models.py)",
       "Bash(python manage.py makemigrations apps.linkedin --name smooth_account)",
       "Bash(python manage.py makemigrations linkedin --name smooth_account)",
-      "Bash(python manage.py migrate linkedin)"
+      "Bash(python manage.py migrate linkedin)",
+      "Bash(git push *)",
+      "Bash(gh pr create --base main --head dev --title 'Merge dev into main' --body ' *)",
+      "Bash(where gh *)",
+      "Bash(winget list *)"
     ]
   }
 }
