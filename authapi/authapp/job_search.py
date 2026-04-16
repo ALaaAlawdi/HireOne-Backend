@@ -140,18 +140,54 @@ class RobustJobScraper(JobScraper):
         return ""
 
     async def _check_easy_apply(self) -> bool:
+        """
+        Detect whether the job uses LinkedIn Easy Apply (on-site) or an
+        external application link (off-site).
+
+        Detection priority (most → least reliable):
+
+        1. data-tracking-control-name attribute
+           - contains "onsite"        → Easy Apply
+           - contains "offsite"/"outlet-button" → External
+
+        2. Offsite SVG icon class
+           - "apply-button__offsite-apply-icon-svg" present → External
+
+        3. CSS class on the apply button
+           - "apply-button--default"  → Easy Apply
+           - "sign-up-modal__outlet"  → External
+
+        4. data-reference-id / data-tracking-id (Easy Apply-only attributes)
+        """
         try:
-            selectors = [
-                '#jobs-apply-button-id',
-                'a[data-view-name="job-apply-button"]',
-                'a:has-text("Easy Apply")',
-                'button[data-control-name="jobdetails_topcard_inapply"]',
-            ]
-            for sel in selectors:
-                if await self.page.locator(sel).count() > 0:
-                    return True
+            html = await self.page.content()
+
+            # ── Check 1: data-tracking-control-name (most reliable) ───────────
+            # Easy Apply: "public_jobs_apply-link-onsite"
+            # External:   "public_jobs_contextual-sign-in-modal_ssr-ui-lib-outlet-button"
+            if "apply-link-onsite" in html:
+                return True
+            if "offsite" in html or "outlet-button" in html:
+                return False
+
+            # ── Check 2: offsite SVG icon — only present on external buttons ──
+            if "apply-button__offsite-apply-icon-svg" in html:
+                return False
+
+            # ── Check 3: CSS class on the button ──────────────────────────────
+            if await self.page.locator(".apply-button--default").count() > 0:
+                return True
+            if await self.page.locator(".sign-up-modal__outlet").count() > 0:
+                return False
+
+            # ── Check 4: data-reference-id is only set on Easy Apply buttons ──
+            if await self.page.locator("[data-reference-id]").count() > 0:
+                return True
+
         except Exception as e:
-            logger.error(f"Error getting easy apply status: {e}")
+            logger.error(f"Error detecting easy apply status: {e}")
+
+        # Default: assume external if nothing matched
         return False
 
 

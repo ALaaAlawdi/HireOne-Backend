@@ -3,6 +3,7 @@ from django.http import HttpResponse
 from django.utils import timezone
 from rest_framework.views import APIView
 from rest_framework import status
+from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from urllib.parse import unquote
 import base64
 from rest_framework.response import Response
@@ -17,6 +18,29 @@ from authapp.verify_linkedin_credentials import test_linkedin_credentials
 from apps.core.logger import setup_logger
 
 logger = setup_logger(__name__)
+
+
+@api_view(["POST"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def smooth_apply_view(request):
+    """
+    POST /api/smooth/apply/
+
+    Queues a background Celery task that applies to all pending external
+    (non-Easy-Apply) jobs for the authenticated user using their Smooth API key.
+
+    Returns HTTP 202 immediately — the actual work happens asynchronously.
+    """
+    from authapp.tasks import run_smooth_apply_for_user
+
+    user_id = request.user.pk
+    run_smooth_apply_for_user.delay(user_id)
+    logger.info("Smooth apply queued", extra={"user_id": user_id})
+    return Response(
+        {"status": "queued", "message": "External job applications queued for processing."},
+        status=status.HTTP_202_ACCEPTED,
+    )
 
 
 class UserLinkedInAccountView(APIView):

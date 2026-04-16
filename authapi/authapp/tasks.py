@@ -6,7 +6,7 @@ from .utils import scrape_and_save_jobs_for_title, generate_user_text_rag
 from django.utils import timezone
 from datetime import timedelta
 from django.conf import settings
-from .scraper_jobs import apply_for_user_jobs
+
 from redis import Redis
 from django.utils.html import strip_tags
 from django.core.mail import EmailMultiAlternatives
@@ -126,8 +126,9 @@ def run_scraper_for_single_user(user_id):
 
     try:
         user = User.objects.get(pk=user_id)
-        logger.info("Starting job application scraper", extra={"user_id": user_id})
-        apply_for_user_jobs(user)
+        logger.info("Starting Easy Apply scraper", extra={"user_id": user_id})
+        from .easy_apply_jobs import apply_easy_jobs_for_user
+        apply_easy_jobs_for_user(user)
     except User.DoesNotExist:
         logger.warning(f"User {user_id} not found — skipping scraper")
     except Exception as e:
@@ -172,6 +173,35 @@ def run_single_scraper():
     finally:
         task_lock.release()
         logger.info("Global scraper scheduling lock released.")
+
+
+@shared_task
+def run_smooth_apply_for_all_users():
+    """
+    Scheduled coordinator (runs daily via Celery Beat).
+    Fans out one `run_smooth_apply_for_user` task per user, staggered
+    60 s apart so the browser queue is never flooded.
+    Each per-user task enforces its own 5-jobs-per-day cap.
+    """
+    STAGGER_SECONDS = 60
+
+    task_lock = redis_client.lock("global-smooth-apply-lock", timeout=3600)
+    if not task_lock.acquire(blocking=False):
+        logger.warning("Smooth apply scheduling already running — aborting.")
+        return
+
+    try:
+        user_ids = list(User.objects.values_list("id", flat=True))
+        logger.info(f"Scheduling smooth apply for {len(user_ids)} users ({STAGGER_SECONDS}s apart)")
+
+        for i, user_id in enumerate(user_ids):
+            countdown = i * STAGGER_SECONDS
+            run_smooth_apply_for_user.apply_async(args=[user_id], countdown=countdown)
+            logger.info(f"Smooth apply for user {user_id} scheduled in {countdown}s")
+
+    finally:
+        task_lock.release()
+        logger.info("Global smooth apply scheduling lock released.")
 
 
 # ────────────────────────────────────────────────────────────────
@@ -262,6 +292,96 @@ def change_report_frequency():
 
         user_report.is_pending = _compute_pending_status(user_report, now)
         user_report.save()
+
+
+# ────────────────────────────────────────────────────────────────
+# Smooth External Apply Tasks
+# ────────────────────────────────────────────────────────────────
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=60)
+def provision_smooth_account(self, user_id: int):
+    """
+    Create a Smooth.sh account for a newly registered user and save the API key.
+
+    Flow:
+      1. Generates a unique cPanel email for the user.
+      2. Launches Chrome headlessly via smooth_scraper.run_for_user().
+      3. Signs up on smooth.sh and extracts the API key.
+      4. Saves email, password, and API key to SmoothAccount.
+
+    Triggered automatically by the User post_save signal on account creation.
+    Retries up to 2 times (60 s apart) on failure.
+    """
+    import sys
+    import os as _os
+    # Add the repo root to sys.path so scripts/ is importable
+    repo_root = _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    if repo_root not in sys.path:
+        sys.path.insert(0, repo_root)
+
+    from scripts.smooth_scraper import run_for_user
+    from apps.linkedin.models import SmoothAccount
+
+    try:
+        logger.info("Provisioning Smooth account", extra={"user_id": user_id})
+        smooth_email, smooth_password, api_key = run_for_user(
+            user_id=user_id, headless=True
+        )
+        user = User.objects.get(pk=user_id)
+        SmoothAccount.objects.update_or_create(
+            user=user,
+            defaults={
+                "smooth_email":    smooth_email,
+                "smooth_password": smooth_password,
+                "smooth_api_key":  api_key,
+            },
+        )
+        logger.info(
+            "Smooth account provisioned",
+            extra={"user_id": user_id, "smooth_email": smooth_email},
+        )
+    except Exception as e:
+        logger.error(
+            f"Smooth provisioning failed for user {user_id}: {e}",
+            extra={"user_id": user_id},
+        )
+        raise self.retry(exc=e)
+
+
+@shared_task
+def run_smooth_apply_for_user(user_id: int):
+    """
+    Apply to all pending external (non-Easy-Apply) jobs for a single user
+    using their stored Smooth API key.
+
+    Routed to the 'browser' queue (concurrency=1) to prevent parallel runs.
+    """
+    from .smooth_jobs import apply_external_jobs_for_user
+
+    lock = redis_client.lock(f"smooth-apply-lock:{user_id}", timeout=600)
+    if not lock.acquire(blocking=False):
+        logger.warning("Smooth apply already running — skipping", extra={"user_id": user_id})
+        return
+
+    try:
+        user = User.objects.get(pk=user_id)
+        results = apply_external_jobs_for_user(user)
+        logger.info(
+            f"Smooth apply finished: {len(results)} job(s) processed",
+            extra={"user_id": user_id},
+        )
+        
+        return results
+    except User.DoesNotExist:
+        logger.warning(f"User {user_id} not found — skipping Smooth apply")
+    except Exception as e:
+        logger.error("Smooth apply error", extra={"user_id": user_id, "error": str(e)})
+        raise
+    finally:
+        try:
+            lock.release()
+        except Exception:
+            pass
 
 
 # ────────────────────────────────────────────────────────────────

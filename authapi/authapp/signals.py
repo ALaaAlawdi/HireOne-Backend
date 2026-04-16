@@ -1,10 +1,23 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from django.contrib.auth.models import User
 from apps.profiles.models import UserDetails, UserPreferences
-from .tasks import generate_rag_task
+from .tasks import generate_rag_task, provision_smooth_account
 
 from apps.core.logger import setup_logger
 logger = setup_logger(__name__)
+
+
+@receiver(post_save, sender=User)
+def on_user_created(sender, instance, created, **kwargs):
+    """Queue Smooth account provisioning when a new user registers."""
+    if created:
+        try:
+            provision_smooth_account.delay(instance.pk)
+            logger.info(f"Smooth provisioning queued for new user {instance.pk}")
+        except Exception as e:
+            # Never block signup — log and continue
+            logger.error(f"Failed to queue Smooth provisioning for user {instance.pk}: {e}")
 
 
 @receiver(post_save, sender=UserDetails)
