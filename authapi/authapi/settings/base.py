@@ -247,24 +247,24 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": 60,
         # "schedule": crontab(minute=30, hour="1,6,10,21"),
     },
-    # "apply_for_user_jobs_every_hour": {
-    #     "task": "authapp.tasks.run_single_scraper",
-    #    "schedule": crontab(minute="*/30"),
-    #     # "schedule": crontab(
-    #     #         minute=30,
-    #     #         hour="*",
-    #     #     ),  # runs 00:30, 01:30, 02:30, ... 23:30
+    "apply_for_user_jobs_every_hour": {
+        "task": "authapp.tasks.run_single_scraper",
+       "schedule": crontab(minute="*/1"),  # every 10 minutes
+        # "schedule": crontab(
+        #         minute=30,
+        #         hour="*",
+        #     ),  # runs 00:30, 01:30, 02:30, ... 23:30
+    },
+    # "report_frequency": {
+    #     "task": "authapp.tasks.report_frequency",
+    #     "schedule": crontab(minute=0, hour="*/2"),
+    #     # "schedule": 60,
     # },
-    "report_frequency": {
-        "task": "authapp.tasks.report_frequency",
-        "schedule": crontab(minute=0, hour="*/2"),
-        # "schedule": 60,
-    },
-    "change_report_frequency":{
-        "task":"authapp.tasks.change_report_frequency",
-       "schedule": crontab(minute=0, hour="*/2"),
-        # "schedule": 60,
-    },
+    # "change_report_frequency":{
+    #     "task":"authapp.tasks.change_report_frequency",
+    #    "schedule": crontab(minute=0, hour="*/2"),
+    #     # "schedule": 60,
+    # },
     
 }
 

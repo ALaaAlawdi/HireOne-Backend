@@ -61,6 +61,7 @@ module.exports = {
       min_uptime: "10s",        // must stay up 10s before counted as started
       env: {
         DJANGO_SETTINGS_MODULE: "authapi.settings.production",
+        USE_CHROMIUM: "true",
       },
     },
 

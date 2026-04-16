@@ -28,7 +28,7 @@ SERVICES = [
     {
         "name": "Django",
         "color": "\033[92m",   # green
-        "cmd": [sys.executable, "manage.py", "runserver", "--settings=authapi.settings.local"],
+        "cmd": [sys.executable, "manage.py", "runserver", "8000", "--settings=authapi.settings.local"],
     },
     {
         # Handles lightweight tasks: reports, RAG, scheduling dispatchers
@@ -40,13 +40,13 @@ SERVICES = [
                 "--concurrency=10"],
     },
     {
-        # Handles browser tasks ONE AT A TIME to protect server RAM/CPU
+        # Handles browser tasks in parallel (3 Chromium instances at a time)
         "name": "Browser",
         "color": "\033[95m",   # magenta
         "cmd": ["celery", "-A", "authapi", "worker",
-                "--loglevel=info", "--pool=solo",
+                "--loglevel=info", "--pool=prefork",
                 "-Q", "browser",         # browser queue only
-                "--concurrency=10"],      # ← only 1 browser at a time
+                "--concurrency=3"],
     },
     {
         "name": "Beat  ",
