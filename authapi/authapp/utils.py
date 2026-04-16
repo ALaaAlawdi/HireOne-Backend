@@ -20,6 +20,7 @@ load_dotenv()
 import pdfplumber
 from django.conf import settings
 from django.contrib.auth.models import User
+from asgiref.sync import sync_to_async
 from apps.profiles.models import (
     UserDetails,
     UserExperience,
@@ -310,10 +311,18 @@ def scrape_and_save_jobs_for_title(user: User) -> tuple:
         )
         return False, "Missing required parameters"
 
+    # Flatten locations — job_locations JSON field may contain nested lists
+    flat_locations = []
+    for loc in jobs_location:
+        if isinstance(loc, list):
+            flat_locations.extend([l.strip() for l in loc if isinstance(l, str) and l.strip()])
+        elif isinstance(loc, str) and loc.strip():
+            flat_locations.append(loc.strip())
+
     tasks = [
         (title, location, is_easy_apply)
         for title in jobs_titles
-        for location in jobs_location
+        for location in flat_locations
         for is_easy_apply in [True, False]
     ]
 
@@ -372,13 +381,18 @@ def scrape_and_save_jobs_for_title(user: User) -> tuple:
                         if i < len(job_urls):
                             await asyncio.sleep(random.uniform(3, 6))
 
-                    success, message = save_jobs_from_response(user, scraped_jobs)
+                    success, message = await sync_to_async(save_jobs_from_response)(user, scraped_jobs)
                     logger.info(f"Jobs saved for '{title}' in '{location}' (easy_apply={is_easy_apply}): {message}")
                     results.append({"success": success, "title": title, "location": location, "message": message})
 
                 except Exception as e:
-                    logger.error(f"Error scraping {title} in {location}: {e}", extra={"user_id": user_id})
-                    results.append({"success": False, "title": title, "location": location, "error": str(e)})
+                    err_msg = str(e)
+                    logger.error(f"Error scraping {title} in {location}: {err_msg}", extra={"user_id": user_id})
+                    results.append({"success": False, "title": title, "location": location, "error": err_msg})
+                    # Browser has crashed or connection was lost — no point continuing
+                    if "has been closed" in err_msg or "Target closed" in err_msg or "Browser closed" in err_msg:
+                        logger.error("Browser connection lost — aborting remaining tasks for this user", extra={"user_id": user_id})
+                        break
 
                 await asyncio.sleep(random.uniform(2, 4))
 

@@ -1,6 +1,7 @@
 from celery import shared_task
 from django.contrib.auth.models import User
 from apps.reports.models import UserReports
+from apps.profiles.models import UserPreferences
 from .utils import scrape_and_save_jobs_for_title, generate_user_text_rag
 from django.utils import timezone
 from datetime import timedelta
@@ -32,7 +33,7 @@ def run_job_search_for_single_user(user_id):
     Run job search for a single user. Called with a staggered countdown
     by run_job_search_for_all_users so users are processed at different times.
     """
-    user_lock = redis_client.lock(f"job-search-lock:{user_id}", timeout=300)
+    user_lock = redis_client.lock(f"job-search-lock:{user_id}", timeout=1800)
 
     if not user_lock.acquire(blocking=False):
         logger.warning("Skipping user — job search already in progress",
@@ -70,7 +71,7 @@ def run_job_search_for_all_users():
     searched at the same moment. Each user's task is dispatched with an
     increasing countdown (STAGGER_SECONDS apart), spreading the load over time.
     """
-    STAGGER_SECONDS = 90  # seconds between each user's search
+    STAGGER_SECONDS = 0  # workers pick up tasks as they become free (concurrency controls parallelism)
 
     task_lock = redis_client.lock("global-job-search-task-lock", timeout=1800)
 
@@ -79,7 +80,13 @@ def run_job_search_for_all_users():
         return
 
     try:
-        user_ids = list(User.objects.values_list("id", flat=True))
+        user_ids = list(
+            UserPreferences.objects.exclude(job_titles=[])
+            .exclude(job_titles__isnull=True)
+            .exclude(job_locations=[])
+            .exclude(job_locations__isnull=True)
+            .values_list("user_id", flat=True)
+        )
         logger.info(
             f"Scheduling staggered job search for {len(user_ids)} users "
             f"({STAGGER_SECONDS}s apart)"

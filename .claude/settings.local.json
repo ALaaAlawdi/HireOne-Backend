@@ -17,7 +17,17 @@
       "Bash(python manage.py check --settings=authapi.settings.local)",
       "Bash(grep -r \"Flask\\\\|flask\\\\|@app.route\" /e/ai_projects/hire1 --include=*.py)",
       "Bash(xargs grep:*)",
-      "Bash(grep -r \"Flask\\\\|@app\\\\|@bp\\\\.route\" /e/ai_projects/hire1 --include=*.py)"
+      "Bash(grep -r \"Flask\\\\|@app\\\\|@bp\\\\.route\" /e/ai_projects/hire1 --include=*.py)",
+      "WebSearch",
+      "WebFetch(domain:rednafi.com)",
+      "WebFetch(domain:medium.com)",
+      "WebFetch(domain:gist.github.com)",
+      "WebFetch(domain:crawlee.dev)",
+      "WebFetch(domain:superfastpython.com)",
+      "Read(//e/ai_projects/hireOne/hireone_fe/client/src/pages/**)"
+    ],
+    "additionalDirectories": [
+      "E:\\ai_projects\\hireOne\\hireone_fe\\client\\src\\pages"
     ]
   }
 }

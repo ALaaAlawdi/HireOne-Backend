@@ -48,11 +48,11 @@ module.exports = {
       },
     },
 
-    // ── 3. Celery Browser Worker (one browser at a time) ─────────
+    // ── 3. Celery Browser Worker (parallel browsers) ─────────────
     {
       name: "hireone-browser",
       script: "celery",
-      args: "-A authapi worker --loglevel=info --pool=solo -Q browser --concurrency=1",
+      args: "-A authapi worker --loglevel=info --pool=prefork -Q browser --concurrency=3",
       cwd: "./authapi",
       interpreter: "none",
       autorestart: true,
@@ -61,6 +61,7 @@ module.exports = {
       min_uptime: "10s",        // must stay up 10s before counted as started
       env: {
         DJANGO_SETTINGS_MODULE: "authapi.settings.production",
+        USE_CHROMIUM: "true",
       },
     },
 

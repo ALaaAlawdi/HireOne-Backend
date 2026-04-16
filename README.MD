@@ -125,6 +125,7 @@ All three services should show `healthy` or `running`.
 ```bash
 cd authapi
 python manage.py migrate --settings=authapi.settings.local
+python manage.py makemigrations --settings=authapi.settings.local
 ```
 
 ### 7. (Optional) Create a superuser

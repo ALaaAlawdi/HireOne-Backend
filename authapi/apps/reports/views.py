@@ -173,7 +173,7 @@ class GenerateReportView(APIView):
 
         return HttpResponse(html)
 
-
+    
 class UserAnalayticsView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
@@ -249,9 +249,9 @@ class UserAnalayticsView(APIView):
             easy_total = easy_apply_qs.count()
             direct_total = direct_qs.count()
 
-            successful_qs = easy_apply_qs.filter(status=JobStatus.APPLIED)
-            in_progress_qs = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS)
-            failed_qs = easy_apply_qs.filter(status="Retry Scheduled")
+            successful_qs = qs.filter(status=JobStatus.APPLIED)
+            in_progress_qs = qs.filter(status__in=[JobStatus.IN_PROGRESS, JobStatus.DIRECT_APPLY])
+            failed_qs = qs.filter(status=JobStatus.Retry_Scheduled)
 
             # counts
             successful = successful_qs.count()
