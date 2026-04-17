@@ -24,7 +24,18 @@
       "WebFetch(domain:gist.github.com)",
       "WebFetch(domain:crawlee.dev)",
       "WebFetch(domain:superfastpython.com)",
-      "Read(//e/ai_projects/hireOne/hireone_fe/client/src/pages/**)"
+      "Read(//e/ai_projects/hireOne/hireone_fe/client/src/pages/**)",
+      "Bash(cat)",
+      "Bash(bash /tmp/check_migrations.sh)",
+      "Bash(xargs ls *)",
+      "Bash(python3 /tmp/model_check.py)",
+      "Bash(python manage.py makemigrations --check --dry-run)",
+      "Bash(python manage.py migrate --plan)",
+      "Bash(python manage.py showmigrations)",
+      "Bash(python manage.py migrate_safe check)",
+      "Bash(python manage.py migrate_safe fresh)",
+      "Bash(python manage.py migrate_safe make)",
+      "Bash(python manage.py migrate_safe run)"
     ],
     "additionalDirectories": [
       "E:\\ai_projects\\hireOne\\hireone_fe\\client\\src\\pages"
