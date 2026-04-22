@@ -332,6 +332,7 @@ def run_for_user(
 
     domain = os.getenv("DOMAIN_NAME")
     timestamp = int(time.time())
+    
     smooth_email    = f"hireone_user_{user_id}_{timestamp}@{domain}"
     smooth_password = _random_password()
 

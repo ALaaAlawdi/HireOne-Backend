@@ -35,7 +35,18 @@
       "Bash(python manage.py migrate_safe check)",
       "Bash(python manage.py migrate_safe fresh)",
       "Bash(python manage.py migrate_safe make)",
-      "Bash(python manage.py migrate_safe run)"
+      "Bash(python manage.py migrate_safe run)",
+      "Bash(python -m pytest tests/test_smooth_jobs.py -v)",
+      "Bash(python -m django test tests.test_smooth_jobs --settings=authapi.settings.local -v 2)",
+      "Bash(python -m django test tests.test_smooth_jobs --settings=authapi.settings.local -v 2 --keepdb)",
+      "Bash(python -m django test tests.test_smooth_jobs --settings=authapi.settings.test -v 2)",
+      "Bash(python -m django run_smooth_apply --help --settings=authapi.settings.local)",
+      "Bash(python -m django run_easy_apply --help --settings=authapi.settings.local)",
+      "Bash(git checkout *)",
+      "Read(//e/ai_projects/hireOne/hireone_fe/client/src/**)",
+      "Read(//e/ai_projects/hireOne/hireone_fe/**)",
+      "Bash(pip freeze *)",
+      "Read(//e/ai_projects/hireOne/**)"
     ],
     "additionalDirectories": [
       "E:\\ai_projects\\hireOne\\hireone_fe\\client\\src\\pages"
