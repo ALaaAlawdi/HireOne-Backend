@@ -112,7 +112,7 @@ class UserJobsView(APIView):
                     status_code=400,
                     http_status_code=status.HTTP_400_BAD_REQUEST,
                 )
-            if not item.get("is_easy_apply"):
+            if item.get("is_easy_apply") is None:
                 return build_response(
                     message=f"is easy apply status is required (item {title})",
                     status=False,

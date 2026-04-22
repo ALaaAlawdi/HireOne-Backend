@@ -27,7 +27,7 @@ redis_client = Redis(host='localhost', port=6379, db=0)
 # Job Search Tasks
 # ────────────────────────────────────────────────────────────────
 
-@shared_task
+# @shared_task
 def run_job_search_for_single_user(user_id):
     """
     Run job search for a single user. Called with a staggered countdown
@@ -54,8 +54,7 @@ def run_job_search_for_single_user(user_id):
     except User.DoesNotExist:
         logger.warning(f"User {user_id} not found — skipping job search")
     except Exception as e:
-        logger.error("Error processing user job search",
-                     extra={"user_id": user_id, "error": str(e)})
+        logger.error(f"Error processing job search for user {user_id}: {e}", exc_info=True)
     finally:
         try:
             user_lock.release()
@@ -64,7 +63,7 @@ def run_job_search_for_single_user(user_id):
         logger.info("Lock released for job search", extra={"user_id": user_id})
 
 
-@shared_task
+# @shared_task
 def run_job_search_for_all_users():
     """
     Schedules a staggered job search for every user so they are NOT all
@@ -131,8 +130,11 @@ def run_scraper_for_single_user(user_id):
         apply_easy_jobs_for_user(user)
     except User.DoesNotExist:
         logger.warning(f"User {user_id} not found — skipping scraper")
+    except RuntimeError as e:
+        # Expected pre-conditions not met (no credentials, no resume, etc.)
+        logger.warning(f"Scraper skipped for user {user_id}: {e}")
     except Exception as e:
-        logger.error("Scraper error", extra={"user_id": user_id, "error": str(e)})
+        logger.error(f"Scraper error for user {user_id}: {e}", exc_info=True)
     finally:
         try:
             user_lock.release()
@@ -141,7 +143,7 @@ def run_scraper_for_single_user(user_id):
         logger.info("Scraper lock released", extra={"user_id": user_id})
 
 
-@shared_task
+# @shared_task
 def run_single_scraper():
     """
     Schedule job-application scraping for a batch of users.
@@ -175,7 +177,7 @@ def run_single_scraper():
         logger.info("Global scraper scheduling lock released.")
 
 
-@shared_task
+# @shared_task
 def run_smooth_apply_for_all_users():
     """
     Scheduled coordinator (runs daily via Celery Beat).
@@ -231,7 +233,7 @@ def _compute_pending_status(user_report, now):
     return False
 
 
-@shared_task
+# @shared_task
 def report_frequency():
     """
     Check reporting frequency for each user and send a report email
@@ -277,7 +279,7 @@ def report_frequency():
             logger.error("Failed to generate report", extra={"user_id": user.id})
 
 
-@shared_task
+# @shared_task
 def change_report_frequency():
     """
     Update is_pending status for all users based on their reporting frequency.
@@ -348,7 +350,7 @@ def provision_smooth_account(self, user_id: int):
         raise self.retry(exc=e)
 
 
-@shared_task
+# @shared_task
 def run_smooth_apply_for_user(user_id: int):
     """
     Apply to all pending external (non-Easy-Apply) jobs for a single user
@@ -388,7 +390,7 @@ def run_smooth_apply_for_user(user_id: int):
 # RAG Tasks
 # ────────────────────────────────────────────────────────────────
 
-@shared_task(bind=True, max_retries=3, default_retry_delay=5)
+# @shared_task(bind=True, max_retries=3, default_retry_delay=5)
 def generate_rag_task(self, user_id):
     try:
         status, message = generate_user_text_rag(user_id)

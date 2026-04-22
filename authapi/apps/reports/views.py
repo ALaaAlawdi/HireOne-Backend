@@ -248,11 +248,17 @@ class UserAnalayticsView(APIView):
             failed_qs = qs.filter(status=JobStatus.Retry_Scheduled)
 
             # period stats
-            submitted = submitted_qs.count()
+            submitted_easy = easy_apply_qs.filter(status=JobStatus.APPLIED).count()
+            submitted_external = direct_qs.filter(status=JobStatus.APPLIED).count()
+            submitted = submitted_easy + submitted_external
+
             in_progress_easy = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS).count()
-            in_progress_external = direct_qs.filter(status=JobStatus.IN_PROGRESS).count()
+            in_progress_external = direct_qs.filter(status=JobStatus.DIRECT_APPLY).count()
             in_progress = in_progress_easy + in_progress_external
-            failed = failed_qs.count()
+
+            failed_easy = easy_apply_qs.filter(status=JobStatus.Retry_Scheduled).count()
+            failed_external = direct_qs.filter(status=JobStatus.Retry_Scheduled).count()
+            failed = failed_easy + failed_external
 
             # filtering list
             if filter_jobs == "total_jobs":

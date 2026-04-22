@@ -174,3 +174,59 @@ def fetch_last_five_emails():
         return {"success": False, "error": f"IMAP Error: {str(e)}"}
     except Exception as e:
         return {"success": False, "error": f"Error: {str(e)}"}
+
+
+def fetch_linkedin_verification_code(imap_email: str, imap_password: str) -> str | None:
+    """
+    Connect to the domain IMAP inbox with per-user credentials and return the
+    6-digit LinkedIn verification PIN from the most recent matching email.
+    Returns None if no code is found or on any connection error.
+    """
+    import re
+
+    try:
+        mail = imaplib.IMAP4_SSL(settings.IMAP_HOST, int(settings.IMAP_PORT))
+        mail.login(imap_email, imap_password)
+        mail.select("INBOX")
+
+        _, messages = mail.search(None, "FROM", '"linkedin"')
+        ids = messages[0].split()
+
+        for eid in reversed(ids[-10:]):
+            _, data = mail.fetch(eid, "(RFC822)")
+            for part in data:
+                if not isinstance(part, tuple):
+                    continue
+                msg = email.message_from_bytes(part[1])
+                body = ""
+                if msg.is_multipart():
+                    for mp in msg.walk():
+                        if mp.get_content_type() == "text/plain":
+                            try:
+                                body = mp.get_payload(decode=True).decode(errors="ignore")
+                            except Exception:
+                                pass
+                            break
+                else:
+                    try:
+                        body = msg.get_payload(decode=True).decode(errors="ignore")
+                    except Exception:
+                        body = str(msg.get_payload())
+
+                match = re.search(r'\b(\d{6})\b', body)
+                if match:
+                    mail.close()
+                    mail.logout()
+                    logger.info(f"LinkedIn verification code found in inbox for {imap_email}")
+                    return match.group(1)
+
+        mail.close()
+        mail.logout()
+        logger.warning(f"No LinkedIn verification code found in inbox for {imap_email}")
+
+    except imaplib.IMAP4.error as e:
+        logger.error(f"IMAP error fetching LinkedIn code for {imap_email}: {e}")
+    except Exception as e:
+        logger.error(f"Unexpected error fetching LinkedIn code for {imap_email}: {e}")
+
+    return None

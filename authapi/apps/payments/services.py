@@ -59,11 +59,21 @@ class StripeService:
                     "user_email": user.email,
                 },
             )
+            from django.utils import timezone
+            from datetime import timedelta
+
             plan = Plans.objects.get(id=plan_id)
-            user_plan, _ = UserPlans.objects.get_or_create(
+
+            if plan.duration == "1D":
+                end_date = timezone.now() + timedelta(days=1)
+            else:
+                end_date = timezone.now() + timedelta(days=30)
+
+            user_plan = UserPlans.objects.create(
                 user=user,
                 plan=plan,
-                defaults={"end_date": None, "is_active": False},
+                end_date=end_date,
+                is_active=False,
             )
             stripe_payment = StripePaymentIntent.objects.create(
                 user=user,
@@ -93,6 +103,9 @@ class StripeService:
     def confirm_payment_intent(payment_intent_id: str) -> bool:
         """Confirm a payment intent has succeeded"""
         try:
+            from django.utils import timezone
+            from datetime import timedelta
+
             payment_intent = stripe.PaymentIntent.retrieve(payment_intent_id)
             if payment_intent.status == "succeeded":
                 stripe_payment = StripePaymentIntent.objects.get(
@@ -100,6 +113,21 @@ class StripeService:
                 )
                 stripe_payment.status = "succeeded"
                 stripe_payment.save()
+
+                # Activate the associated user plan
+                if stripe_payment.user_plan:
+                    user_plan = stripe_payment.user_plan
+                    user_plan.is_active = True
+                    user_plan.start_date = timezone.now()
+                    if user_plan.plan.duration == "1D":
+                        user_plan.end_date = timezone.now() + timedelta(days=1)
+                    elif user_plan.plan.duration == "1M":
+                        user_plan.end_date = timezone.now() + timedelta(days=30)
+                    else:
+                        user_plan.end_date = timezone.now() + timedelta(days=30)
+                    user_plan.save()
+                    logger.info(f"User plan activated for payment {payment_intent_id}")
+
                 logger.info(f"Payment confirmed: {payment_intent_id}")
                 return True
             else:
