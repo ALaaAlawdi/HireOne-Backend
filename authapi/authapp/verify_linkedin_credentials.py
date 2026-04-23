@@ -17,19 +17,18 @@ logger = setup_logger(__name__)
 
 
 def create_session(
-    # proxy_location: str = "RIYADH",
+    proxy_location: str = "RIYADH",
     solve_cap: bool = True,
     session_timeout: float = 200000,
-    # user_profile_id: str = None,
-    # persist_profile: bool = False,
+    user_profile_id: str = None,
+    persist_profile: bool = False,
 ):
     session = steel_client.sessions.create(
-        use_proxy=False,
-        # use_proxy={"geolocation": {"city": proxy_location}},
+        use_proxy={"geolocation": {"city": proxy_location}},
         solve_captcha=solve_cap,
         timeout=session_timeout,
-        # profile_id=user_profile_id,
-        # persist_profile=persist_profile,
+        profile_id=user_profile_id,
+        persist_profile=persist_profile,
     )
     return session
 
@@ -125,11 +124,10 @@ def check_login_error(page, user_id=None):  # ✅ added user_id param
             page.wait_for_timeout(500)
             
             page.click(SUBMIT_BTN)
-            page.wait_for_timeout(5000)
-
-            # Wait for response or next page
-            logger.info("⏳ Waiting for LinkedIn to process the verification code...")
-            page.wait_for_load_state("networkidle", timeout=20000)
+            try:
+                page.wait_for_load_state("domcontentloaded", timeout=20000)
+            except Exception:
+                pass
 
             if page.locator("form#email-pin-challenge").count() == 0:
                 logger.info("✅ Email verification code accepted.")
@@ -224,37 +222,27 @@ def safe_release(session):
         logger.warning(f"Failed to release Steel session: {e}")
 
 def create_or_load_session(user):
-    # existing_profile_id = get_profile_id(user)
-    # if existing_profile_id:
-    #     logger.info(f"Reusing Steel Profile: {existing_profile_id}")
-    #     session = create_session(
-    #         user_profile_id=existing_profile_id,
-    #         persist_profile=True,
-    #     )
-    #     return session
+    existing_profile_id = get_profile_id(user)
+    if existing_profile_id:
+        logger.info(f"Reusing Steel Profile: {existing_profile_id}")
+        session = create_session(
+            user_profile_id=existing_profile_id,
+            persist_profile=True,
+        )
+        return session
 
     logger.info("Creating a new Steel session...")
-    session = create_session()
-    # new_profile_id = session.profileId
-    # save_profile_id(user, new_profile_id)
+    session = create_session(persist_profile=True)
+    new_profile_id = session.profile_id
+    if new_profile_id:
+        save_profile_id(user, new_profile_id)
     return session
 
-def detect_if_logged_in(page):
-    """
-    Detect if the LinkedIn session is already authenticated
-    using the persisted Steel profile cookies.
-    """
+def detect_if_logged_in(page) -> bool:
+    """Navigate to LinkedIn feed; if we land on /feed/ we are already signed in."""
     try:
-        page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=60000 )
-
-        # When logged in → feed page loads immediately with profile elements
-        if "feed" in page.url:
-            # Confirm profile UI exists
-            user_icon = page.locator("img.global-nav__me-photo, div.feed-identity-module")
-            if user_icon.count() > 0:
-                return True
-        logger.info("Cant retrive the  context browser")
-        return False
+        page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=60_000)
+        return "feed" in page.url
     except Exception:
         return False
 
@@ -287,6 +275,8 @@ def test_linkedin_credentials(email, password, user_id):  # ✅ user_id passed t
                 context = browser.contexts[0]  # for steel browser
             else:
                 context = browser.new_context()  # <-- create one if empty
+
+            context.set_extra_http_headers({"Accept-Language": "en-US,en;q=0.9"})
 
             if context.pages:
                 page = context.pages[0]

@@ -67,12 +67,11 @@ class BrowserManager:
                 use_chromium = os.getenv("USE_CHROMIUM", "false").lower() == "true"
                 if use_chromium:
                     self._browser = await self._playwright.chromium.launch(
-                        channel="chrome",
                         headless=self.headless,
                         slow_mo=self.slow_mo,
                         **self.launch_options,
                     )
-                    logger.info(f"Chrome launched (headless={self.headless})")
+                    logger.info(f"Chromium launched (headless={self.headless})")
                 else:
                     # Connect to Lightpanda via CDP
                     cdp_url = os.getenv("LIGHTPANDA_CDP_URL", "http://127.0.0.1:9222")

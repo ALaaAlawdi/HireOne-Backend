@@ -19,15 +19,17 @@ logger = setup_logger(__name__)
 
 dotenv.load_dotenv()
 
-# Connect to Redis
-redis_client = Redis(host='localhost', port=6379, db=0)
+# Connect to Redis — parse host/port from CELERY_BROKER_URL so Docker and local envs both work
+from urllib.parse import urlparse as _urlparse
+_redis_url = _urlparse(os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0"))
+redis_client = Redis(host=_redis_url.hostname, port=_redis_url.port or 6379, db=0)
 
 
 # ────────────────────────────────────────────────────────────────
 # Job Search Tasks
 # ────────────────────────────────────────────────────────────────
 
-# @shared_task
+@shared_task
 def run_job_search_for_single_user(user_id):
     """
     Run job search for a single user. Called with a staggered countdown
@@ -63,7 +65,7 @@ def run_job_search_for_single_user(user_id):
         logger.info("Lock released for job search", extra={"user_id": user_id})
 
 
-# @shared_task
+@shared_task
 def run_job_search_for_all_users():
     """
     Schedules a staggered job search for every user so they are NOT all
@@ -143,7 +145,7 @@ def run_scraper_for_single_user(user_id):
         logger.info("Scraper lock released", extra={"user_id": user_id})
 
 
-# @shared_task
+@shared_task
 def run_single_scraper():
     """
     Schedule job-application scraping for a batch of users.
@@ -177,7 +179,7 @@ def run_single_scraper():
         logger.info("Global scraper scheduling lock released.")
 
 
-# @shared_task
+@shared_task
 def run_smooth_apply_for_all_users():
     """
     Scheduled coordinator (runs daily via Celery Beat).
@@ -233,7 +235,7 @@ def _compute_pending_status(user_report, now):
     return False
 
 
-# @shared_task
+@shared_task
 def report_frequency():
     """
     Check reporting frequency for each user and send a report email
@@ -279,7 +281,7 @@ def report_frequency():
             logger.error("Failed to generate report", extra={"user_id": user.id})
 
 
-# @shared_task
+@shared_task
 def change_report_frequency():
     """
     Update is_pending status for all users based on their reporting frequency.
@@ -350,7 +352,7 @@ def provision_smooth_account(self, user_id: int):
         raise self.retry(exc=e)
 
 
-# @shared_task
+@shared_task
 def run_smooth_apply_for_user(user_id: int):
     """
     Apply to all pending external (non-Easy-Apply) jobs for a single user
@@ -387,10 +389,88 @@ def run_smooth_apply_for_user(user_id: int):
 
 
 # ────────────────────────────────────────────────────────────────
+# LinkedIn Profile Update Task
+# ────────────────────────────────────────────────────────────────
+
+@shared_task(queue="browser")
+def update_linkedin_profile_for_user(user_id: int):
+    """
+    Write the user's DB profile data to their LinkedIn account via Steel Browser.
+
+    Flow:
+      1. Fetch LinkedIn credentials (SmoothAccount email/password).
+      2. Create/reuse Steel session (via Steel Profile).
+      3. Log in to LinkedIn (skip if already authenticated via profile).
+      4. Call update_linkedin_profile(user, page) which fills About, Experience,
+         Education, and Certifications sections.
+
+    Routed to the 'browser' queue (concurrency=1).
+    """
+    from authapp.easy_apply_jobs import (
+        _create_or_load_session,
+        _get_linkedin_credentials,
+        detect_if_logged_in,
+        login_linkedin,
+    )
+    from authapp.linkedin_profile_updater import update_linkedin_profile
+    from playwright.sync_api import sync_playwright
+
+    lock = redis_client.lock(f"linkedin-profile-update-lock:{user_id}", timeout=600)
+    if not lock.acquire(blocking=False):
+        logger.warning("LinkedIn profile update already running — skipping", extra={"user_id": user_id})
+        return
+
+    try:
+        user = User.objects.get(pk=user_id)
+    except User.DoesNotExist:
+        logger.warning(f"User {user_id} not found — skipping LinkedIn profile update")
+        lock.release()
+        return
+
+    email, password = _get_linkedin_credentials(user)
+    if not email:
+        logger.error(f"No LinkedIn credentials for user {user_id} — skipping profile update")
+        lock.release()
+        return
+
+    steel_client, session = _create_or_load_session(user)
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.connect_over_cdp(
+                f"wss://connect.steel.dev?apiKey={os.getenv('STEEL_API_KEY')}&sessionId={session.id}"
+            )
+            context = browser.contexts[0]
+            context.set_extra_http_headers({"Accept-Language": "en-US,en;q=0.9"})
+            page = context.pages[0] if context.pages else context.new_page()
+            page.wait_for_timeout(3_000)
+
+            if not detect_if_logged_in(page):
+                login_linkedin(page, email, password)
+            if not detect_if_logged_in(page):
+                raise RuntimeError("Not logged in after login attempt — aborting profile update")
+
+            update_linkedin_profile(user, page)
+            logger.info(f"LinkedIn profile updated for user {user_id}")
+
+    except Exception as e:
+        logger.error(f"LinkedIn profile update error for user {user_id}: {e}", exc_info=True)
+        raise
+    finally:
+        try:
+            steel_client.sessions.release(session.id)
+        except Exception:
+            pass
+        try:
+            lock.release()
+        except Exception:
+            pass
+
+
+# ────────────────────────────────────────────────────────────────
 # RAG Tasks
 # ────────────────────────────────────────────────────────────────
 
-# @shared_task(bind=True, max_retries=3, default_retry_delay=5)
+@shared_task(bind=True, max_retries=3, default_retry_delay=5)
 def generate_rag_task(self, user_id):
     try:
         status, message = generate_user_text_rag(user_id)
