@@ -36,7 +36,7 @@ def get_or_update_userDetails(user: int, extracted_info: Dict[str, Any]) -> None
                 "first_name": safe_b64encode(extracted_info.get("first_name", "")),
                 "last_name": safe_b64encode(extracted_info.get("last_name", "")),
                 "position": safe_b64encode(extracted_info.get("Job_title", "")),
-                "location": safe_b64encode(extracted_info.get("location", "")),
+                "location": safe_b64encode(extracted_info.get("location", "") or "Saudi Arabia"),
                 "mobile_number": safe_b64encode(extracted_info.get("telephone", "")),
                 "user_skills": safe_b64encode(
                     json.dumps(extracted_info.get("Skills", []))
