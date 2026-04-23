@@ -2,7 +2,7 @@ import requests
 from django.conf import settings
 from django.core.mail import  EmailMultiAlternatives
 from django.conf import settings
-from .logger import setup_logger
+from apps.core.logger import setup_logger
 import imaplib
 import email
 from email.header import decode_header

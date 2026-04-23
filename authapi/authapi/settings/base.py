@@ -245,19 +245,19 @@ Generate_REPORT = os.getenv("Generate_REPORT")
 # CELERY BEAT SCHEDULE
 # ────────────────────────────────────────────────────────────────
 CELERY_BEAT_SCHEDULE = {
-    # "search_for_jobs_after_24_hours": {
-    #     "task": "authapp.tasks.run_job_search_for_all_users",
-    #     "schedule": 60,
-    #     # "schedule": crontab(minute=30, hour="1,6,10,21"),
-    # },
-    # "apply_for_user_jobs_every_hour": {
-    #     "task": "authapp.tasks.run_single_scraper",
-    #    "schedule": crontab(minute="*/1"),  # every 10 minutes
-    #     # "schedule": crontab(
-    #     #         minute=30,
-    #     #         hour="*",
-    #     #     ),  # runs 00:30, 01:30, 02:30, ... 23:30
-    # },
+    "search_for_jobs_after_24_hours": {
+        "task": "authapp.tasks.run_job_search_for_all_users",
+        "schedule": 60,
+        # "schedule": crontab(minute=30, hour="1,6,10,21"),
+    },
+    "apply_for_user_jobs_every_hour": {
+        "task": "authapp.tasks.run_single_scraper",
+       "schedule": crontab(minute="*/1"),  # every 10 minutes
+        # "schedule": crontab(
+        #         minute=30,
+        #         hour="*",
+        #     ),  # runs 00:30, 01:30, 02:30, ... 23:30
+    },
     # "report_frequency": {
     #     "task": "authapp.tasks.report_frequency",
     #     "schedule": crontab(minute=0, hour="*/2"),
@@ -276,16 +276,16 @@ CELERY_BEAT_SCHEDULE = {
         #   hour=8,  minute=30  → 08:30 UTC
         #   hour="9,18"         → 09:00 and 18:00 UTC (twice a day)
     },
-    # "report_frequency": {
-    #     "task": "authapp.tasks.report_frequency",
-    #     "schedule": crontab(minute=0, hour="*/2"),
-    #     # "schedule": 60,
-    # },
-    # "change_report_frequency":{
-    #     "task":"authapp.tasks.change_report_frequency",
-    #    "schedule": crontab(minute=0, hour="*/2"),
-    #     # "schedule": 60,
-    # },
+    "report_frequency": {
+        "task": "authapp.tasks.report_frequency",
+        "schedule": crontab(minute=0, hour="*/2"),
+        # "schedule": 60,
+    },
+    "change_report_frequency":{
+        "task":"authapp.tasks.change_report_frequency",
+       "schedule": crontab(minute=0, hour="*/2"),
+        # "schedule": 60,
+    },
 
     
 }

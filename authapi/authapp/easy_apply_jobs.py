@@ -111,6 +111,11 @@ def _save_steel_profile_id(user, profile_id: str) -> None:
     SteelProfile.objects.create(user=user, profile_id=profile_id)
 
 
+def _clear_steel_profile_id(user) -> None:
+    """Delete the stored Steel profile for the user so the next run creates a fresh one."""
+    SteelProfile.objects.filter(user=user).delete()
+
+
 def _update_job_status(job_id, status: str) -> None:
     """Update a job's status in the database."""
     updated = UserJobs.objects.filter(pk=job_id).update(status=status)
@@ -120,49 +125,60 @@ def _update_job_status(job_id, status: str) -> None:
         logger.warning(f"Job {job_id} not found when updating status to {status}")
 
 
-def _fetch_verification_code(user) -> str:
+def _fetch_verification_code(imap_email: str, imap_password: str) -> str:
     """
     Fetch the LinkedIn email-verification PIN from the user's domain IMAP inbox.
-    Uses the domain email stored in SmoothAccount (created at signup).
+    Credentials are passed in — no ORM queries (safe to call inside Playwright context).
     """
-    from apps.linkedin.models import SmoothAccount
     from authapp.email_helpers import fetch_linkedin_verification_code
 
-    account = SmoothAccount.objects.filter(user=user).first()
-    if not account or not account.smooth_email:
-        raise RuntimeError(
-            f"No domain email for user {user.pk} — cannot fetch verification code"
-        )
+    if not imap_email or not imap_password:
+        raise RuntimeError("No IMAP credentials provided — cannot fetch verification code")
 
-    code = fetch_linkedin_verification_code(account.smooth_email, account.smooth_password)
+    code = fetch_linkedin_verification_code(imap_email, imap_password)
     if not code:
         raise RuntimeError("LinkedIn verification code not found in domain inbox")
 
-    logger.info(f"Verification code retrieved from domain inbox", extra={"user_id": user.pk})
+    logger.info(f"Verification code retrieved from domain inbox for {imap_email}")
     return code
 
 
 # ── Steel session management ──────────────────────────────────────────────────
 
 def _create_steel_session(
-    # proxy_location: str = "RIYADH",
-    # solve_cap: bool = True,
+    proxy_location: str = "RIYADH",
+    solve_cap: bool = True,
     session_timeout: float = 900_000,  # 15 min — Steel hobby plan max
-    # user_profile_id: str = None,
-    # persist_profile: bool = False,
+    user_profile_id: str = None,
+    persist_profile: bool = False,
 ):
     steel_client = Steel(steel_api_key=os.getenv("STEEL_API_KEY"))
     kwargs = dict(
-        use_proxy=False,
-        # use_proxy={"geolocation": {"city": proxy_location}},
-        # solve_captcha=solve_cap,
+        use_proxy={"geolocation": {"city": proxy_location}},
+        solve_captcha=solve_cap,
         timeout=session_timeout,
-        # persist_profile=persist_profile,
+        persist_profile=persist_profile,
     )
-    # if user_profile_id:
-    #     kwargs["profile_id"] = user_profile_id
+    if user_profile_id:
+        kwargs["profile_id"] = user_profile_id
 
-    return steel_client, steel_client.sessions.create(**kwargs)
+    for attempt in range(1, 4):
+        try:
+            return steel_client, steel_client.sessions.create(**kwargs)
+        except Exception as e:
+            logger.warning(f"Steel session create failed (attempt {attempt}/3): {e}")
+            if attempt < 3:
+                time.sleep(15)
+            else:
+                raise
+
+
+_UUID_RE = re.compile(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+)
+
+def _valid_uuid(value) -> bool:
+    return bool(value and _UUID_RE.match(str(value)))
 
 
 def _create_or_load_session(user):
@@ -171,38 +187,38 @@ def _create_or_load_session(user):
     Saves new profile IDs to the SteelProfile model.
     Returns (steel_client, session).
     """
-    # existing_profile_id = _get_steel_profile_id(user)
+    existing_profile_id = _get_steel_profile_id(user)
 
-    # if existing_profile_id:
-    #     logger.info(f"Reusing Steel profile: {existing_profile_id}")
-    #     return _create_steel_session(
-    #         user_profile_id=existing_profile_id,
-    #         persist_profile=True,
-    #     )
+    if _valid_uuid(existing_profile_id):
+        logger.info(f"Reusing Steel profile: {existing_profile_id}")
+        return _create_steel_session(
+            user_profile_id=existing_profile_id,
+            persist_profile=True,
+        )
 
     logger.info("Creating new Steel session...")
-    steel_client, session = _create_steel_session()
-    # _save_steel_profile_id(user, session.profileId)
+    steel_client, session = _create_steel_session(persist_profile=True)
+    if _valid_uuid(session.profile_id):
+        _save_steel_profile_id(user, session.profile_id)
+        logger.info(f"Steel profile saved: {session.profile_id}", extra={"user_id": user.pk})
+    else:
+        logger.warning(f"Steel returned no valid profile_id — session will not be reused", extra={"user_id": user.pk})
     return steel_client, session
 
 
 # ── Browser helpers ───────────────────────────────────────────────────────────
 
 def detect_if_logged_in(page) -> bool:
-    """Check whether the LinkedIn session is already authenticated."""
+    """Navigate to LinkedIn feed; if we land on /feed/ we are already signed in."""
     try:
-        page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=60000)
-        if "feed" in page.url:
-            user_icon = page.locator("img.global-nav__me-photo, div.feed-identity-module")
-            if user_icon.count() > 0:
-                return True
-        return False
+        page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=60_000)
+        return "feed" in page.url
     except Exception as e:
         logger.error(f"detect_if_logged_in error: {e}")
         return False
 
 
-def check_login_error(page, user) -> None:
+def check_login_error(page, imap_email: str, imap_password: str) -> None:
     """Handle CAPTCHA, email-PIN verification, and wrong-password errors after login."""
 
     # ── CAPTCHA ───────────────────────────────────────────────────────────────
@@ -249,11 +265,14 @@ def check_login_error(page, user) -> None:
             page.wait_for_selector(PIN_INPUT, timeout=15_000)
             page.wait_for_timeout(5_000)
 
-            code = _fetch_verification_code(user)
+            code = _fetch_verification_code(imap_email, imap_password)
             page.fill(PIN_INPUT, code)
             page.wait_for_timeout(500)
             page.click(SUBMIT_BTN)
-            page.wait_for_load_state("networkidle", timeout=40_000)
+            try:
+                page.wait_for_load_state("domcontentloaded", timeout=40_000)
+            except Exception:
+                pass
 
             if page.locator("form#email-pin-challenge").count() == 0:
                 logger.info("Email PIN accepted.")
@@ -290,7 +309,7 @@ def check_login_error(page, user) -> None:
             pass
 
 
-def login_linkedin(page, email: str, password: str, user) -> bool:
+def login_linkedin(page, email: str, password: str) -> bool:
     """Log in to LinkedIn. Returns True on success, raises on failure."""
     logger.info("Logging in to LinkedIn...")
     page.goto("https://www.linkedin.com/login", wait_until="load")
@@ -307,7 +326,7 @@ def login_linkedin(page, email: str, password: str, user) -> bool:
     submit_btn.click()
     page.wait_for_timeout(random.randint(300, 500))
 
-    check_login_error(page, user)
+    check_login_error(page, email, password)
     page.wait_for_load_state("domcontentloaded", timeout=120_000)
     logger.info("LinkedIn login successful.")
     return True
@@ -786,6 +805,8 @@ def _process_single_job(page, job: dict, user_id) -> dict:
             _update_job_status(job_id, JOB_STATUS_RETRY)
             result.update(status=JOB_STATUS_RETRY, error=str(e)[:120])
     else:
+        logger.warning(f"Easy Apply button not found for job {job_id} — marking as direct-apply")
+        _update_job_status(job_id, JOB_STATUS_DIRECT_APPLY)
         result["status"] = JOB_STATUS_DIRECT_APPLY
 
     return result
@@ -850,13 +871,20 @@ def apply_easy_jobs_for_user(user) -> list:
                 f"wss://connect.steel.dev?apiKey={os.getenv('STEEL_API_KEY')}&sessionId={session.id}"
             )
             context = browser.contexts[0]
+            context.set_extra_http_headers({"Accept-Language": "en-US,en;q=0.9"})
             page    = context.pages[0] if context.pages else context.new_page()
-
+            # wait make sure it is loading properly before navigating
+            page.wait_for_timeout(5_000)
             # Log in (or skip if session already has auth cookies)
             if not detect_if_logged_in(page):
-                login_linkedin(page, email, password, user)
+                login_linkedin(page, email, password)
             else:
                 logger.info("Already logged in via Steel profile — skipping login.")
+
+            # Confirm we are on the LinkedIn feed before touching any jobs
+            if not detect_if_logged_in(page):
+                raise RuntimeError("Not on LinkedIn feed after login — aborting job processing")
+            logger.info("Confirmed on LinkedIn feed — starting job processing.", extra={"user_id": user.pk})
 
             for i, job in enumerate(jobs, 1):
                 logger.info(f"[{i}/{len(jobs)}] {job.get('job_title')}", extra={"user_id": user.pk})
@@ -870,8 +898,16 @@ def apply_easy_jobs_for_user(user) -> list:
             )
 
     except Exception as e:
-        logger.error(f"Easy Apply session error: {e}", extra={"user_id": user.pk})
-        raise
+        err_str = str(e)
+        if "ERR_CERT_AUTHORITY_INVALID" in err_str:
+            logger.warning(
+                "Steel profile has SSL cert issue — clearing profile so next run creates a fresh one.",
+                extra={"user_id": user.pk},
+            )
+            _clear_steel_profile_id(user)
+        else:
+            logger.error(f"Easy Apply session error: {e}", extra={"user_id": user.pk})
+            raise
     finally:
         try:
             steel_client.sessions.release(session.id)

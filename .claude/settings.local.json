@@ -46,10 +46,12 @@
       "Read(//e/ai_projects/hireOne/hireone_fe/client/src/**)",
       "Read(//e/ai_projects/hireOne/hireone_fe/**)",
       "Bash(pip freeze *)",
-      "Read(//e/ai_projects/hireOne/**)"
+      "Read(//e/ai_projects/hireOne/**)",
+      "Bash(python3 -c ' *)"
     ],
     "additionalDirectories": [
-      "E:\\ai_projects\\hireOne\\hireone_fe\\client\\src\\pages"
+      "E:\\ai_projects\\hireOne\\hireone_fe\\client\\src\\pages",
+      "E:\\ai_projects\\hireOne\\hireone_fe\\client\\src"
     ]
   }
 }
