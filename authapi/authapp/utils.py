@@ -328,12 +328,8 @@ def scrape_and_save_jobs_for_title(user: User) -> tuple:
     ]
 
     async def _run_for_title(title: str, title_tasks: list) -> list:
-        from apps.linkedin.queries import get_profile_id, save_profile_id
-
         api_key = os.getenv("STEEL_API_KEY")
         steel_client = Steel(steel_api_key=api_key)
-
-        existing_profile_id = get_profile_id(user)
 
         # Retry session creation — Steel API occasionally returns 500 transiently
         steel_session = None
@@ -342,8 +338,6 @@ def scrape_and_save_jobs_for_title(user: User) -> tuple:
                 steel_session = steel_client.sessions.create(
                     use_proxy=False,
                     timeout=900_000,  # 15 minutes per title
-                    profile_id=existing_profile_id or None,
-                    persist_profile=True,
                 )
                 break
             except Exception as e:
@@ -352,9 +346,6 @@ def scrape_and_save_jobs_for_title(user: User) -> tuple:
                     await asyncio.sleep(15)
                 else:
                     raise
-
-        if steel_session.profile_id and not existing_profile_id:
-            save_profile_id(user, steel_session.profile_id)
 
         logger.info(f"Steel session created for title '{title}': {steel_session.id}", extra={"user_id": user_id})
         results = []

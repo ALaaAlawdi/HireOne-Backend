@@ -242,7 +242,7 @@ def detect_if_logged_in(page) -> bool:
     """Navigate to LinkedIn feed; if we land on /feed/ we are already signed in."""
     try:
         page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=60_000)
-        return "feed" in page.url
+        return "/feed" in page.url
     except Exception:
         return False
 

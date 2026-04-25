@@ -873,22 +873,40 @@ def apply_easy_jobs_for_user(user) -> list:
             context = browser.contexts[0]
             context.set_extra_http_headers({"Accept-Language": "en-US,en;q=0.9"})
             page    = context.pages[0] if context.pages else context.new_page()
-            # wait make sure it is loading properly before navigating
-            page.wait_for_timeout(5_000)
-            # Log in (or skip if session already has auth cookies)
-            if not detect_if_logged_in(page):
-                login_linkedin(page, email, password)
-            else:
-                logger.info("Already logged in via Steel profile — skipping login.")
+            page.wait_for_timeout(3_000)
 
-            # Confirm we are on the LinkedIn feed before touching any jobs
-            if not detect_if_logged_in(page):
-                raise RuntimeError("Not on LinkedIn feed after login — aborting job processing")
+            # ── Initial login check ───────────────────────────────────────────
+            # Navigate to the feed, wait for it to settle, then check the URL.
+            page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=60_000)
+            page.wait_for_timeout(3_000)
+
+            if "feed" not in page.url:
+                logger.info("Not on feed — logging in.", extra={"user_id": user.pk})
+                login_linkedin(page, email, password)
+                page.wait_for_timeout(2_000)
+                if "feed" not in page.url:
+                    raise RuntimeError("Not on LinkedIn feed after login — aborting job processing")
+            else:
+                logger.info("Already logged in — on feed.", extra={"user_id": user.pk})
+
             logger.info("Confirmed on LinkedIn feed — starting job processing.", extra={"user_id": user.pk})
 
             for i, job in enumerate(jobs, 1):
                 logger.info(f"[{i}/{len(jobs)}] {job.get('job_title')}", extra={"user_id": user.pk})
+
                 result = _process_single_job(page, job, user.pk)
+
+                # After each job, check if LinkedIn redirected us to a login page.
+                # This catches mid-session logouts without navigating to /feed/ every time.
+                current_url = page.url.lower()
+                if "login" in current_url or "authwall" in current_url or "checkpoint" in current_url:
+                    logger.warning("Session expired mid-run — re-logging in.", extra={"user_id": user.pk})
+                    login_linkedin(page, email, password)
+                    page.wait_for_timeout(2_000)
+                    if "feed" not in page.url.lower():
+                        logger.error("Re-login failed — aborting remaining jobs.", extra={"user_id": user.pk})
+                        break
+
                 results.append(result)
                 page.wait_for_timeout(2_000)
 
