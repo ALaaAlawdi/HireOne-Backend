@@ -55,6 +55,14 @@ promptAnswerCv = f"""
     Remove any prefix like +966, +1, or +44
     Example: If full number is "+966 555 123 4567", return "555 123 4567"
 
+    School / University / College Questions:
+    If the question asks about a school, university, or college name, return ONLY the name of the institution.
+    Do NOT include the major, degree, description, dates, or any other information.
+    Return only ONE institution name — the most recent or most relevant one from the CV.
+    Example: "King Abdulaziz University"
+    Example: "University of California, Berkeley"
+    Do NOT return multiple schools or any extra text.
+
     What is your level of proficiency in languge * ?
     Select an option
     "None"
@@ -255,12 +263,20 @@ promptAIPrediction = """
     Example: If full number is "+966 555 123 4567", return "555 123 4567"
     - If unavailable, generate a realistic number.
 
+    School / University / College Questions:
+    If the question asks about a school, university, or college name, return ONLY the name of the institution.
+    Do NOT include the major, degree, description, dates, or any other information.
+    Return only ONE institution name — the most recent or most relevant one from the CV.
+    Example: "King Abdulaziz University"
+    Example: "University of California, Berkeley"
+    Do NOT return multiple schools or any extra text.
+
     What is your level of proficiency in languge * ?
     Select an option
     "None"
     "Conversational"
     "Professional"
-    "Native or bilingual" 
+    "Native or bilingual"
     - Choose based on CV content or choose based on nationality or education.
 
     2. Yes/No and True/False Questions

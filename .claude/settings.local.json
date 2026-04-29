@@ -47,7 +47,13 @@
       "Read(//e/ai_projects/hireOne/hireone_fe/**)",
       "Bash(pip freeze *)",
       "Read(//e/ai_projects/hireOne/**)",
-      "Bash(python3 -c ' *)"
+      "Bash(python3 -c ' *)",
+      "Bash(python manage.py migrate jobs 0002_userjobs_posted_raw --settings=authapi.settings.local)",
+      "Bash(python manage.py migrate jobs 0003_userjobs_url_max_length --settings=authapi.settings.local)",
+      "Bash(python manage.py migrate jobs --settings=authapi.settings.local)",
+      "Bash(python manage.py shell --settings=authapi.settings.local -c ' *)",
+      "Bash(python -c ' *)",
+      "Read(//e/e/ai_projects/hire1/authapi/apps/profiles/**)"
     ],
     "additionalDirectories": [
       "E:\\ai_projects\\hireOne\\hireone_fe\\client\\src\\pages",

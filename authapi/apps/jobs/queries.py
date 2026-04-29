@@ -40,20 +40,23 @@ def save_jobs_from_response(user, jobs):
             continue
 
         try:
+            def _s(val, max_len=255):
+                return (str(val).strip() if val else "")[:max_len]
+
             user_jobs = UserJobs(
                 user_id=user,
-                job_title=job.get("job_title", "").strip(),
-                company_name=job.get("company") or job.get("company_name", ""),
-                company_url=job.get("company_url", "").strip(),
-                location=job.get("location", "").strip(),
-                job_url=job_url,
-                apply_url=job.get("apply_url", "").strip(),
-                work_type=job.get("work_type") or "unknown",
-                posted_at=job.get("posted_at", "").strip(),
-                salary=job.get("salary") or "",
+                job_title=_s(job.get("job_title")),
+                company_name=_s(job.get("company") or job.get("company_name")),
+                company_url=_s(job.get("company_url"), 500),
+                location=_s(job.get("location")),
+                job_url=_s(job_url, 500),
+                apply_url=_s(job.get("apply_url"), 500),
+                work_type=_s(job.get("work_type") or "unknown"),
+                posted_at=_s(job.get("posted_at")),
+                posted_raw=_s(job.get("posted_raw")),
+                salary=_s(job.get("salary")),
                 description=job.get("description", "").strip(),
                 is_easy_apply=job.get("is_easy_apply", True),
-                created_at=job.get("created_at", "").strip(),
             )
             user_jobs.status = JobStatus.IN_PROGRESS if user_jobs.is_easy_apply else JobStatus.DIRECT_APPLY
             user_jobs.save()

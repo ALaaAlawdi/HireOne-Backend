@@ -234,6 +234,87 @@ class StripeService:
             raise
 
     @staticmethod
+    def create_checkout_session(user: User, plan_id: int, success_url: str, cancel_url: str):
+        """Create a Stripe Checkout Session (hosted payment page)"""
+        try:
+            stripe_customer_id = StripeService.create_or_get_customer(user)
+            plan = Plans.objects.get(id=plan_id)
+            amount_cents = int(plan.price * 100)
+            session = stripe.checkout.Session.create(
+                customer=stripe_customer_id,
+                payment_method_types=["card"],
+                line_items=[{
+                    "price_data": {
+                        "currency": settings.STRIPE_CURRENCY.lower(),
+                        "product_data": {
+                            "name": plan.name,
+                            "description": plan.description or plan.name,
+                        },
+                        "unit_amount": amount_cents,
+                    },
+                    "quantity": 1,
+                }],
+                mode="payment",
+                success_url=success_url,
+                cancel_url=cancel_url,
+                metadata={
+                    "user_id": str(user.id),
+                    "plan_id": str(plan_id),
+                    "user_email": user.email,
+                },
+            )
+            logger.info(f"Created checkout session for user {user.email}: {session.id}")
+            return session
+        except stripe.error.StripeError as e:
+            logger.error(f"Error creating checkout session: {str(e)}")
+            raise
+        except Plans.DoesNotExist:
+            logger.error(f"Plan with ID {plan_id} not found")
+            raise
+
+    @staticmethod
+    def confirm_checkout_session(session_id: str, user: User):
+        """Confirm a checkout session and activate the user's plan"""
+        try:
+            from django.utils import timezone
+            from datetime import timedelta
+
+            session = stripe.checkout.Session.retrieve(session_id)
+            if session.payment_status != "paid":
+                return False, "Payment not completed"
+
+            plan_id = int(session.metadata.get("plan_id"))
+            plan = Plans.objects.get(id=plan_id)
+
+            if plan.duration == "1D":
+                end_date = timezone.now() + timedelta(days=1)
+            else:
+                end_date = timezone.now() + timedelta(days=30)
+
+            existing = UserPlans.objects.filter(user=user, plan=plan)
+            if existing.exists():
+                existing.update(
+                    is_active=True,
+                    start_date=timezone.now(),
+                    end_date=end_date,
+                    is_cancelled=False,
+                )
+                user_plan = existing.first()
+            else:
+                user_plan = UserPlans.objects.create(
+                    user=user,
+                    plan=plan,
+                    is_active=True,
+                    start_date=timezone.now(),
+                    end_date=end_date,
+                )
+            logger.info(f"Checkout confirmed for user {user.email}, plan {plan.name}")
+            return True, user_plan
+        except stripe.error.StripeError as e:
+            logger.error(f"Error confirming checkout session: {str(e)}")
+            raise
+
+    @staticmethod
     def handle_webhook_event(event_data: dict) -> bool:
         """Handle incoming Stripe webhook events"""
         try:

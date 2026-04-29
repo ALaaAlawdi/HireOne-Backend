@@ -40,12 +40,12 @@ def create_rag_file_on_preferences_update(sender, instance, created, **kwargs):
     try:
 
         if created:
-            logger.info(f"Signal (UserPreferences saved) triggered for user ID: {instance.user.id}. Created: {created}")
-            generate_rag_task.delay(instance.user.id)
+            logger.info(f"Signal (UserPreferences saved) triggered for user ID: {instance.user_id_id}. Created: {created}")
+            generate_rag_task.delay(instance.user_id_id)
             return
-    
+
     except Exception as e:
-        logger.error(f"[RAG] Error for user {instance.user.id}: {str(e)}")
-        raise Exception(f"[RAG] Error for user {instance.user.id}: {str(e)}")
+        logger.error(f"[RAG] Error for user {instance.user_id_id}: {str(e)}")
+        raise Exception(f"[RAG] Error for user {instance.user_id_id}: {str(e)}")
   
 

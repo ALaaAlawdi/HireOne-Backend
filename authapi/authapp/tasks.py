@@ -2,7 +2,8 @@ from celery import shared_task
 from django.contrib.auth.models import User
 from apps.reports.models import UserReports
 from apps.profiles.models import UserPreferences
-from .utils import scrape_and_save_jobs_for_title, generate_user_text_rag
+from .utils import generate_user_text_rag
+from .linkedin_job_scraper import scrape_and_save_jobs_for_user
 from django.utils import timezone
 from datetime import timedelta
 from django.conf import settings
@@ -46,7 +47,7 @@ def run_job_search_for_single_user(user_id):
         user = User.objects.get(pk=user_id)
         logger.info("Starting job search", extra={"user_id": user_id, "email": user.email})
 
-        success, message = scrape_and_save_jobs_for_title(user)
+        success, message = scrape_and_save_jobs_for_user(user)
 
         if success:
             logger.info(message, extra={"user_id": user_id})
@@ -68,17 +69,44 @@ def run_job_search_for_single_user(user_id):
 @shared_task
 def run_job_search_for_all_users():
     """
-    Schedules a staggered job search for every user so they are NOT all
-    searched at the same moment. Each user's task is dispatched with an
-    increasing countdown (STAGGER_SECONDS apart), spreading the load over time.
+    Every 2 hours: pick the next rotating batch of JOB_SEARCH_BATCH_SIZE users
+    (who have preferences set) and run their job search IN PARALLEL using threads.
+
+    Rotation: Redis key 'job_search_batch_offset' tracks where we left off.
+    Each run advances the offset by JOB_SEARCH_BATCH_SIZE, wrapping around when
+    all users have been covered.
     """
-    STAGGER_SECONDS = 0  # workers pick up tasks as they become free (concurrency controls parallelism)
+    import concurrent.futures
 
-    task_lock = redis_client.lock("global-job-search-task-lock", timeout=1800)
+    BATCH_SIZE = int(os.getenv("JOB_SEARCH_BATCH_SIZE", 10))
 
+    task_lock = redis_client.lock("global-job-search-task-lock", timeout=7200)
     if not task_lock.acquire(blocking=False):
         logger.warning("Another job search scheduling task is already running. Aborting.")
         return
+
+    def _run_user(user_id):
+        user_lock = redis_client.lock(f"job-search-lock:{user_id}", timeout=3600)
+        if not user_lock.acquire(blocking=False):
+            logger.warning("Skipping user — job search already in progress", extra={"user_id": user_id})
+            return
+        try:
+            user = User.objects.get(pk=user_id)
+            logger.info(f"[Thread] Starting job search for user {user_id}")
+            success, message = scrape_and_save_jobs_for_user(user)
+            if success:
+                logger.info(message, extra={"user_id": user_id})
+            else:
+                logger.warning(message, extra={"user_id": user_id})
+        except User.DoesNotExist:
+            logger.warning(f"User {user_id} not found — skipping job search")
+        except Exception as e:
+            logger.error(f"Job search error for user {user_id}: {e}", exc_info=True)
+        finally:
+            try:
+                user_lock.release()
+            except Exception:
+                pass
 
     try:
         user_ids = list(
@@ -86,22 +114,27 @@ def run_job_search_for_all_users():
             .exclude(job_titles__isnull=True)
             .exclude(job_locations=[])
             .exclude(job_locations__isnull=True)
+            .order_by("user_id")
             .values_list("user_id", flat=True)
         )
+        total = len(user_ids)
+        if not total:
+            logger.info("No eligible users for job search — skipping.")
+            return
+
+        offset = int(redis_client.get("job_search_batch_offset") or 0) % total
+        batch = user_ids[offset:offset + BATCH_SIZE]
+        redis_client.set("job_search_batch_offset", (offset + BATCH_SIZE) % total)
+
         logger.info(
-            f"Scheduling staggered job search for {len(user_ids)} users "
-            f"({STAGGER_SECONDS}s apart)"
+            f"Running job search for {len(batch)} users in parallel "
+            f"(batch offset {offset}–{offset + len(batch) - 1} of {total})"
         )
 
-        for i, user_id in enumerate(user_ids):
-            countdown = i * STAGGER_SECONDS
-            run_job_search_for_single_user.apply_async(
-                args=[user_id],
-                countdown=countdown,
-            )
-            logger.info(f"User {user_id} scheduled in {countdown}s")
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(batch)) as executor:
+            executor.map(_run_user, batch)
 
-        logger.info("All user job searches have been scheduled.")
+        logger.info("All users in this job search batch have finished.")
 
     finally:
         task_lock.release()
@@ -148,31 +181,64 @@ def run_scraper_for_single_user(user_id):
 @shared_task
 def run_single_scraper():
     """
-    Schedule job-application scraping for a batch of users.
-    Instead of opening 10 browsers at once (old behaviour), each user is
-    dispatched as a separate task to the 'browser' queue which runs with
-    concurrency=1 — so browsers open one at a time, protecting the server.
-    """
-    task_lock = redis_client.lock("global-scraper-task-lock", timeout=600)
+    Every 2 hours: pick the next rotating batch of SCRAPER_BATCH_SIZE users
+    and run them ALL IN PARALLEL using threads inside this single task.
 
+    Rotation: Redis key 'easy_apply_batch_offset' tracks where we left off.
+    Each run advances the offset by SCRAPER_BATCH_SIZE, wrapping around when
+    all users have been covered.
+    """
+    import concurrent.futures
+    from .easy_apply_jobs import apply_easy_jobs_for_user
+
+    BATCH_SIZE = int(os.getenv("SCRAPER_BATCH_SIZE", 10))
+
+    task_lock = redis_client.lock("global-scraper-task-lock", timeout=7200)
     if not task_lock.acquire(blocking=False):
         logger.warning("Another run_single_scraper task is already running. Aborting.")
         return
 
-    try:
-        # Pick a random batch; keep small for low-resource servers
-        MAX_BATCH = int(os.getenv("SCRAPER_BATCH_SIZE", 10))
-        users = list(User.objects.order_by("?")[:MAX_BATCH])
-        logger.info(f"Scheduling scraper for {len(users)} users (one at a time via browser queue)")
+    def _run_user(user_id):
+        user_lock = redis_client.lock(f"user-lock:{user_id}", timeout=3600)
+        if not user_lock.acquire(blocking=False):
+            logger.warning(f"Skipping user {user_id} — scraper already running")
+            return
+        try:
+            user = User.objects.get(pk=user_id)
+            logger.info(f"[Thread] Starting Easy Apply for user {user_id}")
+            apply_easy_jobs_for_user(user)
+        except User.DoesNotExist:
+            logger.warning(f"User {user_id} not found — skipping")
+        except RuntimeError as e:
+            logger.warning(f"Scraper skipped for user {user_id}: {e}")
+        except Exception as e:
+            logger.error(f"Scraper error for user {user_id}: {e}", exc_info=True)
+        finally:
+            try:
+                user_lock.release()
+            except Exception:
+                pass
 
-        for i, user in enumerate(users):
-            # Small stagger so the queue doesn't get flooded all at once
-            countdown = i * int(os.getenv("SCRAPER_STAGGER_SECONDS", 30))
-            run_scraper_for_single_user.apply_async(
-                args=[user.pk],
-                countdown=countdown,
-            )
-            logger.info(f"User {user.pk} scraper scheduled in {countdown}s")
+    try:
+        user_ids = list(User.objects.order_by("id").values_list("id", flat=True))
+        total = len(user_ids)
+        if not total:
+            logger.info("No users found — skipping scraper run.")
+            return
+
+        offset = int(redis_client.get("easy_apply_batch_offset") or 0) % total
+        batch = user_ids[offset:offset + BATCH_SIZE]
+        redis_client.set("easy_apply_batch_offset", (offset + BATCH_SIZE) % total)
+
+        logger.info(
+            f"Running easy apply for {len(batch)} users in parallel "
+            f"(batch offset {offset}–{offset + len(batch) - 1} of {total})"
+        )
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(batch)) as executor:
+            executor.map(_run_user, batch)
+
+        logger.info("All users in this batch have finished.")
 
     finally:
         task_lock.release()
@@ -353,6 +419,19 @@ def provision_smooth_account(self, user_id: int):
 
 
 @shared_task
+def backfill_smooth_accounts():
+    """Find users without a SmoothAccount and queue provisioning for each."""
+    from apps.linkedin.models import SmoothAccount
+    provisioned_ids = set(SmoothAccount.objects.values_list("user_id", flat=True))
+    missing = User.objects.exclude(id__in=provisioned_ids)
+    count = 0
+    for user in missing:
+        provision_smooth_account.delay(user.pk)
+        count += 1
+    logger.info(f"[backfill_smooth_accounts] Queued provisioning for {count} user(s)")
+
+
+@shared_task
 def run_smooth_apply_for_user(user_id: int):
     """
     Apply to all pending external (non-Easy-Apply) jobs for a single user
@@ -403,7 +482,7 @@ def update_linkedin_profile_for_user(user_id: int):
       3. Log in to LinkedIn (skip if already authenticated via profile).
       4. Call update_linkedin_profile(user, page) which fills About, Experience,
          Education, and Certifications sections.
-
+    
     Routed to the 'browser' queue (concurrency=1).
     """
     from authapp.easy_apply_jobs import (
@@ -479,7 +558,7 @@ def generate_rag_task(self, user_id):
             raise Exception(message)
 
         logger.info(f"[RAG] Updated successfully for user {user_id}: {message}")
-        return True
+        return True 
 
     except Exception as e:
         logger.error(f"[RAG] Error for user {user_id}: {str(e)}")

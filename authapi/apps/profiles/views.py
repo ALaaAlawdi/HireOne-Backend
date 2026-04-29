@@ -874,6 +874,14 @@ class ChatbotAPIView(APIView):
         else:
             logger.info(f"[RAG] RAG already exists for user {user_id}, skipping regeneration.")
 
+        if not userRagfiles:
+            return build_response(
+                message="Resume data not ready — please upload your CV and try again.",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
         kc = KnowledgeCenter(collection_name=str(userRagfiles.file_name))
 
         docs_rag = async_to_sync(kc.get_answer)(
