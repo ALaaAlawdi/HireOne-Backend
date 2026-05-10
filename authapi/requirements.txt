@@ -1,3 +1,4 @@
+﻿2captcha-python==1.2.1
 aiofiles==25.1.0
 aiohappyeyeballs==2.6.1
 aiohttp==3.12.13
@@ -78,8 +79,8 @@ langgraph-checkpoint==3.0.1
 langgraph-prebuilt==1.0.5
 langgraph-sdk==0.2.10
 langsmith==0.1.147
--e git+https://github.com/ALaaAlawdi/HireOne-Backend.git@4051310c88aae1c16bf7f224f244138a73c36189#egg=linkedin_scraper&subdirectory=linkedin
 lxml==6.0.2
+beautifulsoup4==4.12.3
 markdown-it-py==4.0.0
 mdurl==0.1.2
 mmh3==5.2.0
@@ -161,7 +162,7 @@ typing-inspection==0.4.1
 typing_extensions==4.14.0
 tzdata==2025.2
 uritemplate==4.2.0
-urllib3==2.5.0
+urllib3==2.3.0
 uuid_utils==0.14.0
 uvicorn==0.38.0
 vine==5.1.0

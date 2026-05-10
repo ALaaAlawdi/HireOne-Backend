@@ -45,11 +45,12 @@ class SmoothAccount(models.Model):
     smooth_password — password for that email account
     smooth_api_key  — Smooth.sh API key, obtained via smooth_scraper.run_for_user()
     """
-    user            = models.OneToOneField(User, on_delete=models.CASCADE, related_name='smooth_account')
-    smooth_email    = models.EmailField(unique=True)
-    smooth_password = models.CharField(max_length=255)
-    smooth_api_key  = models.CharField(max_length=500, blank=True, default='')
-    created_at      = models.DateTimeField(auto_now_add=True)
+    user                = models.OneToOneField(User, on_delete=models.CASCADE, related_name='smooth_account')
+    smooth_email        = models.EmailField(unique=True)
+    smooth_password     = models.CharField(max_length=255)
+    smooth_api_key      = models.CharField(max_length=500, blank=True, default='')
+    is_linkedin_active  = models.BooleanField(default=False)
+    created_at          = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = 'authapp_smoothaccount'

@@ -266,22 +266,9 @@ def extract_api_key(page) -> str:
     """Reveal and return the full API key from the dashboard."""
     print("[6/6] Extracting API key from dashboard...")
 
-    masked_key = page.locator(".font-mono").first
-    masked_key.wait_for(state="visible", timeout=15000)
+    page.locator(".font-mono").first.wait_for(state="visible", timeout=15000)
 
-    # Try the copy button first — reads from clipboard
-    copy_btn = page.locator("button:has(.lucide-copy)").first
-    try:
-        copy_btn.wait_for(state="visible", timeout=5000)
-        copy_btn.click()
-        time.sleep(0.5)
-        api_key = page.evaluate("() => navigator.clipboard.readText()")
-        if api_key and not api_key.startswith("cmzr-\u2022"):
-            return api_key
-    except Exception:
-        pass
-
-    # Fallback: click the eye (reveal) button and read the text
+    # Clipboard API hangs in CDP/Steel context -- use eye button to reveal key directly
     eye_btn = page.locator("button:has(.lucide-eye)").first
     eye_btn.wait_for(state="visible", timeout=5000)
     eye_btn.click()
@@ -304,7 +291,6 @@ def save_api_key(api_key: str) -> None:
 
 def run_for_user(
     user_id: int,
-    org_name: str = "HireOne",
     headless: bool = True,
 ) -> tuple:
     """
@@ -325,34 +311,56 @@ def run_for_user(
         RuntimeError: if cPanel email creation fails.
         TimeoutError: if the magic link is not received in time.
     """
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError:
-        raise ImportError("playwright is not installed. Run: pip install playwright && playwright install chrome")
+    from playwright.sync_api import sync_playwright
+    from steel import Steel
 
     domain = os.getenv("DOMAIN_NAME")
     timestamp = int(time.time())
-    
-    smooth_email    = f"hireone_user_{user_id}_{timestamp}@{domain}"
+
+    try:
+        from django.contrib.auth.models import User as DjangoUser
+        user_obj = DjangoUser.objects.get(pk=user_id)
+        full_name = f"{user_obj.first_name} {user_obj.last_name}".strip()
+        if full_name:
+            base_name = re.sub(r'[^a-z0-9]+', '_', full_name.lower()).strip('_')
+        elif user_obj.email:
+            base_name = re.sub(r'[^a-z0-9]+', '_', user_obj.email.split('@')[0].lower()).strip('_')
+        else:
+            base_name = "user"
+    except Exception:
+        base_name = "user"
+
+    smooth_email    = f"{base_name}_{timestamp}@{domain}"
     smooth_password = _random_password()
 
     # Step 1: create the cPanel email account
     create_smooth_email(smooth_email, smooth_password)
 
-    # Steps 2-6: browser automation
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="chrome", headless=headless)
-        context = browser.new_context(permissions=["clipboard-read", "clipboard-write"])
-        page    = context.new_page()
+    # Steps 2-6: browser automation via Steel
+    steel_client = Steel(steel_api_key=os.getenv("STEEL_API_KEY"))
+    steel_session = steel_client.sessions.create(use_proxy=False, timeout=300_000)  # 5 min
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.connect_over_cdp(
+                f"wss://connect.steel.dev?apiKey={os.getenv('STEEL_API_KEY')}&sessionId={steel_session.id}"
+            )
+            context = browser.contexts[0]
+            context.set_extra_http_headers({"Accept-Language": "en-US,en;q=0.9"})
+            page = context.pages[0] if context.pages else context.new_page()
+            try:
+                submit_email(page, smooth_email)
+                magic_link = fetch_magic_link(smooth_email, smooth_password)
+                visit_magic_link(page, magic_link)
+                handle_org_dialog(page, base_name)
+                api_key = extract_api_key(page)
+                return smooth_email, smooth_password, api_key
+            finally:
+                browser.close()
+    finally:
         try:
-            submit_email(page, smooth_email)
-            magic_link = fetch_magic_link(smooth_email, smooth_password)
-            visit_magic_link(page, magic_link)
-            handle_org_dialog(page, org_name)
-            api_key = extract_api_key(page)
-            return smooth_email, smooth_password, api_key
-        finally:
-            browser.close()
+            steel_client.sessions.release(steel_session.id)
+        except Exception:
+            pass
 
 
 # ── CLI entry point ───────────────────────────────────────────────────────────

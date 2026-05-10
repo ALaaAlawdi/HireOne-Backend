@@ -16,91 +16,13 @@ from django.utils import timezone
 
 from apps.jobs.models import UserJobs, JobStatus
 from apps.linkedin.models import SmoothAccount
-from apps.profiles.models import UserFiles
+from apps.profiles.models import (
+    UserFiles, UserDetails, UserExperience, UserEducation,
+    UserCertifications, UserCommonQuestions, UserPreferences,
+)
 
 logger = logging.getLogger(__name__)
 
-_LINKEDIN_DOMAIN_RE = re.compile(r'linkedin\.com', re.IGNORECASE)
-_LINKEDIN_JOB_ID_RE = re.compile(r'/jobs/view/[^/]*?-?(\d+)/?')
-
-
-def _resolve_linkedin_apply_url(url: str) -> str:
-    """
-    Given a LinkedIn job page URL, return the real external application URL.
-
-    Uses LinkedIn's public guest API (no login required):
-      GET https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{job_id}
-
-    Returns the original URL unchanged if:
-      - It is not a LinkedIn URL
-      - The job ID cannot be extracted
-      - The external URL cannot be found in the response
-      - Any network/parsing error occurs
-    """
-    if not _LINKEDIN_DOMAIN_RE.search(url):
-        return url
-
-    match = _LINKEDIN_JOB_ID_RE.search(url)
-    if not match:
-        logger.warning(f"Could not extract job ID from LinkedIn URL: {url}")
-        return url
-
-    job_id = match.group(1)
-    api_url = f"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{job_id}"
-
-    try:
-        resp = http_requests.get(
-            api_url,
-            headers={
-                "User-Agent": (
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                    "AppleWebKit/537.36 (KHTML, like Gecko) "
-                    "Chrome/120.0.0.0 Safari/537.36"
-                ),
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "Accept-Language": "en-US,en;q=0.9",
-            },
-            timeout=15,
-            allow_redirects=True,
-        )
-
-        if resp.status_code != 200:
-            logger.warning(
-                f"LinkedIn guest API returned {resp.status_code} for job {job_id}"
-            )
-            return url
-
-        html = resp.text
-
-        # Pattern 1: href on an offsite apply anchor
-        m = re.search(
-            r'href="(https?://(?!(?:www\.|[a-z]{2}\.)?linkedin\.com)[^"]+)"'
-            r'[^>]*(?:offsite|apply-link-offsite|applyUrl)',
-            html,
-        )
-        if m:
-            return m.group(1).replace("&amp;", "&")
-
-        # Pattern 2: applyUrl JSON field
-        m = re.search(r'"applyUrl"\s*:\s*"([^"]+)"', html)
-        if m:
-            return m.group(1).replace("&amp;", "&").replace(r"\/", "/")
-
-        # Pattern 3: any apply-button href pointing outside LinkedIn
-        m = re.search(
-            r'(?:apply-button|apply-link)[^>]+'
-            r'href="(https?://(?!(?:www\.|[a-z]{2}\.)?linkedin\.com)[^"]+)"',
-            html,
-        )
-        if m:
-            return m.group(1).replace("&amp;", "&")
-
-        logger.warning(f"No external apply URL found for LinkedIn job {job_id}")
-
-    except Exception as e:
-        logger.error(f"Failed to resolve LinkedIn apply URL for {url}: {e}")
-
-    return url
 
 # Maximum external job applications per user per calendar day
 DAILY_APPLY_LIMIT = 5
@@ -163,7 +85,80 @@ def _get_resume_path(user) -> Path:
     return Path(settings.BASE_DIR) / relative
 
 
-def _apply_to_job(job_url: str, resume_path: Path, api_key: str) -> dict:
+def _build_profile_prompt(user) -> str:
+    """
+    Build a plain-text candidate profile from all DB models for one user.
+    Passed directly into the Smooth prompt — no RAG needed.
+    """
+    lines = [f"CANDIDATE EMAIL: {user.email}"]
+
+    details = UserDetails.objects.filter(user_id=user).first()
+    if details:
+        name = f"{details.first_name or ''} {details.last_name or ''}".strip()
+        if name:
+            lines.append(f"FULL NAME: {name}")
+        if details.position:
+            lines.append(f"CURRENT POSITION: {details.position}")
+        if details.mobile_number:
+            lines.append(f"PHONE: {details.country_code or ''}{details.mobile_number}".strip())
+        if details.location:
+            lines.append(f"LOCATION: {details.location}")
+        if details.nationality:
+            lines.append(f"NATIONALITY: {details.nationality}")
+        if details.user_skills:
+            skills = details.user_skills if isinstance(details.user_skills, list) else [details.user_skills]
+            lines.append(f"SKILLS: {', '.join(str(s) for s in skills)}")
+
+    prefs = UserPreferences.objects.filter(user_id=user).first()
+    if prefs:
+        if prefs.summary:
+            lines.append(f"\nPROFESSIONAL SUMMARY:\n{prefs.summary}")
+        if prefs.cover_letter:
+            lines.append(f"\nCOVER LETTER:\n{prefs.cover_letter}")
+
+    experiences = UserExperience.objects.filter(user_id=user).order_by("-start_date")
+    if experiences.exists():
+        lines.append("\nWORK EXPERIENCE:")
+        for exp in experiences:
+            period = f"{exp.start_date or ''} – {exp.end_date or 'Present'}".strip(" –")
+            lines.append(f"  • {exp.title} at {exp.company} ({period})")
+            if exp.description:
+                lines.append(f"    {exp.description.strip()}")
+
+    educations = UserEducation.objects.filter(user_id=user).order_by("-start_date")
+    if educations.exists():
+        lines.append("\nEDUCATION:")
+        for edu in educations:
+            period = f"{edu.start_date or ''} – {edu.end_date or ''}".strip(" –")
+            grade = f", Grade: {edu.grade}" if edu.grade else ""
+            lines.append(f"  • {edu.major} — {edu.institute} ({period}{grade})")
+
+    certs = UserCertifications.objects.filter(user_id=user)
+    if certs.exists():
+        lines.append("\nCERTIFICATIONS:")
+        for c in certs:
+            lines.append(f"  • {c.ceritification_name}")
+
+    cq = UserCommonQuestions.objects.filter(user=user).first()
+    if cq:
+        lines.append("\nCOMMON QUESTIONS:")
+        if cq.expected_salary:
+            lines.append(f"  Expected salary: {cq.expected_salary}")
+        if cq.current_salary:
+            lines.append(f"  Current salary:  {cq.current_salary}")
+        if cq.relocate:
+            lines.append(f"  Willing to relocate: {cq.relocate}")
+        if cq.experience_count:
+            lines.append(f"  Years of experience: {cq.experience_count}")
+        if cq.english_level:
+            lines.append(f"  English level: {cq.english_level}")
+        if cq.bachelor_completed:
+            lines.append(f"  Bachelor completed: {cq.bachelor_completed}")
+
+    return "\n".join(lines)
+
+
+def _apply_to_job(job_url: str, resume_path: Path, api_key: str, profile_prompt: str) -> dict:
     """
     Run a Smooth agent to submit one external job application.
 
@@ -186,11 +181,27 @@ online job applications across all major ATS platforms (Workday, Greenhouse, Lev
 iCIMS, Taleo, BambooHR, SmartRecruiters, and custom portals).
 
 Your mission: Successfully submit a complete job application for the candidate below.
+Use ONLY the candidate information provided — do not invent or guess any details.
+If a field is required but not provided, leave it blank or skip it.
 
 ═══════════════════════════════════════
 TARGET JOB URL
 ═══════════════════════════════════════
 {job_url}
+
+═══════════════════════════════════════
+CANDIDATE PROFILE
+═══════════════════════════════════════
+{profile_prompt}
+
+═══════════════════════════════════════
+INSTRUCTIONS
+═══════════════════════════════════════
+1. Navigate to the job URL.
+2. Fill every required field using the candidate profile above.
+3. Upload the attached resume file when prompted.
+4. Submit the application.
+5. Capture any confirmation number shown after submission.
 
 ═══════════════════════════════════════
 FINAL REPORT
@@ -254,7 +265,8 @@ def apply_external_jobs_for_user(user) -> list:
             f"No Smooth API key for user {user.pk} — provisioning may still be pending"
         )
 
-    resume_path = _get_resume_path(user)
+    resume_path    = _get_resume_path(user)
+    profile_prompt = _build_profile_prompt(user)
 
     # Enforce daily cap — count how many external jobs were already applied today
     applied_today = _applied_today_count(user)
@@ -283,21 +295,10 @@ def apply_external_jobs_for_user(user) -> list:
     for i, job in enumerate(jobs, 1):
         job_url = job.apply_url or job.job_url
 
-        # Resolve LinkedIn job page URLs to the real external apply URL
-        resolved_url = _resolve_linkedin_apply_url(job_url)
-        if resolved_url != job_url:
-            logger.info(
-                f"Resolved LinkedIn URL → {resolved_url}",
-                extra={"user_id": user.pk},
-            )
-            job.apply_url = resolved_url
-            job.save(update_fields=["apply_url"])
-            job_url = resolved_url
-
         logger.info(f"[{i}/{len(jobs)}] {job.job_title} — {job_url}", extra={"user_id": user.pk})
 
         try:
-            result = _apply_to_job(job_url, resume_path, smooth_account.smooth_api_key)
+            result = _apply_to_job(job_url, resume_path, smooth_account.smooth_api_key, profile_prompt)
             hireone_status = STATUS_MAP.get(result["status"], JobStatus.Retry_Scheduled)
         except Exception as e:
             logger.error(f"Smooth apply error for job {job.pk}: {e}", extra={"user_id": user.pk})
@@ -311,7 +312,7 @@ def apply_external_jobs_for_user(user) -> list:
             "job_title": job.job_title,
             "status":    hireone_status,
         })
-
+        
         # Brief pause between applications to avoid rate-limiting
         if i < len(jobs):
             time.sleep(3)

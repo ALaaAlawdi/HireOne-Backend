@@ -548,7 +548,7 @@ class UpdateUserPrefrencesView(APIView):
             "first_name": safe_b64decode(details.first_name),
             "last_name": safe_b64decode(details.last_name),
             "position": safe_b64decode(details.position),
-            "location": safe_b64decode(details.location),
+            "location": safe_b64decode(details.location) or "Saudi Arabia",
             "country_code": safe_b64decode(details.country_code),
             "mobile_number": safe_b64decode(details.mobile_number),
             "nationality": safe_b64decode(details.nationality),
@@ -812,7 +812,7 @@ class UpdateUserDetailsView(APIView):
             "first_name": safe_b64decode(details.first_name),
             "last_name": safe_b64decode(details.last_name),
             "position": safe_b64decode(details.position),
-            "location": safe_b64decode(details.location),
+            "location": safe_b64decode(details.location) or "Saudi Arabia",
             "country_code": safe_b64decode(details.country_code),
             "mobile_number": safe_b64decode(safe_b64decode(details.mobile_number)),
             "nationality": safe_b64decode(details.nationality),
@@ -874,6 +874,14 @@ class ChatbotAPIView(APIView):
         else:
             logger.info(f"[RAG] RAG already exists for user {user_id}, skipping regeneration.")
 
+        if not userRagfiles:
+            return build_response(
+                message="Resume data not ready — please upload your CV and try again.",
+                status=False,
+                status_code=400,
+                http_status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
         kc = KnowledgeCenter(collection_name=str(userRagfiles.file_name))
 
         docs_rag = async_to_sync(kc.get_answer)(
@@ -898,7 +906,6 @@ class ChatbotAPIView(APIView):
             user_cv_text = getAIPredictionPrompt()
         else:
             user_cv_text = common_q
-        # Get user CV/profile text
 
         if not user_cv_text:
             return build_response(
@@ -908,10 +915,38 @@ class ChatbotAPIView(APIView):
                 http_status_code=status.HTTP_404_NOT_FOUND,
             )
 
+        # Build user profile block from DB so the AI uses real data, not guesses
+        profile_lines = []
+        try:
+            details = UserDetails.objects.filter(user_id=user_id).first()
+            if details:
+                profile_lines += [
+                    f"First name: {safe_b64decode(details.first_name)}",
+                    f"Last name: {safe_b64decode(details.last_name)}",
+                    f"Job title: {safe_b64decode(details.position)}",
+                    f"Location: {safe_b64decode(details.location) or 'Saudi Arabia'}",
+                    f"Phone: {safe_b64decode(details.mobile_number)}",
+                    f"Country code: {safe_b64decode(details.country_code)}",
+                    f"Nationality: {safe_b64decode(details.nationality)}",
+                    f"English proficiency: {safe_b64decode(details.english_proficiency)}",
+                    f"Arabic proficiency: {safe_b64decode(details.arabic_proficiency)}",
+                ]
+            prefs = UserPreferences.objects.filter(user_id=user_id).first()
+            if prefs:
+                profile_lines += [
+                    f"Email: {User.objects.get(pk=user_id).email}",
+                    f"Headline: {prefs.headline}",
+                    f"Summary: {prefs.summary}",
+                ]
+        except Exception:
+            pass
+        profile_block = "\n".join(profile_lines)
+
         # Build the prompt
         prompt = (
             f"{user_cv_text}\n\n"
-            "Remember answer the Quetion based on the User CV's\n"
+            f"## User Profile\n{profile_block}\n\n"
+            "Remember: answer the question based on the User's real profile data above.\n"
             f"\n\nQuestion: {question}\n"
             f"\n\nContext : {rag_text}\n"
             "Answer in JSON format with the key 'answer'.\n"

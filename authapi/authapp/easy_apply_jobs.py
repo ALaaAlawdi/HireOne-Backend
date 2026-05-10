@@ -13,6 +13,7 @@ Key differences from the Flask version:
   - Chatbot answers kept as HTTP (external AI service).
 """
 
+import concurrent.futures
 import logging
 import os
 import random
@@ -25,19 +26,21 @@ import requests
 from django.conf import settings
 from django.utils import timezone
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
-from steel import Steel
+# from steel import Steel  # commented out — using local Playwright instead of Steel browser
 
 from apps.jobs.models import UserJobs
 from apps.linkedin.models import SteelProfile, UserLinkedInAccountCredentials
 from apps.profiles.models import UserFiles
+# settings
+from django.conf import settings
 from apps.core.logger import setup_logger
 
 logger = setup_logger(__name__)
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 
-EASY_APPLY_DAILY_LIMIT = int(os.getenv("EASY_APPLY_DAILY_LIMIT", 40))
-CHATBOT_API_URL        = os.getenv("CHATBOT_API_URL", "")
+EASY_APPLY_DAILY_LIMIT = int(os.getenv("EASY_APPLY_DAILY_LIMIT", 15))
+CHATBOT_API_URL        = settings.CHATBOT_API_URL
 HIREONE_API            = os.getenv("HIREONE_API", "http://127.0.0.1:8000/api")
 IMAGE_PATH             = os.getenv("IMAGE_PATH", "")
 
@@ -83,9 +86,10 @@ def _get_easy_apply_jobs(user) -> list:
 
 
 def _get_linkedin_credentials(user):
-    """Return (linkedin_email, linkedin_password) from the user's SmoothAccount domain email."""
+    """Return (linkedin_email, linkedin_password) for the user's active LinkedIn account.
+    Returns (None, None) if no account exists or is_linkedin_active=False."""
     from apps.linkedin.models import SmoothAccount
-    account = SmoothAccount.objects.filter(user=user).first()
+    account = SmoothAccount.objects.filter(user=user, is_linkedin_active=True).first()
     if not account or not account.smooth_email:
         return None, None
     return account.smooth_email, account.smooth_password
@@ -111,98 +115,128 @@ def _save_steel_profile_id(user, profile_id: str) -> None:
     SteelProfile.objects.create(user=user, profile_id=profile_id)
 
 
+def _clear_steel_profile_id(user) -> None:
+    """Delete the stored Steel profile for the user so the next run creates a fresh one."""
+    SteelProfile.objects.filter(user=user).delete()
+
+
 def _update_job_status(job_id, status: str) -> None:
-    """Update a job's status in the database."""
-    updated = UserJobs.objects.filter(pk=job_id).update(status=status)
-    if updated:
-        logger.info(f"Job {job_id} → {status}")
-    else:
-        logger.warning(f"Job {job_id} not found when updating status to {status}")
+    """Update a job's status in the database.
+    Runs ORM in a thread to avoid SynchronousOnlyOperation inside sync_playwright's event loop.
+    """
+    def _do():
+        updated = UserJobs.objects.filter(pk=job_id).update(status=status)
+        if updated:
+            logger.info(f"Job {job_id} → {status}")
+        else:
+            logger.warning(f"Job {job_id} not found when updating status to {status}")
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:
+        ex.submit(_do).result()
 
 
-def _fetch_verification_code(user) -> str:
+def _fetch_verification_code(imap_email: str, imap_password: str) -> str:
     """
     Fetch the LinkedIn email-verification PIN from the user's domain IMAP inbox.
-    Uses the domain email stored in SmoothAccount (created at signup).
+    Credentials are passed in — no ORM queries (safe to call inside Playwright context).
     """
-    from apps.linkedin.models import SmoothAccount
     from authapp.email_helpers import fetch_linkedin_verification_code
 
-    account = SmoothAccount.objects.filter(user=user).first()
-    if not account or not account.smooth_email:
-        raise RuntimeError(
-            f"No domain email for user {user.pk} — cannot fetch verification code"
-        )
+    if not imap_email or not imap_password:
+        raise RuntimeError("No IMAP credentials provided — cannot fetch verification code")
 
-    code = fetch_linkedin_verification_code(account.smooth_email, account.smooth_password)
+    code = fetch_linkedin_verification_code(imap_email, imap_password)
     if not code:
         raise RuntimeError("LinkedIn verification code not found in domain inbox")
 
-    logger.info(f"Verification code retrieved from domain inbox", extra={"user_id": user.pk})
+    logger.info(f"Verification code retrieved from domain inbox for {imap_email}")
     return code
 
 
-# ── Steel session management ──────────────────────────────────────────────────
+# ── Steel session management (commented out — using local Playwright) ──────────
 
-def _create_steel_session(
-    # proxy_location: str = "RIYADH",
-    # solve_cap: bool = True,
-    session_timeout: float = 900_000,  # 15 min — Steel hobby plan max
-    # user_profile_id: str = None,
-    # persist_profile: bool = False,
-):
-    steel_client = Steel(steel_api_key=os.getenv("STEEL_API_KEY"))
-    kwargs = dict(
-        use_proxy=False,
-        # use_proxy={"geolocation": {"city": proxy_location}},
-        # solve_captcha=solve_cap,
-        timeout=session_timeout,
-        # persist_profile=persist_profile,
-    )
-    # if user_profile_id:
-    #     kwargs["profile_id"] = user_profile_id
+# def _create_steel_session(
+#     proxy_location: str = "RIYADH",
+#     solve_cap: bool = True,
+#     session_timeout: float = 900_000,  # 15 min — Steel hobby plan max
+#     user_profile_id: str = None,
+#     persist_profile: bool = False,
+# ):
+#     steel_client = Steel(steel_api_key=os.getenv("STEEL_API_KEY"))
+#     kwargs = dict(
+#         use_proxy={"geolocation": {"city": proxy_location}},
+#         solve_captcha=solve_cap,
+#         timeout=session_timeout,
+#         persist_profile=persist_profile,
+#     )
+#     if user_profile_id:
+#         kwargs["profile_id"] = user_profile_id
+#
+#     for attempt in range(1, 4):
+#         try:
+#             return steel_client, steel_client.sessions.create(**kwargs)
+#         except Exception as e:
+#             logger.warning(f"Steel session create failed (attempt {attempt}/3): {e}")
+#             if attempt < 3:
+#                 time.sleep(15)
+#             else:
+#                 raise
 
-    return steel_client, steel_client.sessions.create(**kwargs)
 
-
-def _create_or_load_session(user):
-    """
-    Load the user's existing Steel profile or create a new one.
-    Saves new profile IDs to the SteelProfile model.
-    Returns (steel_client, session).
-    """
-    # existing_profile_id = _get_steel_profile_id(user)
-
-    # if existing_profile_id:
-    #     logger.info(f"Reusing Steel profile: {existing_profile_id}")
-    #     return _create_steel_session(
-    #         user_profile_id=existing_profile_id,
-    #         persist_profile=True,
-    #     )
-
-    logger.info("Creating new Steel session...")
-    steel_client, session = _create_steel_session()
-    # _save_steel_profile_id(user, session.profileId)
-    return steel_client, session
+# _UUID_RE = re.compile(
+#     r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+# )
+#
+# def _valid_uuid(value) -> bool:
+#     return bool(value and _UUID_RE.match(str(value)))
+#
+#
+# def _create_or_load_session(user):
+#     """
+#     Load the user's existing Steel profile or create a new one.
+#     Saves new profile IDs to the SteelProfile model.
+#     Returns (steel_client, session).
+#     """
+#     existing_profile_id = _get_steel_profile_id(user)
+#
+#     if _valid_uuid(existing_profile_id):
+#         logger.info(f"Reusing Steel profile: {existing_profile_id}")
+#         return _create_steel_session(
+#             user_profile_id=existing_profile_id,
+#             persist_profile=True,
+#         )
+#
+#     logger.info("Creating new Steel session...")
+#     steel_client, session = _create_steel_session(persist_profile=True)
+#     if _valid_uuid(session.profile_id):
+#         _save_steel_profile_id(user, session.profile_id)
+#         logger.info(f"Steel profile saved: {session.profile_id}", extra={"user_id": user.pk})
+#     else:
+#         logger.warning(f"Steel returned no valid profile_id — session will not be reused", extra={"user_id": user.pk})
+#     return steel_client, session
 
 
 # ── Browser helpers ───────────────────────────────────────────────────────────
 
 def detect_if_logged_in(page) -> bool:
-    """Check whether the LinkedIn session is already authenticated."""
+    """Navigate to LinkedIn feed; if we land on /feed/ we are already signed in."""
     try:
-        page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=60000)
-        if "feed" in page.url:
-            user_icon = page.locator("img.global-nav__me-photo, div.feed-identity-module")
-            if user_icon.count() > 0:
-                return True
-        return False
+        page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=60_000)
+        return "feed" in page.url
     except Exception as e:
         logger.error(f"detect_if_logged_in error: {e}")
         return False
 
 
-def check_login_error(page, user) -> None:
+class LoginBlockedError(RuntimeError):
+    """Raised when LinkedIn blocks login (CAPTCHA, 2FA, wrong password)."""
+
+
+class EasyApplyLimitReachedError(RuntimeError):
+    """Raised when LinkedIn shows the daily Easy Apply limit modal."""
+
+
+def check_login_error(page, imap_email: str, imap_password: str) -> None:
     """Handle CAPTCHA, email-PIN verification, and wrong-password errors after login."""
 
     # ── CAPTCHA ───────────────────────────────────────────────────────────────
@@ -222,20 +256,20 @@ def check_login_error(page, user) -> None:
         )
 
         if captcha_detected:
-            logger.warning("CAPTCHA detected — waiting up to 2 min for it to be solved...")
-            solved = False
-            for attempt in range(1, 4):
-                logger.info(f"Waiting 40 s before CAPTCHA re-check #{attempt}...")
-                page.wait_for_timeout(40_000)
-                if not (captcha_iframe.count() > 0 or captcha_form.count() > 0 or "captcha" in page.url.lower()):
-                    solved = True
-                    logger.info(f"CAPTCHA solved after {attempt} check(s).")
-                    break
-                logger.info(f"CAPTCHA still present (attempt {attempt}/3).")
-            if not solved:
-                logger.warning("CAPTCHA not solved after 3 checks — continuing anyway.")
+            logger.warning("CAPTCHA detected — giving Steel 20 s to auto-solve...")
+            page.wait_for_timeout(20_000)
+            still_blocked = (
+                captcha_iframe.count() > 0
+                or captcha_form.count() > 0
+                or "captcha" in page.url.lower()
+            )
+            if still_blocked:
+                raise LoginBlockedError("CAPTCHA not solved after 20 s — aborting session")
+            logger.info("CAPTCHA resolved.")
         else:
             logger.info("No CAPTCHA detected.")
+    except LoginBlockedError:
+        raise
     except Exception as e:
         logger.warning(f"CAPTCHA detection error: {e}")
 
@@ -249,11 +283,14 @@ def check_login_error(page, user) -> None:
             page.wait_for_selector(PIN_INPUT, timeout=15_000)
             page.wait_for_timeout(5_000)
 
-            code = _fetch_verification_code(user)
+            code = _fetch_verification_code(imap_email, imap_password)
             page.fill(PIN_INPUT, code)
             page.wait_for_timeout(500)
             page.click(SUBMIT_BTN)
-            page.wait_for_load_state("networkidle", timeout=40_000)
+            try:
+                page.wait_for_load_state("domcontentloaded", timeout=40_000)
+            except Exception:
+                pass
 
             if page.locator("form#email-pin-challenge").count() == 0:
                 logger.info("Email PIN accepted.")
@@ -275,9 +312,9 @@ def check_login_error(page, user) -> None:
     except PlaywrightTimeoutError:
         pass
 
-    # ── Security CAPTCHA heading ──────────────────────────────────────────────
+    # ── Security / 2FA headings — block immediately, no point waiting ────────
     for heading_text, error_msg in [
-        ("security check",           "Security Captcha Required"),
+        ("security check",           "CAPTCHA security check required"),
         ("check your linkedin app",  "Two Factor SMS Authentication is enabled"),
         ("authenticator app",        "Two Factor Authentication App is enabled"),
     ]:
@@ -285,12 +322,12 @@ def check_login_error(page, user) -> None:
             h1 = page.locator("h1")
             h1.wait_for(state="visible", timeout=5_000)
             if heading_text in h1.inner_text().strip().lower():
-                raise Exception(f"Login failed: {error_msg}")
+                raise LoginBlockedError(f"Login blocked: {error_msg}")
         except PlaywrightTimeoutError:
             pass
 
 
-def login_linkedin(page, email: str, password: str, user) -> bool:
+def login_linkedin(page, email: str, password: str) -> bool:
     """Log in to LinkedIn. Returns True on success, raises on failure."""
     logger.info("Logging in to LinkedIn...")
     page.goto("https://www.linkedin.com/login", wait_until="load")
@@ -307,80 +344,103 @@ def login_linkedin(page, email: str, password: str, user) -> bool:
     submit_btn.click()
     page.wait_for_timeout(random.randint(300, 500))
 
-    check_login_error(page, user)
-    page.wait_for_load_state("domcontentloaded", timeout=120_000)
+    check_login_error(page, email, password)
+    page.wait_for_load_state("domcontentloaded", timeout=25_000)
     logger.info("LinkedIn login successful.")
     return True
 
-
-def click_easy_apply_button(page) -> bool:
-    """Find and click the Easy Apply button. Returns True if modal opened."""
-    logger.info("Searching for Easy Apply button...")
-
-    if page.is_closed():
-        logger.error("Page is already closed before clicking Easy Apply.")
-        return False
-
+def click_easy_apply_button(page):
     try:
-        page.wait_for_load_state("domcontentloaded", timeout=3_000)
-    except Exception as e:
-        logger.warning(f"domcontentloaded timeout, continuing: {e}")
+        logger.info("🔍 Searching for Easy Apply button...")
 
-    for sel in ['button:has-text("Accept")', 'button[aria-label="Dismiss"]', 'button:has-text("Close")']:
+        if page.is_closed():
+            logger.error("❌ Page is closed.")
+            return False
+
         try:
-            if page.locator(sel).is_visible():
-                page.locator(sel).click(timeout=1_500)
-        except Exception:
-            pass
+            page.wait_for_load_state("domcontentloaded", timeout=5000)
+        except Exception as e:
+            logger.warning(f"⚠️ Load timeout, continuing... {e}")
 
-    selectors = [
-        "#jobs-apply-button-id",
-        'a[data-view-name="job-apply-button"]',
-        'a:has-text("Easy Apply")',
-        "button[data-control-name='jobdetails_topcard_inapply']",
-    ]
-
-    for sel in selectors:
-        btn = page.locator(sel).last
-        if btn.count() == 0:
-            continue
-        try:
-            btn.wait_for(state="visible", timeout=5_000)
-        except Exception:
-            continue
-        if not btn.bounding_box():
-            continue
-
-        btn.hover()
-        page.wait_for_timeout(500)
-        modal_found = False
-
-        for attempt in range(1, 4):
-            logger.info(f"Click attempt {attempt}/3 for selector {sel}")
+        # ── Close blocking modals ──
+        for sel in ['button[aria-label="Dismiss"]', 'button[data-test-modal-close-btn]']:
             try:
-                btn.click(force=True)
-            except Exception:
+                if page.locator(sel).count() > 0 and page.locator(sel).first.is_visible():
+                    page.locator(sel).first.click(timeout=1500)
+                    logger.info(f"🧹 Closed modal: {sel}")
+            except:
                 pass
 
-            page.wait_for_timeout(12_000)
-            if page.locator("form").first.is_visible():
-                logger.info("Easy Apply modal opened.")
-                modal_found = True
-                break
-            logger.warning("Modal not detected, retrying...")
-            page.wait_for_timeout(700)
+        # ── Selectors (confirmed working on LinkedIn 2025) ──
+        selectors = [
+            'a[aria-label*="Easy Apply"]',      # ✅ PRIMARY — confirmed working
+            'button[aria-label*="Easy Apply"]', # fallback for some jobs
+        ]
 
-        if modal_found:
-            return True
+        for sel in selectors:
+            btn = page.locator(sel).last
+            if btn.count() == 0:
+                logger.info(f"⏭️ Not found: {sel}")
+                continue
 
-        page.wait_for_timeout(10_000)
+            try:
+                btn.wait_for(state="visible", timeout=5000)
+            except:
+                logger.warning(f"⚠️ Button not visible: {sel}")
+                continue
 
-    logger.error("Easy Apply button not found.")
-    return False
+            btn.scroll_into_view_if_needed()
+            btn.hover()
+            page.wait_for_timeout(500)
 
+            modal_found = False
+            for attempt in range(1, 4):
+                logger.info(f"🖱️ Attempt {attempt}/3 → {sel}")
+                try:
+                    btn.click(timeout=3000)
+                except:
+                    btn.click(force=True, timeout=3000)
+                page.wait_for_timeout(12_000)
+                # ✅ Correct modal detection for LinkedIn
+                # LinkedIn uses z-index:500 overlay with class "theme--light"
+                try:
+                    page.wait_for_function(
+                        """() => {
+                            const el = document.elementFromPoint(
+                                window.innerWidth/2, window.innerHeight/2
+                            );
+                            let node = el;
+                            for (let i = 0; i < 10; i++) {
+                                if (!node || node === document.body) break;
+                                if (parseInt(getComputedStyle(node).zIndex) >= 200) return true;
+                                node = node.parentElement;
+                            }
+                            return false;
+                        }""",
+                        timeout=5000
+                    )
+                    modal_found = True
+                    logger.info(f"🟢 Modal detected on attempt {attempt}")
+                    break
+                except:
+                    logger.warning(f"⚠️ Modal not detected after attempt {attempt}")
+                    page.wait_for_timeout(800)
+
+            if modal_found:
+                logger.info(f"🎯 Easy Apply clicked via: {sel}")
+                return True
+
+        logger.error("❌ Easy Apply button not found.")
+        return False
+
+    except Exception as e:
+        logger.error(f"❌ Unexpected error: {e}")
+        return False
 
 def ask_chatbot(label: str, user_id, retries: int = 3, timeout: int = 20) -> str:
     """Call the chatbot API to get an answer for a form field label."""
+    if not CHATBOT_API_URL:
+        raise RuntimeError("CHATBOT_API_URL is not configured — set it in .env")
     for attempt in range(1, retries + 1):
         try:
             logger.info(f"Chatbot request ({attempt}/{retries}) → {label}")
@@ -459,18 +519,20 @@ def fill_easy_apply_form(page, user_id, job_id) -> bool:
         except Exception as e:
             logger.error(f"Resume handler error: {e}")
 
-        # ── Image upload ──────────────────────────────────────────────────────
+        # ── Image / photo upload ──────────────────────────────────────────────
         try:
-            image_labels = page.locator(
-                "div.js-jobs-document-upload__container label.jobs-document-upload__upload-button"
-            )
+            # Broad selector: any upload label on the page (photo, profile picture, etc.)
+            image_labels = page.locator("label.jobs-document-upload__upload-button")
             for i in range(image_labels.count()):
-                label_el  = image_labels.nth(i)
-                file_input = label_el.evaluate_handle("el => el.nextElementSibling")
-                input_el   = file_input.as_element()
-                accept_attr = input_el.get_attribute("accept") or ""
+                label_el    = image_labels.nth(i)
+                file_input  = label_el.evaluate_handle("el => el.nextElementSibling")
+                input_el    = file_input.as_element()
+                if not input_el:
+                    continue
+                accept_attr = (input_el.get_attribute("accept") or "").lower()
 
-                if not any(x in accept_attr for x in ["image/jpg", "image/jpeg", "image/png", "image/gif"]):
+                # Only handle image-type inputs here
+                if not any(x in accept_attr for x in ["image", ".jpg", ".jpeg", ".png", ".gif"]):
                     continue
 
                 parent   = label_el.locator("..")
@@ -479,7 +541,7 @@ def fill_easy_apply_form(page, user_id, job_id) -> bool:
                     continue
 
                 if not IMAGE_PATH or not os.path.exists(IMAGE_PATH):
-                    logger.warning(f"IMAGE_PATH not set or file missing: {IMAGE_PATH}")
+                    logger.warning(f"Photo/image field found but IMAGE_PATH not set — skipping: {IMAGE_PATH}")
                     continue
 
                 input_el.set_input_files(IMAGE_PATH)
@@ -487,6 +549,42 @@ def fill_easy_apply_form(page, user_id, job_id) -> bool:
                 logger.info(f"Image uploaded: {IMAGE_PATH}")
         except Exception as e:
             logger.error(f"Image upload error: {e}")
+
+        # ── Generic document upload (portfolio, evidence of skill, etc.) ──────
+        try:
+            all_upload_labels = page.locator("label.jobs-document-upload__upload-button")
+            for i in range(all_upload_labels.count()):
+                label_el   = all_upload_labels.nth(i)
+                label_text = (label_el.text_content() or "").strip().lower()
+
+                # Skip resume and image labels — already handled above
+                if "upload resume" in label_text or "تحميل السيرة الذاتية" in label_text:
+                    continue
+
+                file_input = label_el.evaluate_handle("el => el.nextElementSibling")
+                input_el   = file_input.as_element()
+                if not input_el:
+                    continue
+                accept_attr = (input_el.get_attribute("accept") or "").lower()
+
+                # Only document uploads (PDF, DOC, etc.) — skip image-only inputs
+                if "image" in accept_attr and not any(x in accept_attr for x in ["pdf", "doc", "rtf", "odt"]):
+                    continue
+
+                # Skip if already uploaded
+                parent   = label_el.locator("..")
+                existing = parent.locator("div.jobs-document-upload-redesign-card__container")
+                if existing.count() > 0:
+                    continue
+
+                if resume_path and os.path.exists(resume_path):
+                    input_el.set_input_files(resume_path)
+                    page.wait_for_timeout(2_000)
+                    logger.info(f"Portfolio/document field '{label_text[:60]}' filled with resume: {resume_path}")
+                else:
+                    logger.warning(f"Portfolio/document field found but resume missing at: {resume_path}")
+        except Exception as e:
+            logger.error(f"Generic document upload error: {e}")
 
         # ── Form fields ───────────────────────────────────────────────────────
         for i in range(total):
@@ -705,13 +803,21 @@ def _navigation_button(page, retry: int = 0) -> bool:
 # ── Job processing helpers ────────────────────────────────────────────────────
 
 def _get_resume_path_by_user_id(user_id) -> str:
-    """Resolve resume path using user_id (int). Used inside form-filling."""
+    """Resolve resume path using user_id (int). Used inside form-filling.
+    Runs ORM in a thread to avoid SynchronousOnlyOperation inside sync_playwright.
+    """
     from django.contrib.auth.models import User
-    try:
-        user = User.objects.get(pk=user_id)
-        return _get_resume_path(user)
-    except Exception:
-        return ""
+
+    def _do():
+        try:
+            user = User.objects.get(pk=user_id)
+            return _get_resume_path(user)
+        except Exception as e:
+            logger.warning(f"Could not resolve resume path for user {user_id}: {e}")
+            return ""
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:
+        return ex.submit(_do).result()
 
 
 def _safe_goto(page, url: str, timeout: int = 20_000, wait_until: str = "domcontentloaded", retries: int = 1) -> bool:
@@ -774,6 +880,18 @@ def _process_single_job(page, job: dict, user_id) -> dict:
 
     # Click Easy Apply
     if click_easy_apply_button(page):
+        # Check for LinkedIn's account-level daily limit modal
+        if page.locator(
+            "h2:has-text('Easy Apply limit reached'), h3:has-text('Easy Apply limit reached')"
+        ).count() > 0:
+            try:
+                page.locator("button:has-text('Got it')").first.click(timeout=2_000)
+            except Exception:
+                pass
+            _update_job_status(job_id, JOB_STATUS_RETRY)
+            result.update(status=JOB_STATUS_RETRY, error="LinkedIn Easy Apply daily limit reached")
+            raise EasyApplyLimitReachedError("LinkedIn Easy Apply daily limit reached")
+
         try:
             if fill_easy_apply_form(page, user_id, job_id):
                 _update_job_status(job_id, JOB_STATUS_APPLIED)
@@ -786,7 +904,9 @@ def _process_single_job(page, job: dict, user_id) -> dict:
             _update_job_status(job_id, JOB_STATUS_RETRY)
             result.update(status=JOB_STATUS_RETRY, error=str(e)[:120])
     else:
-        result["status"] = JOB_STATUS_DIRECT_APPLY
+        logger.warning(f"Easy Apply button not found for job {job_id} — marking as direct-apply")
+        _update_job_status(job_id, JOB_STATUS_RETRY)
+        result["status"] = JOB_STATUS_RETRY
 
     return result
 
@@ -840,27 +960,61 @@ def apply_easy_jobs_for_user(user) -> list:
     if not email or not password:
         raise RuntimeError(f"No LinkedIn credentials for user {user.pk}")
 
-    # ── Steel session + Playwright ────────────────────────────────────────────
-    steel_client, session = _create_or_load_session(user)
+    # ── Steel session (commented out — using local Playwright) ───────────────
+    # steel_client, session = _create_or_load_session(user)
+
+    # ── Local Playwright browser ──────────────────────────────────────────────
     results = []
 
     try:
         with sync_playwright() as pw:
-            browser = pw.chromium.connect_over_cdp(
-                f"wss://connect.steel.dev?apiKey={os.getenv('STEEL_API_KEY')}&sessionId={session.id}"
+            browser = pw.chromium.launch(headless=False)
+            context = browser.new_context(
+                locale="en-US",
+                extra_http_headers={"Accept-Language": "en-US,en;q=0.9"},
             )
-            context = browser.contexts[0]
-            page    = context.pages[0] if context.pages else context.new_page()
+            page = context.new_page()
+            page.wait_for_timeout(3_000)
 
-            # Log in (or skip if session already has auth cookies)
-            if not detect_if_logged_in(page):
-                login_linkedin(page, email, password, user)
+            # ── Initial login check ───────────────────────────────────────────
+            # Navigate to the feed, wait for it to settle, then check the URL.
+            page.goto("https://www.linkedin.com/login/", wait_until="domcontentloaded", timeout=60_000)
+            page.wait_for_timeout(3_000)
+
+            if "login" in page.url or "/feed/" not in page.url:
+                logger.info("Not logged in — logging in.", extra={"user_id": user.pk})
+                login_linkedin(page, email, password)
+                page.wait_for_timeout(2_000)
+                if "/feed/" not in page.url:
+                    raise RuntimeError("Not on LinkedIn feed after login — aborting job processing")
             else:
-                logger.info("Already logged in via Steel profile — skipping login.")
+                logger.info("Already logged in — on feed.", extra={"user_id": user.pk})
+
+            logger.info("Confirmed on LinkedIn feed — starting job processing.", extra={"user_id": user.pk})
 
             for i, job in enumerate(jobs, 1):
                 logger.info(f"[{i}/{len(jobs)}] {job.get('job_title')}", extra={"user_id": user.pk})
-                result = _process_single_job(page, job, user.pk)
+
+                try:
+                    result = _process_single_job(page, job, user.pk)
+                except EasyApplyLimitReachedError:
+                    logger.warning(
+                        "LinkedIn Easy Apply daily limit reached — stopping all remaining jobs.",
+                        extra={"user_id": user.pk},
+                    )
+                    break
+
+                # After each job, check if LinkedIn redirected us to a login page.
+                # This catches mid-session logouts without navigating to /feed/ every time.
+                current_url = page.url.lower()
+                if "login" in current_url or "authwall" in current_url or "checkpoint" in current_url:
+                    logger.warning("Session expired mid-run — re-logging in.", extra={"user_id": user.pk})
+                    login_linkedin(page, email, password)
+                    page.wait_for_timeout(2_000)
+                    if "feed" not in page.url.lower():
+                        logger.error("Re-login failed — aborting remaining jobs.", extra={"user_id": user.pk})
+                        break
+
                 results.append(result)
                 page.wait_for_timeout(2_000)
 
@@ -868,15 +1022,22 @@ def apply_easy_jobs_for_user(user) -> list:
                 f"Easy Apply complete: {len(results)} job(s) processed",
                 extra={"user_id": user.pk},
             )
+            browser.close()
 
+    except LoginBlockedError as e:
+        logger.warning(f"Login blocked for user {user.pk} — skipping: {e}",
+                       extra={"user_id": user.pk})
+        # Do not re-raise
     except Exception as e:
         logger.error(f"Easy Apply session error: {e}", extra={"user_id": user.pk})
         raise
     finally:
-        try:
-            steel_client.sessions.release(session.id)
-            logger.info("Steel session released.")
-        except Exception as e:
-            logger.warning(f"Failed to release Steel session: {e}")
+        # Steel session release commented out — using local Playwright
+        # try:
+        #     steel_client.sessions.release(session.id)
+        #     logger.info("Steel session released.")
+        # except Exception as e:
+        #     logger.warning(f"Failed to release Steel session: {e}")
+        pass
 
     return results

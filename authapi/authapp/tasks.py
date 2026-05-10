@@ -2,7 +2,8 @@ from celery import shared_task
 from django.contrib.auth.models import User
 from apps.reports.models import UserReports
 from apps.profiles.models import UserPreferences
-from .utils import scrape_and_save_jobs_for_title, generate_user_text_rag
+from .utils import generate_user_text_rag
+from .linkedin_job_scraper import scrape_and_save_jobs_for_user
 from django.utils import timezone
 from datetime import timedelta
 from django.conf import settings
@@ -19,22 +20,24 @@ logger = setup_logger(__name__)
 
 dotenv.load_dotenv()
 
-# Connect to Redis
-redis_client = Redis(host='localhost', port=6379, db=0)
+# Connect to Redis — parse host/port from CELERY_BROKER_URL so Docker and local envs both work
+from urllib.parse import urlparse as _urlparse
+_redis_url = _urlparse(os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0"))
+redis_client = Redis(host=_redis_url.hostname, port=_redis_url.port or 6379, db=0)
 
 
 # ────────────────────────────────────────────────────────────────
 # Job Search Tasks
 # ────────────────────────────────────────────────────────────────
 
-# @shared_task
+@shared_task
 def run_job_search_for_single_user(user_id):
     """
     Run job search for a single user. Called with a staggered countdown
     by run_job_search_for_all_users so users are processed at different times.
     """
     user_lock = redis_client.lock(f"job-search-lock:{user_id}", timeout=1800)
-
+    
     if not user_lock.acquire(blocking=False):
         logger.warning("Skipping user — job search already in progress",
                        extra={"user_id": user_id})
@@ -44,7 +47,7 @@ def run_job_search_for_single_user(user_id):
         user = User.objects.get(pk=user_id)
         logger.info("Starting job search", extra={"user_id": user_id, "email": user.email})
 
-        success, message = scrape_and_save_jobs_for_title(user)
+        success, message = scrape_and_save_jobs_for_user(user)
 
         if success:
             logger.info(message, extra={"user_id": user_id})
@@ -63,20 +66,40 @@ def run_job_search_for_single_user(user_id):
         logger.info("Lock released for job search", extra={"user_id": user_id})
 
 
-# @shared_task
+@shared_task
 def run_job_search_for_all_users():
     """
-    Schedules a staggered job search for every user so they are NOT all
-    searched at the same moment. Each user's task is dispatched with an
-    increasing countdown (STAGGER_SECONDS apart), spreading the load over time.
+    Run job search IN PARALLEL for every eligible user (has job_titles and job_locations set).
     """
-    STAGGER_SECONDS = 0  # workers pick up tasks as they become free (concurrency controls parallelism)
+    import concurrent.futures
 
-    task_lock = redis_client.lock("global-job-search-task-lock", timeout=1800)
-
+    task_lock = redis_client.lock("global-job-search-task-lock", timeout=7200)
     if not task_lock.acquire(blocking=False):
         logger.warning("Another job search scheduling task is already running. Aborting.")
         return
+
+    def _run_user(user_id):
+        user_lock = redis_client.lock(f"job-search-lock:{user_id}", timeout=3600)
+        if not user_lock.acquire(blocking=False):
+            logger.warning("Skipping user — job search already in progress", extra={"user_id": user_id})
+            return
+        try:
+            user = User.objects.get(pk=user_id)
+            logger.info(f"[Thread] Starting job search for user {user_id}")
+            success, message = scrape_and_save_jobs_for_user(user)
+            if success:
+                logger.info(message, extra={"user_id": user_id})
+            else:
+                logger.warning(message, extra={"user_id": user_id})
+        except User.DoesNotExist:
+            logger.warning(f"User {user_id} not found — skipping job search")
+        except Exception as e:
+            logger.error(f"Job search error for user {user_id}: {e}", exc_info=True)
+        finally:
+            try:
+                user_lock.release()
+            except Exception:
+                pass
 
     try:
         user_ids = list(
@@ -84,22 +107,19 @@ def run_job_search_for_all_users():
             .exclude(job_titles__isnull=True)
             .exclude(job_locations=[])
             .exclude(job_locations__isnull=True)
+            .order_by("user_id")
             .values_list("user_id", flat=True)
         )
-        logger.info(
-            f"Scheduling staggered job search for {len(user_ids)} users "
-            f"({STAGGER_SECONDS}s apart)"
-        )
+        if not user_ids:
+            logger.info("No eligible users for job search — skipping.")
+            return
 
-        for i, user_id in enumerate(user_ids):
-            countdown = i * STAGGER_SECONDS
-            run_job_search_for_single_user.apply_async(
-                args=[user_id],
-                countdown=countdown,
-            )
-            logger.info(f"User {user_id} scheduled in {countdown}s")
+        logger.info(f"Running job search for {len(user_ids)} users (5 threads at a time)")
 
-        logger.info("All user job searches have been scheduled.")
+        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+            executor.map(_run_user, user_ids)
+
+        logger.info("Job search finished for all users.")
 
     finally:
         task_lock.release()
@@ -143,41 +163,59 @@ def run_scraper_for_single_user(user_id):
         logger.info("Scraper lock released", extra={"user_id": user_id})
 
 
-# @shared_task
+@shared_task
 def run_single_scraper():
     """
-    Schedule job-application scraping for a batch of users.
-    Instead of opening 10 browsers at once (old behaviour), each user is
-    dispatched as a separate task to the 'browser' queue which runs with
-    concurrency=1 — so browsers open one at a time, protecting the server.
+    Run Easy Apply IN PARALLEL for every user.
     """
-    task_lock = redis_client.lock("global-scraper-task-lock", timeout=600)
+    import concurrent.futures
+    from .easy_apply_jobs import apply_easy_jobs_for_user
 
+    task_lock = redis_client.lock("global-scraper-task-lock", timeout=7200)
     if not task_lock.acquire(blocking=False):
         logger.warning("Another run_single_scraper task is already running. Aborting.")
         return
 
-    try:
-        # Pick a random batch; keep small for low-resource servers
-        MAX_BATCH = int(os.getenv("SCRAPER_BATCH_SIZE", 10))
-        users = list(User.objects.order_by("?")[:MAX_BATCH])
-        logger.info(f"Scheduling scraper for {len(users)} users (one at a time via browser queue)")
+    def _run_user(user_id):
+        user_lock = redis_client.lock(f"user-lock:{user_id}", timeout=3600)
+        if not user_lock.acquire(blocking=False):
+            logger.warning(f"Skipping user {user_id} — scraper already running")
+            return
+        try:
+            user = User.objects.get(pk=user_id)
+            logger.info(f"[Thread] Starting Easy Apply for user {user_id}")
+            apply_easy_jobs_for_user(user)
+        except User.DoesNotExist:
+            logger.warning(f"User {user_id} not found — skipping")
+        except RuntimeError as e:
+            logger.warning(f"Scraper skipped for user {user_id}: {e}")
+        except Exception as e:
+            logger.error(f"Scraper error for user {user_id}: {e}", exc_info=True)
+        finally:
+            try:
+                user_lock.release()
+            except Exception:
+                pass
 
-        for i, user in enumerate(users):
-            # Small stagger so the queue doesn't get flooded all at once
-            countdown = i * int(os.getenv("SCRAPER_STAGGER_SECONDS", 30))
-            run_scraper_for_single_user.apply_async(
-                args=[user.pk],
-                countdown=countdown,
-            )
-            logger.info(f"User {user.pk} scraper scheduled in {countdown}s")
+    try:
+        user_ids = list(User.objects.order_by("id").values_list("id", flat=True))
+        if not user_ids:
+            logger.info("No users found — skipping scraper run.")
+            return
+
+        logger.info(f"Running easy apply for {len(user_ids)} users (5 threads at a time)")
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+            executor.map(_run_user, user_ids)
+
+        logger.info("Easy apply finished for all users.")
 
     finally:
         task_lock.release()
         logger.info("Global scraper scheduling lock released.")
 
 
-# @shared_task
+@shared_task
 def run_smooth_apply_for_all_users():
     """
     Scheduled coordinator (runs daily via Celery Beat).
@@ -193,10 +231,21 @@ def run_smooth_apply_for_all_users():
         return
 
     try:
-        user_ids = list(User.objects.values_list("id", flat=True))
-        logger.info(f"Scheduling smooth apply for {len(user_ids)} users ({STAGGER_SECONDS}s apart)")
+        from apps.profiles.models import UserFiles
+        from apps.linkedin.models import SmoothAccount
 
-        for i, user_id in enumerate(user_ids):
+        # Only queue users who have both a resume and active LinkedIn credentials
+        users_with_resume = set(UserFiles.objects.values_list("user_id", flat=True))
+        users_with_creds  = set(
+            SmoothAccount.objects.filter(is_linkedin_active=True)
+            .exclude(smooth_email="")
+            .values_list("user_id", flat=True)
+        )
+        eligible_ids = sorted(users_with_resume & users_with_creds)
+
+        logger.info(f"Scheduling smooth apply for {len(eligible_ids)} eligible users ({STAGGER_SECONDS}s apart)")
+
+        for i, user_id in enumerate(eligible_ids):
             countdown = i * STAGGER_SECONDS
             run_smooth_apply_for_user.apply_async(args=[user_id], countdown=countdown)
             logger.info(f"Smooth apply for user {user_id} scheduled in {countdown}s")
@@ -233,7 +282,7 @@ def _compute_pending_status(user_report, now):
     return False
 
 
-# @shared_task
+@shared_task
 def report_frequency():
     """
     Check reporting frequency for each user and send a report email
@@ -279,7 +328,7 @@ def report_frequency():
             logger.error("Failed to generate report", extra={"user_id": user.id})
 
 
-# @shared_task
+@shared_task
 def change_report_frequency():
     """
     Update is_pending status for all users based on their reporting frequency.
@@ -304,19 +353,11 @@ def change_report_frequency():
 def provision_smooth_account(self, user_id: int):
     """
     Create a Smooth.sh account for a newly registered user and save the API key.
-
-    Flow:
-      1. Generates a unique cPanel email for the user.
-      2. Launches Chrome headlessly via smooth_scraper.run_for_user().
-      3. Signs up on smooth.sh and extracts the API key.
-      4. Saves email, password, and API key to SmoothAccount.
-
-    Triggered automatically by the User post_save signal on account creation.
-    Retries up to 2 times (60 s apart) on failure.
+    Skips immediately if an account already exists or another task is provisioning
+    the same user (Redis lock).
     """
     import sys
     import os as _os
-    # Add the repo root to sys.path so scripts/ is importable
     repo_root = _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
     if repo_root not in sys.path:
         sys.path.insert(0, repo_root)
@@ -324,7 +365,22 @@ def provision_smooth_account(self, user_id: int):
     from scripts.smooth_scraper import run_for_user
     from apps.linkedin.models import SmoothAccount
 
+    # Skip if account is already fully provisioned
+    if SmoothAccount.objects.filter(user_id=user_id).exclude(smooth_api_key="").exists():
+        logger.info("Smooth account already exists — skipping", extra={"user_id": user_id})
+        return
+
+    lock = redis_client.lock(f"smooth-provision-lock:{user_id}", timeout=300)
+    if not lock.acquire(blocking=False):
+        logger.warning("Smooth provisioning already in progress — skipping", extra={"user_id": user_id})
+        return
+
     try:
+        # Re-check after acquiring lock (another worker may have just finished)
+        if SmoothAccount.objects.filter(user_id=user_id).exclude(smooth_api_key="").exists():
+            logger.info("Smooth account created by concurrent task — skipping", extra={"user_id": user_id})
+            return
+        
         logger.info("Provisioning Smooth account", extra={"user_id": user_id})
         smooth_email, smooth_password, api_key = run_for_user(
             user_id=user_id, headless=True
@@ -348,9 +404,78 @@ def provision_smooth_account(self, user_id: int):
             extra={"user_id": user_id},
         )
         raise self.retry(exc=e)
+    finally:
+        try:
+            lock.release()
+        except Exception:
+            pass
 
 
-# @shared_task
+@shared_task
+def backfill_smooth_accounts():
+    """Find users without a SmoothAccount and queue provisioning for each.
+    Skips users whose provisioning is already in progress (Redis lock held)."""
+    from apps.linkedin.models import SmoothAccount
+    provisioned_ids = set(
+        SmoothAccount.objects.exclude(smooth_api_key="").values_list("user_id", flat=True)
+    )
+    missing = User.objects.exclude(id__in=provisioned_ids)
+    count = 0
+    for user in missing:
+        lock_key = f"smooth-provision-lock:{user.pk}"
+        if redis_client.exists(lock_key):
+            logger.info(f"[backfill_smooth_accounts] Provisioning already running for user {user.pk} — skipping")
+            continue
+        provision_smooth_account.delay(user.pk)
+        count += 1
+    logger.info(f"[backfill_smooth_accounts] Queued provisioning for {count} user(s)")
+
+
+# ────────────────────────────────────────────────────────────────
+# Extract External Apply URL Tasks
+# ────────────────────────────────────────────────────────────────
+
+@shared_task
+def extract_apply_urls_for_single_user(user_id: int):
+    """Extract and save external apply_url for all external jobs belonging to one user."""
+    from .extract_apply_urls import extract_apply_urls_for_user
+    from .easy_apply_jobs import LoginBlockedError
+    try:
+        user = User.objects.get(pk=user_id)
+        count = extract_apply_urls_for_user(user)
+        logger.info(f"[extract_apply_urls] Saved {count} URL(s) for user {user_id}")
+    except LoginBlockedError as e:
+        logger.warning(f"[extract_apply_urls] Login blocked for user {user_id}: {e}")
+    except User.DoesNotExist:
+        logger.warning(f"[extract_apply_urls] User {user_id} not found")
+    except Exception as e:
+        logger.error(f"[extract_apply_urls] Error for user {user_id}: {e}", exc_info=True)
+
+
+@shared_task
+def extract_apply_urls_for_all_users():
+    """Extract external apply URLs for every user with missing apply URLs."""
+    import concurrent.futures
+    from apps.jobs.models import UserJobs as _UserJobs
+
+    user_ids = list(
+        _UserJobs.objects.filter(is_easy_apply=False, apply_url="")
+        .exclude(job_url="")
+        .values_list("user_id_id", flat=True)
+        .distinct()
+        .order_by("user_id_id")
+    )
+    if not user_ids:
+        logger.info("[extract_apply_urls] No users with missing apply_urls — skipping")
+        return
+
+    logger.info(f"[extract_apply_urls] Processing {len(user_ids)} user(s) (5 threads at a time)")
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
+        ex.map(lambda uid: extract_apply_urls_for_single_user.delay(uid), user_ids)
+
+
+@shared_task
 def run_smooth_apply_for_user(user_id: int):
     """
     Apply to all pending external (non-Easy-Apply) jobs for a single user
@@ -372,10 +497,11 @@ def run_smooth_apply_for_user(user_id: int):
             f"Smooth apply finished: {len(results)} job(s) processed",
             extra={"user_id": user_id},
         )
-        
         return results
     except User.DoesNotExist:
         logger.warning(f"User {user_id} not found — skipping Smooth apply")
+    except FileNotFoundError as e:
+        logger.warning(f"Smooth apply skipped — {e}", extra={"user_id": user_id})
     except Exception as e:
         logger.error("Smooth apply error", extra={"user_id": user_id, "error": str(e)})
         raise
@@ -387,10 +513,92 @@ def run_smooth_apply_for_user(user_id: int):
 
 
 # ────────────────────────────────────────────────────────────────
+# LinkedIn Profile Update Task
+# ────────────────────────────────────────────────────────────────
+
+@shared_task(queue="browser")
+def update_linkedin_profile_for_user(user_id: int):
+    """
+    Write the user's DB profile data to their LinkedIn account via Steel Browser.
+
+    Flow:
+      1. Fetch LinkedIn credentials (SmoothAccount email/password).
+      2. Create/reuse Steel session (via Steel Profile).
+      3. Log in to LinkedIn (skip if already authenticated via profile).
+      4. Call update_linkedin_profile(user, page) which fills About, Experience,
+         Education, and Certifications sections.
+    
+    Routed to the 'browser' queue (concurrency=1).
+    """
+    from authapp.easy_apply_jobs import (
+        # _create_or_load_session,  # commented out — using local Playwright
+        _get_linkedin_credentials,
+        detect_if_logged_in,
+        login_linkedin,
+    )
+    from authapp.linkedin_profile_updater import update_linkedin_profile
+    from playwright.sync_api import sync_playwright
+
+    lock = redis_client.lock(f"linkedin-profile-update-lock:{user_id}", timeout=600)
+    if not lock.acquire(blocking=False):
+        logger.warning("LinkedIn profile update already running — skipping", extra={"user_id": user_id})
+        return
+
+    try:
+        user = User.objects.get(pk=user_id)
+    except User.DoesNotExist:
+        logger.warning(f"User {user_id} not found — skipping LinkedIn profile update")
+        lock.release()
+        return
+
+    email, password = _get_linkedin_credentials(user)
+    if not email:
+        logger.error(f"No LinkedIn credentials for user {user_id} — skipping profile update")
+        lock.release()
+        return
+
+    # steel_client, session = _create_or_load_session(user)  # commented out — using local Playwright
+    try:
+        with sync_playwright() as pw:
+            # browser = pw.chromium.connect_over_cdp(  # commented out — Steel CDP connection
+            #     f"wss://connect.steel.dev?apiKey={os.getenv('STEEL_API_KEY')}&sessionId={session.id}"
+            # )
+            # context = browser.contexts[0]
+            browser = pw.chromium.launch(headless=False)
+            context = browser.new_context(
+                locale="en-US",
+                extra_http_headers={"Accept-Language": "en-US,en;q=0.9"},
+            )
+            page = context.new_page()
+            page.wait_for_timeout(3_000)
+
+            if not detect_if_logged_in(page):
+                login_linkedin(page, email, password)
+            if not detect_if_logged_in(page):
+                raise RuntimeError("Not logged in after login attempt — aborting profile update")
+
+            update_linkedin_profile(user, page)
+            logger.info(f"LinkedIn profile updated for user {user_id}")
+
+    except Exception as e:
+        logger.error(f"LinkedIn profile update error for user {user_id}: {e}", exc_info=True)
+        raise
+    finally:
+        # try:
+        #     steel_client.sessions.release(session.id)  # commented out — Steel session release
+        # except Exception:
+        #     pass
+        try:
+            lock.release()
+        except Exception:
+            pass
+
+
+# ────────────────────────────────────────────────────────────────
 # RAG Tasks
 # ────────────────────────────────────────────────────────────────
 
-# @shared_task(bind=True, max_retries=3, default_retry_delay=5)
+@shared_task(bind=True, max_retries=3, default_retry_delay=5)
 def generate_rag_task(self, user_id):
     try:
         status, message = generate_user_text_rag(user_id)
@@ -399,8 +607,32 @@ def generate_rag_task(self, user_id):
             raise Exception(message)
 
         logger.info(f"[RAG] Updated successfully for user {user_id}: {message}")
-        return True
+        return True 
 
     except Exception as e:
         logger.error(f"[RAG] Error for user {user_id}: {str(e)}")
         raise self.retry(exc=e)
+
+
+# ────────────────────────────────────────────────────────────────
+# Master Coordinator — runs all tasks simultaneously
+# ────────────────────────────────────────────────────────────────
+
+@shared_task
+def run_all_tasks():
+    """
+    Fire all main tasks at once as independent Celery tasks so they run
+    simultaneously (each in its own worker):
+      - Job search      (5 users at a time)
+      - Easy Apply      (5 users at a time)
+      - Extract URLs    (5 users at a time)
+      - Smooth Apply    (all users, staggered 60 s apart)
+    """
+    logger.info("[run_all_tasks] Firing all tasks simultaneously")
+
+    run_job_search_for_all_users.delay()
+    run_single_scraper.delay()
+    extract_apply_urls_for_all_users.delay()
+    run_smooth_apply_for_all_users.delay()
+
+    logger.info("[run_all_tasks] All tasks queued")

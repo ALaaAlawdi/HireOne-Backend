@@ -297,7 +297,8 @@ def scrape_and_save_jobs_for_title(user: User) -> tuple:
     """
     import random
     from authapp.job_search import RobustJobSearchScraper, RobustJobScraper
-    from linkedin.linkedin_scraper import BrowserManager
+    from playwright.async_api import async_playwright
+    from steel import Steel
     from linkedin.linkedin_scraper.core.exceptions import RateLimitError
 
     user_id = user.id
@@ -326,104 +327,130 @@ def scrape_and_save_jobs_for_title(user: User) -> tuple:
         for is_easy_apply in [True, False]
     ]
 
-    async def _run_all():
-        user_agent = (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-        )
-        session_file = os.getenv("LINKEDIN_SESSION_FILE")
+    async def _run_for_title(title: str, title_tasks: list) -> list:
+        api_key = os.getenv("STEEL_API_KEY")
+        steel_client = Steel(steel_api_key=api_key)
+
+        # Retry session creation — Steel API occasionally returns 500 transiently
+        steel_session = None
+        for attempt in range(1, 4):
+            try:
+                steel_session = steel_client.sessions.create(
+                    use_proxy=False,
+                    timeout=900_000,  # 15 minutes per title
+                )
+                break
+            except Exception as e:
+                logger.warning(f"Steel session create failed (attempt {attempt}/3) for '{title}': {e}", extra={"user_id": user_id})
+                if attempt < 3:
+                    await asyncio.sleep(15)
+                else:
+                    raise
+
+        logger.info(f"Steel session created for title '{title}': {steel_session.id}", extra={"user_id": user_id})
         results = []
 
-        async with BrowserManager(headless=True, user_agent=user_agent) as browser:
-            if session_file and os.path.exists(session_file):
-                try:
-                    await browser.load_session(session_file)
-                    logger.info(f"LinkedIn session loaded from {session_file}")
-                except Exception as e:
-                    logger.warning(f"Could not load LinkedIn session: {e}")
-            else:
-                logger.warning(
-                    "No LINKEDIN_SESSION_FILE configured — scraping without authentication. "
-                    "Set LINKEDIN_SESSION_FILE env var pointing to a saved session JSON."
+        try:
+            async with async_playwright() as pw:
+                browser = await pw.chromium.connect_over_cdp(
+                    f"wss://connect.steel.dev?apiKey={api_key}&sessionId={steel_session.id}"
                 )
+                context = browser.contexts[0]
+                await context.set_extra_http_headers({"Accept-Language": "en-US,en;q=0.9"})
+                page = context.pages[0] if context.pages else await context.new_page()
 
-            search_scraper = RobustJobSearchScraper(browser.page)
-            job_scraper = RobustJobScraper(browser.page)
+                search_scraper = RobustJobSearchScraper(page)
+                job_scraper = RobustJobScraper(page)
 
-            for title, location, is_easy_apply in tasks:
-                try:
-                    job_urls = await search_scraper.search_jobs(
-                        keywords=title,
-                        location=location,
-                        time_filter="past_week",
-                        limit=25,
-                        easy_apply=is_easy_apply,
-                    )
+                for _, location, is_easy_apply in title_tasks:
+                    try:
+                        job_urls = await search_scraper.search_jobs(
+                            keywords=title,
+                            location=location,
+                            time_filter="past_week",
+                            limit=25,
+                            easy_apply=is_easy_apply,
+                        )
 
-                    if not job_urls:
-                        logger.warning(f"No jobs found for: {title} in {location} (easy_apply={is_easy_apply})")
-                        results.append({"success": True, "title": title, "location": location, "jobs": []})
-                        continue
+                        if not job_urls:
+                            logger.warning(f"No jobs found for: {title} in {location} (easy_apply={is_easy_apply})")
+                            results.append({"success": True, "title": title, "location": location, "jobs_saved": 0})
+                            continue
 
-                    logger.info(f"Found {len(job_urls)} jobs for {title} in {location}")
+                        logger.info(f"Found {len(job_urls)} jobs for {title} in {location}")
 
-                    scraped_jobs = []
-                    for i, url in enumerate(job_urls, 1):
-                        try:
-                            job_data = await job_scraper.scrape_detailed(url)
-                            if "error" not in job_data:
-                                scraped_jobs.append(job_data)
-                        except RateLimitError:
-                            logger.error("Rate limit detected — stopping scrape.")
+                        jobs_saved = 0
+                        for i, url in enumerate(job_urls, 1):
+                            try:
+                                job_data = await job_scraper.scrape_detailed(url)
+                                if "error" not in job_data:
+                                    await sync_to_async(save_jobs_from_response)(user, [job_data])
+                                    jobs_saved += 1
+                            except RateLimitError:
+                                logger.error("Rate limit detected — stopping scrape for this title.")
+                                break
+                            except Exception as e:
+                                logger.warning(f"Error scraping job {url}: {e}")
+                            if i < len(job_urls):
+                                await asyncio.sleep(random.uniform(2, 4))
+
+                        logger.info(f"Saved {jobs_saved} jobs for '{title}' in '{location}' (easy_apply={is_easy_apply})")
+                        results.append({"success": True, "title": title, "location": location, "jobs_saved": jobs_saved})
+
+                    except Exception as e:
+                        err_msg = str(e)
+                        logger.error(f"Error scraping {title} in {location}: {err_msg}", extra={"user_id": user_id})
+                        results.append({"success": False, "title": title, "location": location, "error": err_msg})
+                        if "has been closed" in err_msg or "Target closed" in err_msg:
+                            logger.error("Browser connection lost — aborting remaining tasks for this title", extra={"user_id": user_id})
                             break
-                        except Exception as e:
-                            logger.warning(f"Error scraping job {url}: {e}")
-                        if i < len(job_urls):
-                            await asyncio.sleep(random.uniform(3, 6))
 
-                    success, message = await sync_to_async(save_jobs_from_response)(user, scraped_jobs)
-                    logger.info(f"Jobs saved for '{title}' in '{location}' (easy_apply={is_easy_apply}): {message}")
-                    results.append({"success": success, "title": title, "location": location, "message": message})
+                    await asyncio.sleep(random.uniform(1, 3))
 
-                except Exception as e:
-                    err_msg = str(e)
-                    logger.error(f"Error scraping {title} in {location}: {err_msg}", extra={"user_id": user_id})
-                    results.append({"success": False, "title": title, "location": location, "error": err_msg})
-                    # Browser has crashed or connection was lost — no point continuing
-                    if "has been closed" in err_msg or "Target closed" in err_msg or "Browser closed" in err_msg:
-                        logger.error("Browser connection lost — aborting remaining tasks for this user", extra={"user_id": user_id})
-                        break
-
-                await asyncio.sleep(random.uniform(2, 4))
+        finally:
+            try:
+                steel_client.sessions.release(steel_session.id)
+                logger.info(f"Steel session released: {steel_session.id}", extra={"user_id": user_id})
+            except Exception:
+                pass
 
         return results
 
-    try:
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
+    all_results = []
+    consecutive_failures = 0
+    for title in jobs_titles:
+        if consecutive_failures >= 2:
+            logger.error(
+                "Steel API appears to be down — aborting remaining titles",
+                extra={"user_id": user_id},
+            )
+            break
+
+        title_tasks = [(t, loc, ea) for t, loc, ea in tasks if t == title]
         try:
-            all_results = loop.run_until_complete(_run_all())
-        finally:
-            loop.close()
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                title_results = loop.run_until_complete(_run_for_title(title, title_tasks))
+                all_results.extend(title_results)
+                consecutive_failures = 0
+            finally:
+                loop.close()
+        except Exception as e:
+            consecutive_failures += 1
+            logger.error(f"Failed processing title '{title}': {e}", extra={"user_id": user_id})
 
-        successful_tasks = sum(1 for r in all_results if r.get("success", False))
-        total_tasks = len(tasks)
+    successful_tasks = sum(1 for r in all_results if r.get("success", False))
+    total_tasks = len(tasks)
 
-        if successful_tasks == total_tasks:
-            return True, f"Job scraping completed ({successful_tasks}/{total_tasks} tasks)"
-        elif successful_tasks > 0:
-            errors = [r.get("error", "") for r in all_results if not r.get("success")]
-            return True, f"Job scraping partially completed ({successful_tasks}/{total_tasks} tasks). Errors: {len(errors)}"
-        else:
-            errors = [r.get("error", "") for r in all_results if not r.get("success")]
-            return False, f"Job scraping failed. Errors: {'; '.join(str(e) for e in errors[:3])}"
-
-    except Exception as e:
-        logger.error(
-            f"scrape_and_save_jobs_for_title Error during scraping: {str(e)}",
-            extra={"user_id": user_id}
-        )
-        return False, f"Error during scraping: {str(e)}"
+    if successful_tasks == total_tasks:
+        return True, f"Job scraping completed ({successful_tasks}/{total_tasks} tasks)"
+    elif successful_tasks > 0:
+        errors = [r.get("error", "") for r in all_results if not r.get("success")]
+        return True, f"Job scraping partially completed ({successful_tasks}/{total_tasks} tasks). Errors: {len(errors)}"
+    else:
+        errors = [r.get("error", "") for r in all_results if not r.get("success")]
+        return False, f"Job scraping failed. Errors: {'; '.join(str(e) for e in errors[:3])}"
 
 
 def generate_user_preferences(user):
