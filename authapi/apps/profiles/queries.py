@@ -36,15 +36,15 @@ def get_or_update_userDetails(user: int, extracted_info: Dict[str, Any]) -> None
                 "first_name": safe_b64encode(extracted_info.get("first_name", "")),
                 "last_name": safe_b64encode(extracted_info.get("last_name", "")),
                 "position": safe_b64encode(extracted_info.get("Job_title", "")),
-                "location": safe_b64encode(extracted_info.get("location", "") or "Saudi Arabia"),
+                "location": safe_b64encode(extracted_info.get("location", "Riyadh, Saudi Arabia")),
                 "mobile_number": safe_b64encode(extracted_info.get("telephone", "")),
                 "user_skills": safe_b64encode(
                     json.dumps(extracted_info.get("Skills", []))
                 ),
-                "country_code": safe_b64encode("+966"),
-                "nationality": safe_b64encode("Saudi"),
-                "english_proficiency": safe_b64encode("Professional"),
-                "arabic_proficiency": safe_b64encode("Native"),
+                "country_code": safe_b64encode(extracted_info.get("country_code", "")),
+                "nationality": safe_b64encode(extracted_info.get("nationality", "") or ""),
+                "english_proficiency": safe_b64encode(extracted_info.get("english_proficiency", "Professional")),
+                "arabic_proficiency": safe_b64encode(extracted_info.get("arabic_proficiency", "Native")),
             },
         )
     except Exception:

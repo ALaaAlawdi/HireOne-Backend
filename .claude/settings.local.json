@@ -53,7 +53,8 @@
       "Bash(python manage.py migrate jobs --settings=authapi.settings.local)",
       "Bash(python manage.py shell --settings=authapi.settings.local -c ' *)",
       "Bash(python -c ' *)",
-      "Read(//e/e/ai_projects/hire1/authapi/apps/profiles/**)"
+      "Read(//e/e/ai_projects/hire1/authapi/apps/profiles/**)",
+      "Bash(python manage.py makemigrations linkedin)"
     ],
     "additionalDirectories": [
       "E:\\ai_projects\\hireOne\\hireone_fe\\client\\src\\pages",

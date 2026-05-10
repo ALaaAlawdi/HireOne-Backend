@@ -7,10 +7,9 @@ logger = setup_logger(__name__)
 
 def save_jobs_from_response(user, jobs):
     """
-    Save jobs from the given response (list or dict) into the UserJobs table for the given user.
+    Bulk-save jobs into UserJobs for the given user.
+    Does a single duplicate-check query and a single bulk_create — no per-job DB hits.
     """
-    logger.info(f"jobs list type {type(jobs)}")
-
     if isinstance(jobs, dict) and "jobs" in jobs:
         jobs_list = jobs["jobs"]
     elif isinstance(jobs, list):
@@ -19,54 +18,65 @@ def save_jobs_from_response(user, jobs):
         logger.error("save_jobs_from_response: Unexpected jobs format")
         return False, "Invalid jobs format"
 
-    jobs_saved = 0
-    jobs_skipped = 0
+    def _s(val, max_len=255):
+        return (str(val).strip() if val else "")[:max_len]
 
+    # ── Deduplicate the incoming list by job_url ───────────────────────────────
+    seen_in_batch = set()
+    valid_jobs = []
     for job in jobs_list:
         if not isinstance(job, dict):
-            logger.warning(f"save_jobs_from_response skipped non-dict job entry: {job}")
-            jobs_skipped += 1
+            continue
+        url = job.get("job_url", "").strip()
+        if not url or url in seen_in_batch:
+            continue
+        seen_in_batch.add(url)
+        valid_jobs.append(job)
+
+    if not valid_jobs:
+        return True, f"0 jobs saved for user {user.id}, 0 skipped"
+
+    # ── One query: fetch all URLs this user already has ───────────────────────
+    existing_urls = set(
+        UserJobs.objects.filter(user_id=user, job_url__in=seen_in_batch)
+        .values_list("job_url", flat=True)
+    )
+
+    # ── Build ORM objects for new jobs only ───────────────────────────────────
+    to_create = []
+    skipped = 0
+    for job in valid_jobs:
+        url = job.get("job_url", "").strip()
+        if url in existing_urls:
+            logger.warning(f"save_jobs_from_response duplicate job skipped: {url}")
+            skipped += 1
             continue
 
-        job_url = job.get("job_url", "").strip()
-        if not job_url:
-            logger.error("save_jobs_from_response no job_url found")
-            jobs_skipped += 1
-            continue
+        is_easy = job.get("is_easy_apply", True)
+        obj = UserJobs(
+            user_id=user,
+            job_title=_s(job.get("job_title")),
+            company_name=_s(job.get("company") or job.get("company_name")),
+            company_url=_s(job.get("company_url"), 500),
+            location=_s(job.get("location")),
+            job_url=_s(url, 500),
+            apply_url=_s(job.get("apply_url"), 500),
+            work_type=_s(job.get("work_type") or "unknown"),
+            posted_at=_s(job.get("posted_at")),
+            posted_raw=_s(job.get("posted_raw")),
+            salary=_s(job.get("salary")),
+            description=job.get("description", "").strip(),
+            is_easy_apply=is_easy,
+            status=JobStatus.IN_PROGRESS if is_easy else JobStatus.DIRECT_APPLY,
+        )
+        to_create.append(obj)
 
-        if UserJobs.objects.filter(user_id=user, job_url=job_url).exists():
-            logger.warning(f"save_jobs_from_response duplicate job skipped: {job_url}")
-            jobs_skipped += 1
-            continue
+    # ── Single bulk insert ─────────────────────────────────────────────────────
+    if to_create:
+        UserJobs.objects.bulk_create(to_create, ignore_conflicts=True)
 
-        try:
-            def _s(val, max_len=255):
-                return (str(val).strip() if val else "")[:max_len]
-
-            user_jobs = UserJobs(
-                user_id=user,
-                job_title=_s(job.get("job_title")),
-                company_name=_s(job.get("company") or job.get("company_name")),
-                company_url=_s(job.get("company_url"), 500),
-                location=_s(job.get("location")),
-                job_url=_s(job_url, 500),
-                apply_url=_s(job.get("apply_url"), 500),
-                work_type=_s(job.get("work_type") or "unknown"),
-                posted_at=_s(job.get("posted_at")),
-                posted_raw=_s(job.get("posted_raw")),
-                salary=_s(job.get("salary")),
-                description=job.get("description", "").strip(),
-                is_easy_apply=job.get("is_easy_apply", True),
-            )
-            user_jobs.status = JobStatus.IN_PROGRESS if user_jobs.is_easy_apply else JobStatus.DIRECT_APPLY
-            user_jobs.save()
-            jobs_saved += 1
-            logger.info(f"save_jobs_from_response: saved job {job_url}")
-        except Exception as e:
-            logger.error(f"save_jobs_from_response: failed to save job {job_url}: {e}")
-            jobs_skipped += 1
-
-    message = f"{jobs_saved} jobs saved for user {user.id}, {jobs_skipped} skipped"
+    saved = len(to_create)
+    message = f"{saved} jobs saved for user {user.id}, {skipped} skipped"
     logger.info(f"save_jobs_from_response: {message}")
     return True, message
 

@@ -7,7 +7,6 @@ from bs4 import BeautifulSoup
 from apps.core.logger import setup_logger
 from apps.profiles.models import UserPreferences
 from apps.jobs.queries import save_jobs_from_response
-from authapp.linkedin_apply_resolver import resolve_apply_url as _resolve_apply_url
 
 logger = setup_logger(__name__)
 
@@ -210,7 +209,7 @@ def scrape_and_save_jobs_for_user(user) -> tuple:
     if not titles or not flat_locs:
         return False, f"User {user.pk} has no titles or locations configured"
 
-    total_saved = 0
+    all_jobs = []
     for title in titles:
         for location in flat_locs:
             for easy_apply in [True, False]:
@@ -224,25 +223,16 @@ def scrape_and_save_jobs_for_user(user) -> tuple:
                         detail = _detail(url)
                         job.update(detail)
                         job["company_url"] = ""
-
-                        # For external (non-easy-apply) jobs, resolve the real ATS apply URL
-                        # if not job.get("is_easy_apply") and url:
-                        #     try:
-                        #         resolved = _resolve_apply_url(url)
-                        #         if resolved.get("url"):
-                        #             job["apply_url"] = resolved["url"]
-                        #             logger.info(f"Resolved apply URL: {resolved['url']}")
-                        #     except Exception as e:
-                        #         logger.warning(f"Could not resolve apply URL for {url}: {e}")
-
                         time.sleep(random.uniform(0.5, 1.5))
-
-                    try:
-                        save_jobs_from_response(user, [job])
-                        total_saved += 1
-                    except Exception as e:
-                        logger.warning(f"Failed to save job {url}: {e}")
+                    all_jobs.append(job)
 
                 time.sleep(random.uniform(2, 4))
-    
-    return True, f"Saved {total_saved} jobs for user {user.pk}"
+
+    if not all_jobs:
+        return True, f"No jobs found for user {user.pk}"
+
+    try:
+        _, message = save_jobs_from_response(user, all_jobs)
+        return True, message
+    except Exception as e:
+        return False, f"Failed to save jobs for user {user.pk}: {e}"

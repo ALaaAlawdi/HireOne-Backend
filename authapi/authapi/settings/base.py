@@ -249,21 +249,25 @@ CHATBOT_API_URL = os.getenv("CHATBOT_API_URL")
 # CELERY BEAT SCHEDULE
 # ────────────────────────────────────────────────────────────────
 CELERY_BEAT_SCHEDULE = {
-    # "search_for_jobs_every_2_hours": {
-    #     "task": "authapp.tasks.run_job_search_for_all_users",
-    #     "schedule": 60 # crontab(minute=0, hour="*/2"), # every 2 hours
-    # },
+    "search_for_jobs_every_2_hours": {
+        "task": "authapp.tasks.run_job_search_for_all_users",
+        "schedule": 60 # crontab(minute=0, hour="*/2"), # every 2 hours
+    },
     "easy_apply_every_2_hours": {
         "task": "authapp.tasks.run_single_scraper",
         "schedule": 60,  # every 2 hours
     },
-    # "smooth_apply_every_2_hours": {
-    #     "task": "authapp.tasks.run_smooth_apply_for_all_users",
-    #     "schedule": 60,  # every 2 hours
-    # },
+    "smooth_apply_every_2_hours": {
+        "task": "authapp.tasks.run_smooth_apply_for_all_users",
+        "schedule": 60,  # every 2 hours
+    },
     "backfill_smooth_accounts_every_30_min": {
         "task": "authapp.tasks.backfill_smooth_accounts",
         "schedule": 60,  # 30 minutes
+    },
+    "extract_apply_urls_every_2_hours": {
+        "task": "authapp.tasks.extract_apply_urls_for_all_users",
+        "schedule": 60,  # 2 hours
     },
 
 }
