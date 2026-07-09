@@ -11,6 +11,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 from django.db.models import Q, Sum
 from django.utils.timezone import now
+from sympy.ntheory import qs
 
 from authapp.utils import build_response
 from apps.profiles.models import UserPreferences, LocationFilterChoices
@@ -173,32 +174,30 @@ class GenerateReportView(APIView):
 
         return HttpResponse(html)
 
-
+    
 class UserAnalayticsView(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-
-        user = request.user
-        period = str(request.data.get("period", "all")).lower()
-        page = int(request.data.get("page", 1))
-        page_size = int(request.data.get("page_size", 10))
-        filter_jobs = str(request.data.get("filter_jobs", "total_jobs"))
-
-        if period not in {"all", "daily", "weekly", "monthly"}:
-            return build_response(
-                message="Invalid period. Use: all, daily, weekly, monthly.",
-                status=False,
-                status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST,
-            )
-
-        # get the filter location from the preference
         try:
+            user = request.user
+            period = str(request.data.get("period", "all")).lower()
+            page = int(request.data.get("page", 1))
+            page_size = int(request.data.get("page_size", 10))
+            filter_jobs = str(request.data.get("filter_jobs", "total_jobs"))
+
+            if period not in {"all", "daily", "weekly", "monthly"}:
+                return build_response(
+                    message="Invalid period. Use: all, daily, weekly, monthly.",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+
+            # get user preferences
             user_prefs = UserPreferences.objects.filter(user_id=user.id).first()
 
-            # Default to "all" if no preference exists
             filter_location = (
                 user_prefs.location_filter
                 if user_prefs and user_prefs.location_filter
@@ -207,12 +206,11 @@ class UserAnalayticsView(APIView):
 
             qs = UserJobs.objects.filter(user_id=user.id)
 
-            if filter_location == LocationFilterChoices.SELECTED.value:  # "selected":
-
-                user_prefs = UserPreferences.objects.filter(user_id_id=user.id).first()
-
+            # location filter
+            if filter_location == LocationFilterChoices.SELECTED.value:
                 if user_prefs and user_prefs.job_locations:
                     locations = user_prefs.job_locations
+
                     if isinstance(locations, str):
                         try:
                             locations = json.loads(locations)
@@ -223,25 +221,21 @@ class UserAnalayticsView(APIView):
                     for loc in locations:
                         if isinstance(loc, str) and loc.strip():
                             q_obj |= Q(location__icontains=loc)
-                    qs = qs.filter(q_obj)
 
+                    qs = qs.filter(q_obj)
                 else:
                     qs = qs.none()
 
             now_dt = timezone.now()
 
             if period == "daily":
-                last_24h = now_dt - timedelta(hours=24)
-                qs = qs.filter(updated_at__gte=last_24h)
-
+                qs = qs.filter(updated_at__gte=now_dt - timedelta(hours=24))
             elif period == "weekly":
-                start_of_week = now_dt - timedelta(days=7)
-                qs = qs.filter(updated_at__gte=start_of_week)
-
+                qs = qs.filter(updated_at__gte=now_dt - timedelta(days=7))
             elif period == "monthly":
-                start_of_month = now_dt - timedelta(days=30)
-                qs = qs.filter(updated_at__gte=start_of_month)
+                qs = qs.filter(updated_at__gte=now_dt - timedelta(days=30))
 
+            # period-based counts
             total_jobs = qs.count()
             easy_apply_qs = qs.filter(is_easy_apply=True)
             direct_qs = qs.filter(is_easy_apply=False)
@@ -249,18 +243,24 @@ class UserAnalayticsView(APIView):
             easy_total = easy_apply_qs.count()
             direct_total = direct_qs.count()
 
+            in_progress_qs = qs.filter(status__in=[JobStatus.IN_PROGRESS, JobStatus.DIRECT_APPLY])
             submitted_qs = qs.filter(status=JobStatus.APPLIED)
-            in_progress_qs = qs.filter(status=JobStatus.IN_PROGRESS)
             failed_qs = qs.filter(status=JobStatus.Retry_Scheduled)
 
-            # counts
-            submitted = submitted_qs.count()
-            in_progress_easy_apply = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS).count()
-            in_progress_external = direct_qs.filter(status=JobStatus.IN_PROGRESS).count()
-            in_progress = in_progress_easy_apply + in_progress_external
-            failed = failed_qs.count()
+            # period stats
+            submitted_easy = easy_apply_qs.filter(status=JobStatus.APPLIED).count()
+            submitted_external = direct_qs.filter(status=JobStatus.APPLIED).count()
+            submitted = submitted_easy + submitted_external
 
-            # pick queryset
+            in_progress_easy = easy_apply_qs.filter(status=JobStatus.IN_PROGRESS).count()
+            in_progress_external = direct_qs.filter(status=JobStatus.DIRECT_APPLY).count()
+            in_progress = in_progress_easy + in_progress_external
+
+            failed_easy = easy_apply_qs.filter(status=JobStatus.Retry_Scheduled).count()
+            failed_external = direct_qs.filter(status=JobStatus.Retry_Scheduled).count()
+            failed = failed_easy + failed_external
+
+            # filtering list
             if filter_jobs == "total_jobs":
                 filtered_qs = qs
             elif filter_jobs == "easy_apply":
@@ -276,7 +276,6 @@ class UserAnalayticsView(APIView):
             else:
                 filtered_qs = qs
 
-            # ORDER BY UPDATED DATE (Newest to Oldest)
             filtered_qs = filtered_qs.order_by("-updated_at")
 
             # pagination
@@ -298,7 +297,6 @@ class UserAnalayticsView(APIView):
                     }
                 except Exception as e:
                     logger.error(f"Pagination error: {e}")
-                    traceback.print_exc()
                     return {
                         'items': [],
                         'total_count': 0,
@@ -310,17 +308,16 @@ class UserAnalayticsView(APIView):
 
             selected_list_paginated = paginate_queryset(filtered_qs, page, page_size)
 
+            # ✅ FINAL RESPONSE FIX
             data = {
                 "total_jobs": total_jobs,
-                "easy_apply": easy_total,
-                "external": direct_total,
-                "submitted": submitted,
-                "in_progress": {
-                    "easy_apply": in_progress_easy_apply,
-                    "external": in_progress_external,
-                    "total": in_progress,
+                "direct_jobs": direct_total,
+                "easy_applied": {
+                    "total": easy_total,
+                    "successful": submitted,
+                    "in_progress": in_progress,
+                    "failed": failed,
                 },
-                "retry": failed,
                 "selected_list": selected_list_paginated['items'],
                 "selected_list_pagination": {
                     'total_count': selected_list_paginated['total_count'],
@@ -348,7 +345,6 @@ class UserAnalayticsView(APIView):
                 status_code=500,
                 http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
-
 
 @admin_required_class_view('view_stats')
 class UserStatsView(APIView):

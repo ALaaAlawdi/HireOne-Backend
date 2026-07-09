@@ -3,7 +3,7 @@ URL routes for admin endpoints
 Organized separately for security and maintenance
 """
 from django.urls import path
-from .admin_views import (
+from ..apps.adminpanel.views import (
     AdminLoginView,
     AdminLogoutView,
     AdminVerifyView,

@@ -112,7 +112,7 @@ class UserJobsView(APIView):
                     status_code=400,
                     http_status_code=status.HTTP_400_BAD_REQUEST,
                 )
-            if not item.get("is_easy_apply"):
+            if item.get("is_easy_apply") is None:
                 return build_response(
                     message=f"is easy apply status is required (item {title})",
                     status=False,
@@ -150,10 +150,10 @@ class UserJobsView(APIView):
                     description=item.get("description"),
                     is_easy_apply=item.get("is_easy_apply"),
                 )
-                if not job.is_easy_apply:
-                    job.status = JobStatus.DIRECT_APPLY
-                else:
-                    job.status = JobStatus.IN_PROGRESS
+                # if not job.is_easy_apply:
+                #     job.status = JobStatus.DIRECT_APPLY
+                # else:
+                job.status = JobStatus.IN_PROGRESS
                 job.save()
                 saved_jobs.append({"id": job.id, "job_title": job.job_title})
             except Exception as e:

@@ -55,6 +55,14 @@ promptAnswerCv = f"""
     Remove any prefix like +966, +1, or +44
     Example: If full number is "+966 555 123 4567", return "555 123 4567"
 
+    School / University / College Questions:
+    If the question asks about a school, university, or college name, return ONLY the name of the institution.
+    Do NOT include the major, degree, description, dates, or any other information.
+    Return only ONE institution name — the most recent or most relevant one from the CV.
+    Example: "King Abdulaziz University"
+    Example: "University of California, Berkeley"
+    Do NOT return multiple schools or any extra text.
+
     What is your level of proficiency in languge * ?
     Select an option
     "None"
@@ -148,6 +156,14 @@ promptAnswerCv = f"""
         convert it into:
         02/01/2025
         because LinkedIn forms require the format mm/dd/yyyy.
+
+    Date of Birth / DOB / Birthday Questions:
+    If the question label contains "dob", "date of birth", "birth date", or "birthday" (case-insensitive):
+    - Extract the birthdate from the CV.
+    - Return ONLY the date in mm/dd/yyyy format.
+    - Example: if birthdate is 1995-08-15, return 08/15/1995
+    - If birthdate is missing from the CV, return a plausible default: 01/01/1990
+    - NEVER return the date in any other format (no YYYY-MM-DD, no DD/MM/YYYY, no text).
 
     Squence Question ask a bout company name give company
     and after that ask a bout date work with
@@ -255,12 +271,20 @@ promptAIPrediction = """
     Example: If full number is "+966 555 123 4567", return "555 123 4567"
     - If unavailable, generate a realistic number.
 
+    School / University / College Questions:
+    If the question asks about a school, university, or college name, return ONLY the name of the institution.
+    Do NOT include the major, degree, description, dates, or any other information.
+    Return only ONE institution name — the most recent or most relevant one from the CV.
+    Example: "King Abdulaziz University"
+    Example: "University of California, Berkeley"
+    Do NOT return multiple schools or any extra text.
+
     What is your level of proficiency in languge * ?
     Select an option
     "None"
     "Conversational"
     "Professional"
-    "Native or bilingual" 
+    "Native or bilingual"
     - Choose based on CV content or choose based on nationality or education.
 
     2. Yes/No and True/False Questions
@@ -321,6 +345,14 @@ promptAIPrediction = """
         convert it into:
         02/01/2025
         because LinkedIn forms require the format mm/dd/yyyy.
+
+    Date of Birth / DOB / Birthday Questions:
+    If the question label contains "dob", "date of birth", "birth date", or "birthday" (case-insensitive):
+    - Extract the birthdate from the CV.
+    - Return ONLY the date in mm/dd/yyyy format.
+    - Example: if birthdate is 1995-08-15, return 08/15/1995
+    - If birthdate is missing from the CV, generate a plausible default: 01/01/1990
+    - NEVER return the date in any other format (no YYYY-MM-DD, no DD/MM/YYYY, no text).
 
     Squence Question ask a bout company name give company
     and after that ask a bout date work with
@@ -400,7 +432,7 @@ promptAIPrediction = """
     If yes, please indicate when ( related to the country and work expericne)
     Year or Date Range
 
-    - **Birthday**: If missing, return `2000`
+    - **Birthday / DOB / Date of Birth**: Always return in mm/dd/yyyy format (e.g., 08/15/1995). If missing, return 01/01/1990.
     - **Gender**: If missing, infer based on name (use common gender associations)
     
     Information not available generate a fake answer based on qutions
@@ -487,17 +519,19 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
     Extract all info Resume
     first_name : string name
     last_name : string last name
-    email : string email 
+    email : string email
     telephone : string telephone
     city : string city
     birthdate : string
     For linkedin_link and website_links, extract only the raw URLs (e.g., https://www.linkedin.com/in/johndoe ,https://johndoe.com). Do not include the words LinkedIn,website, or Kaggle in the extracted values.
     Job_title
     summary
-    address 
+    address
     Gender
     Marital_status
-    Job_title 
+    Job_title
+    location : extract as “City, Country” format (e.g., “Riyadh, Saudi Arabia”). If only country is found use “City, Country” with Unknown as city.
+    nationality : extract the person's nationality from the CV (e.g., “Saudi”, “Egyptian”, “American”). If not explicitly stated, infer from location or education.
     the date alawys in It must be in YYYY-MM-DD format.example “2024-08” value has an invalid date format. It must be in YYYY-MM-DD format. it should be like this 2024-08-01
     Critical Extraction Requirements
     MANDATORY: Extract ALL instances of the following categories
@@ -514,7 +548,8 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
 
     Important Guidelines
     Never fabricate information - only use data present in the resume
-    Extract location as country name only
+    Extract location as "City, Country" format (e.g., "Riyadh, Saudi Arabia")
+    Extract nationality as the person's nationality (e.g., "Saudi", "Egyptian")
     Maintain professional tone in all generated content
     Ensure generated content aligns with extracted experience and skills
     Keep all generated content concise and impactful
@@ -547,6 +582,8 @@ def build_prompt_resume_extraction(resume_text: str) -> str:
       "Gender": "string",
       "Marital_status": "string",
       "Job_title": "string",
+      "location": "string (City, Country format e.g. Riyadh, Saudi Arabia)",
+      "nationality": "string (e.g. Saudi, Egyptian, American)",
       "Skills": [
         "string"
       ],

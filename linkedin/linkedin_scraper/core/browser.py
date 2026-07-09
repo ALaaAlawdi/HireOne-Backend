@@ -64,16 +64,19 @@ class BrowserManager:
             try:
                 self._playwright = await async_playwright().start()
 
-                # ── BROWSER SELECTION ──────────────────────────────────────────
-                # Default: Google Chrome (must be installed on the machine).
-                # Run once to register it with Playwright: `playwright install chrome`
-                self._browser = await self._playwright.chromium.launch(
-                    channel="chrome",
-                    headless=self.headless,
-                    slow_mo=self.slow_mo,
-                    **self.launch_options,
-                )
-                logger.info(f"Chrome launched (headless={self.headless})")
+                use_chromium = os.getenv("USE_CHROMIUM", "false").lower() == "true"
+                if use_chromium:
+                    self._browser = await self._playwright.chromium.launch(
+                        headless=self.headless,
+                        slow_mo=self.slow_mo,
+                        **self.launch_options,
+                    )
+                    logger.info(f"Chromium launched (headless={self.headless})")
+                else:
+                    # Connect to Lightpanda via CDP
+                    cdp_url = os.getenv("LIGHTPANDA_CDP_URL", "http://127.0.0.1:9222")
+                    self._browser = await self._playwright.chromium.connect_over_cdp(cdp_url)
+                    logger.info(f"Connected to Lightpanda at {cdp_url} (attempt {attempt})")
 
                 # ── To switch to a different browser, comment out the block above
                 #    and uncomment one of the alternatives below: ────────────────

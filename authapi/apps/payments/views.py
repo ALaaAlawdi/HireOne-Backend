@@ -328,6 +328,140 @@ class RefundPaymentView(APIView):
             )
 
 
+class CreateCheckoutSessionView(APIView):
+    """
+    Create a Stripe Checkout Session (hosted payment page).
+
+    POST /api/payments/create-checkout-session/
+    {
+        "plan_id": 1,
+        "success_url": "https://yoursite.com/plans?checkout=success&session_id={CHECKOUT_SESSION_ID}",
+        "cancel_url": "https://yoursite.com/plans?checkout=cancelled"
+    }
+    """
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        try:
+            plan_id = request.data.get("plan_id")
+            success_url = request.data.get("success_url")
+            cancel_url = request.data.get("cancel_url")
+
+            if not plan_id or not success_url or not cancel_url:
+                return build_response(
+                    message="plan_id, success_url, and cancel_url are required",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+
+            try:
+                Plans.objects.get(id=plan_id)
+            except Plans.DoesNotExist:
+                return build_response(
+                    message="Plan not found",
+                    status=False,
+                    status_code=404,
+                    http_status_code=status.HTTP_404_NOT_FOUND,
+                )
+
+            session = StripeService.create_checkout_session(
+                user=request.user,
+                plan_id=plan_id,
+                success_url=success_url,
+                cancel_url=cancel_url,
+            )
+
+            return build_response(
+                message="Checkout session created successfully",
+                status=True,
+                status_code=200,
+                response={"checkout_url": session.url, "session_id": session.id},
+                http_status_code=status.HTTP_200_OK,
+            )
+
+        except stripe.error.StripeError as e:
+            logger.error(f"Stripe error: {str(e)}")
+            return build_response(
+                message=f"Stripe error: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        except Exception as e:
+            logger.error(f"Error creating checkout session: {str(e)}")
+            return build_response(
+                message=f"Error: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
+class ConfirmCheckoutSessionView(APIView):
+    """
+    Confirm a Stripe Checkout Session and activate the user's plan.
+
+    POST /api/payments/confirm-checkout-session/
+    {
+        "session_id": "cs_1234567890"
+    }
+    """
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        try:
+            session_id = request.data.get("session_id")
+
+            if not session_id:
+                return build_response(
+                    message="session_id is required",
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+
+            success, result = StripeService.confirm_checkout_session(
+                session_id=session_id,
+                user=request.user,
+            )
+
+            if success:
+                return build_response(
+                    message="Subscription activated successfully",
+                    status=True,
+                    status_code=200,
+                    response={"session_id": session_id, "status": "active"},
+                    http_status_code=status.HTTP_200_OK,
+                )
+            else:
+                return build_response(
+                    message=result,
+                    status=False,
+                    status_code=400,
+                    http_status_code=status.HTTP_400_BAD_REQUEST,
+                )
+
+        except stripe.error.StripeError as e:
+            logger.error(f"Stripe error: {str(e)}")
+            return build_response(
+                message=f"Stripe error: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        except Exception as e:
+            logger.error(f"Error confirming checkout session: {str(e)}")
+            return build_response(
+                message=f"Error: {str(e)}",
+                status=False,
+                status_code=500,
+                http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
 class GetPlansView(APIView):
     """
     Get all available plans.
@@ -419,4 +553,6 @@ __all__ = [
     "GetPlansView",
     "UserPlansView",
     "StripeWebhookView",
+    "CreateCheckoutSessionView",
+    "ConfirmCheckoutSessionView",
 ]

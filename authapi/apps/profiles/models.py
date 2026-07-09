@@ -26,7 +26,7 @@ class UserFiles(models.Model):
     user_id = models.ForeignKey(User, on_delete=models.CASCADE, blank=False)
     resumePath = models.CharField(max_length=255, null=False, blank=False)
     resumeName = models.CharField(max_length=255)
-
+    
     class Meta:
         db_table = 'authapp_userfiles'
 

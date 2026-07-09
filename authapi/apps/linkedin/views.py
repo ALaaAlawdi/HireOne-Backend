@@ -48,44 +48,55 @@ class UserLinkedInAccountView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        data = request.data
+        from apps.linkedin.models import SmoothAccount
 
-        if not data.get("linkedin_email"):
+        # If credentials already exist and are authorized, return early.
+        existing = UserLinkedInAccountCredentials.objects.filter(user_id=request.user).first()
+        if existing and existing.linkedin_email and existing.linkedin_password and existing.is_authorized:
             return build_response(
-                message="email is required",
-                status=False,
-                status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST,
+                message="LinkedIn already connected",
+                status=True,
+                status_code=200,
+                http_status_code=status.HTTP_200_OK,
             )
-        if not data.get("linkedin_password"):
-            return build_response(
-                message="password is required",
-                status=False,
-                status_code=400,
-                http_status_code=status.HTTP_400_BAD_REQUEST,
-            )
+
+        # Use credentials from request body if provided, otherwise fall back to SmoothAccount.
+        email    = request.data.get("email")
+        password = request.data.get("password")
+
+        if not email or not password:
+            smooth = SmoothAccount.objects.filter(user=request.user).first()
+            if not smooth or not smooth.smooth_email:
+                from authapp.tasks import provision_smooth_account
+                provision_smooth_account.delay(request.user.pk)
+                return build_response(
+                    message="Your account is being set up. Please wait a moment and try again.",
+                    status=False,
+                    status_code=202,
+                    http_status_code=status.HTTP_202_ACCEPTED,
+                )
+            email    = smooth.smooth_email
+            password = smooth.smooth_password
 
         try:
-            if test_linkedin_credentials(data["linkedin_email"], data["linkedin_password"], request.user.id):
+            if test_linkedin_credentials(email, password, request.user.id):
                 account, _ = UserLinkedInAccountCredentials.objects.get_or_create(
                     user_id=request.user
                 )
-                account.linkedin_email = safe_b64encode(unquote(data["linkedin_email"]))
-                account.linkedin_password = safe_b64encode(
-                    unquote(data["linkedin_password"])
-                )
-                account.is_authorized = True
+                account.linkedin_email    = safe_b64encode(email)
+                account.linkedin_password = safe_b64encode(password)
+                account.is_authorized     = True
                 account.save()
 
                 return build_response(
-                    message="LinkedIn credentials saved successfully",
+                    message="LinkedIn connected successfully",
                     status=True,
                     status_code=201,
                     http_status_code=status.HTTP_201_CREATED,
                 )
             else:
                 return build_response(
-                    message="LinkedIn credentials incorrect or LinkedIn error",
+                    message="LinkedIn login failed — credentials incorrect or account not found",
                     status=False,
                     status_code=500,
                     http_status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -93,7 +104,7 @@ class UserLinkedInAccountView(APIView):
 
         except Exception as e:
             return build_response(
-                message="Failed to save credentials",
+                message="Failed to connect LinkedIn",
                 status=False,
                 status_code=500,
                 response={"error": str(e)},

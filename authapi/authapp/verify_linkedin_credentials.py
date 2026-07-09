@@ -16,52 +16,20 @@ HIREONE_API = settings.HIREONE_API
 logger = setup_logger(__name__)
 
 
-def create_session(proxy_location: str = "RIYADH", solve_cap: bool = True, session_timeout: float = 200000, user_profile_id: str = None,
-    persist_profile: bool = False  ):
-
-    if user_profile_id:
-        session = steel_client.sessions.create(
-                # use_proxy=True,
-                use_proxy={
-                    "geolocation": {"city": proxy_location}
-                },
-                # Uncomment to use Steel's proxy network
-                solve_captcha=solve_cap,  # Uncomment to enable automatic CAPTCHA solving
-                timeout=session_timeout,  # Session timeout in ms,
-                # extra_body={
-                #     "browserLaunchArgs": [
-                #         "--no-sandbox",
-                #         "--disable-dev-shm-usage",
-                #         "--disable-gpu",
-                #         "--disable-extensions",
-                #         "--headless=new",
-                #         "--remote-allow-origins=*"
-                #     ]},
-                profile_id=user_profile_id,
-                persist_profile=persist_profile,
-            )
-    else:
-        session = steel_client.sessions.create(
-                # use_proxy=True,
-                use_proxy={
-                    "geolocation": {"city": proxy_location}
-                },
-                # Uncomment to use Steel's proxy network
-                solve_captcha=solve_cap,  # Uncomment to enable automatic CAPTCHA solving
-                timeout=session_timeout,  # Session timeout in ms,
-                # extra_body={
-                #     "browserLaunchArgs": [
-                #         "--no-sandbox",
-                #         "--disable-dev-shm-usage",
-                #         "--disable-gpu",
-                #         "--disable-extensions",
-                #         "--headless=new",
-                #         "--remote-allow-origins=*"
-                #     ]},
-                persist_profile=persist_profile,
-            )
-    
-
+def create_session(
+    proxy_location: str = "RIYADH",
+    solve_cap: bool = True,
+    session_timeout: float = 200000,
+    user_profile_id: str = None,
+    persist_profile: bool = False,
+):
+    session = steel_client.sessions.create(
+        use_proxy={"geolocation": {"city": proxy_location}},
+        solve_captcha=solve_cap,
+        timeout=session_timeout,
+        profile_id=user_profile_id,
+        persist_profile=persist_profile,
+    )
     return session
 
 
@@ -130,35 +98,36 @@ def check_login_error(page, user_id=None):  # ✅ added user_id param
 
             page.wait_for_timeout(10000)
             logger.info("⏳ Waiting before fetching verification code...")
-            # --- 🔄 Fetch the code automatically from HireOne API (GET version) ---
+
             if not user_id:
                 raise Exception("❌ Missing user_id for verification code fetch")
 
-            endpoint = f"{HIREONE_API}/get-message-code/?user_id={user_id}"  # ✅ fixed variable name
-            logger.info(f"🌐 Requesting verification code from {endpoint} ...")
-            
+            from apps.linkedin.models import SmoothAccount
+            from authapp.email_helpers import fetch_linkedin_verification_code
 
-            # ✅ internal Django request to HireOne API
-            resp = requests.get(endpoint, timeout=100)
-            resp.raise_for_status()
-            data = resp.json()
+            try:
+                user_obj = User.objects.get(id=user_id)
+                smooth = SmoothAccount.objects.filter(user=user_obj).first()
+            except User.DoesNotExist:
+                raise Exception(f"User {user_id} not found")
 
-            verification_code = data.get("response", {}).get("code")
+            if not smooth or not smooth.smooth_email:
+                raise Exception(f"No domain email provisioned for user {user_id}")
 
+            verification_code = fetch_linkedin_verification_code(smooth.smooth_email, smooth.smooth_password)
             logger.info(f"The code {verification_code}")
 
             if not verification_code:
-                raise Exception("No verification code found in HireOne response")
+                raise Exception("No verification code found in domain inbox")
 
             page.fill(PIN_INPUT, verification_code)
             page.wait_for_timeout(500)
             
             page.click(SUBMIT_BTN)
-            page.wait_for_timeout(5000)
-
-            # Wait for response or next page
-            logger.info("⏳ Waiting for LinkedIn to process the verification code...")
-            page.wait_for_load_state("networkidle", timeout=20000)
+            try:
+                page.wait_for_load_state("domcontentloaded", timeout=20000)
+            except Exception:
+                pass
 
             if page.locator("form#email-pin-challenge").count() == 0:
                 logger.info("✅ Email verification code accepted.")
@@ -253,59 +222,27 @@ def safe_release(session):
         logger.warning(f"Failed to release Steel session: {e}")
 
 def create_or_load_session(user):
-    """
-    Automatically:
-    - Loads existing Steel profile ID
-    - Or creates a new session and saves the profile ID
-    - Always returns a valid Steel session
-    """
-
-    # # 1️⃣ Load profile from DB
     existing_profile_id = get_profile_id(user)
-
-    # 2️⃣ If profile exists → reuse it
     if existing_profile_id:
-        print(f"🔁 Reusing Steel Profile: {existing_profile_id}")
-
+        logger.info(f"Reusing Steel Profile: {existing_profile_id}")
         session = create_session(
             user_profile_id=existing_profile_id,
-            persist_profile=True   # update cookies, auth, etc.
+            persist_profile=True,
         )
-
         return session
 
-    # 3️⃣ If no profile → create new one
-    print("🆕 Creating a new Steel Profile...")
-
-    session = create_session(
-        # user_profile_id=None,          # new profile
-        persist_profile=True      # persist and upload after session ends
-    )
-
-    # 4️⃣ Save the new profile ID in Django
-    new_profile_id = session.profileId
-    save_profile_id(user, new_profile_id)
-
-    print(f"💾 New profile saved: {new_profile_id}")
-
+    logger.info("Creating a new Steel session...")
+    session = create_session(persist_profile=True)
+    new_profile_id = session.profile_id
+    if new_profile_id:
+        save_profile_id(user, new_profile_id)
     return session
 
-def detect_if_logged_in(page):
-    """
-    Detect if the LinkedIn session is already authenticated
-    using the persisted Steel profile cookies.
-    """
+def detect_if_logged_in(page) -> bool:
+    """Navigate to LinkedIn feed; if we land on /feed/ we are already signed in."""
     try:
-        page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=60000 )
-
-        # When logged in → feed page loads immediately with profile elements
-        if "feed" in page.url:
-            # Confirm profile UI exists
-            user_icon = page.locator("img.global-nav__me-photo, div.feed-identity-module")
-            if user_icon.count() > 0:
-                return True
-        logger.info("Cant retrive the  context browser")
-        return False
+        page.goto("https://www.linkedin.com/feed/", wait_until="domcontentloaded", timeout=60_000)
+        return "/feed" in page.url
     except Exception:
         return False
 
@@ -318,9 +255,11 @@ def test_linkedin_credentials(email, password, user_id):  # ✅ user_id passed t
     except User.DoesNotExist:
         raise Exception(f"❌ User with id {user_id} does not exist")
 
-     # 1️⃣ Retrieve saved profile ID (if exists)
-    session = create_or_load_session(user=user)
-    
+    try:
+        session = create_or_load_session(user=user)
+    except Exception as e:
+        logger.error(f"test_linkedin_credentials failed to create Steel session: {e}")
+        raise
 
     logger.info("test_linkedin_credentials Starting Test Linkedin Credentials")
 
@@ -336,6 +275,8 @@ def test_linkedin_credentials(email, password, user_id):  # ✅ user_id passed t
                 context = browser.contexts[0]  # for steel browser
             else:
                 context = browser.new_context()  # <-- create one if empty
+
+            context.set_extra_http_headers({"Accept-Language": "en-US,en;q=0.9"})
 
             if context.pages:
                 page = context.pages[0]

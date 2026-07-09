@@ -1,6 +1,0 @@
-2025-11-23 11:00:43 - __main__ - app.py - INFO: No saved session found for testagent370@gmail.com
-2025-11-23 11:00:43 - __main__ - app.py - INFO: Creating new session for testagent370@gmail.com
-2025-11-23 11:00:44 - __main__ - app.py - INFO: ✓ Session saved for testagent370@gmail.com: saved_sessions\session_testagent370_at_gmail_com.json
-2025-11-23 11:00:44 - __main__ - app.py - INFO: test_linkedin_credentials Starting Test for testagent370@gmail.com
-2025-11-23 11:00:51 - __main__ - app.py - ERROR: test_linkedin_credentials Error when verifying user linkedin credentials, Requested setting STEEL_API_KEY, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
-2025-11-23 11:00:51 - __main__ - app.py - INFO: ✓ Session kept for future reuse

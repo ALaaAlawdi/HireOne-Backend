@@ -31,3 +31,5 @@ app.log
 *.dir
 *.dat
 *.log
+app.log"CLAUDE.local.md" 
+*.sqlite3
