@@ -26,7 +26,7 @@ import requests
 from django.conf import settings
 from django.utils import timezone
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
-# from steel import Steel  # commented out — using local Playwright instead of Steel browser
+from steel import Steel
 
 from apps.jobs.models import UserJobs
 from apps.linkedin.models import SteelProfile, UserLinkedInAccountCredentials
@@ -155,65 +155,63 @@ def _fetch_verification_code(imap_email: str, imap_password: str) -> str:
 
 # ── Steel session management (commented out — using local Playwright) ──────────
 
-# def _create_steel_session(
-#     proxy_location: str = "RIYADH",
-#     solve_cap: bool = True,
-#     session_timeout: float = 900_000,  # 15 min — Steel hobby plan max
-#     user_profile_id: str = None,
-#     persist_profile: bool = False,
-# ):
-#     steel_client = Steel(steel_api_key=os.getenv("STEEL_API_KEY"))
-#     kwargs = dict(
-#         use_proxy={"geolocation": {"city": proxy_location}},
-#         solve_captcha=solve_cap,
-#         timeout=session_timeout,
-#         persist_profile=persist_profile,
-#     )
-#     if user_profile_id:
-#         kwargs["profile_id"] = user_profile_id
+def _create_steel_session(
+    proxy_location: str = "RIYADH",
+    solve_cap: bool = True,
+    session_timeout: float = 900_000,  # 15 min — Steel hobby plan max
+    user_profile_id: str = None,
+    persist_profile: bool = False,
+):
+    steel_client = Steel(steel_api_key=os.getenv("STEEL_API_KEY"))
+    kwargs = dict(
+        use_proxy={"geolocation": {"city": proxy_location}},
+        solve_captcha=solve_cap,
+        timeout=session_timeout,
+        persist_profile=persist_profile,
+    )
+    if user_profile_id:
+        kwargs["profile_id"] = user_profile_id
 #
-#     for attempt in range(1, 4):
-#         try:
-#             return steel_client, steel_client.sessions.create(**kwargs)
-#         except Exception as e:
-#             logger.warning(f"Steel session create failed (attempt {attempt}/3): {e}")
-#             if attempt < 3:
-#                 time.sleep(15)
-#             else:
-#                 raise
+    for attempt in range(1, 4):
+        try:
+            return steel_client, steel_client.sessions.create(**kwargs)
+        except Exception as e:
+            logger.warning(f"Steel session create failed (attempt {attempt}/3): {e}")
+            if attempt < 3:
+                time.sleep(15)
+            else:
+                raise
 
 
-# _UUID_RE = re.compile(
-#     r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
-# )
+_UUID_RE = re.compile(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+)
 #
-# def _valid_uuid(value) -> bool:
-#     return bool(value and _UUID_RE.match(str(value)))
+def _valid_uuid(value) -> bool:
+    return bool(value and _UUID_RE.match(str(value)))
 #
 #
-# def _create_or_load_session(user):
-#     """
-#     Load the user's existing Steel profile or create a new one.
-#     Saves new profile IDs to the SteelProfile model.
-#     Returns (steel_client, session).
-#     """
-#     existing_profile_id = _get_steel_profile_id(user)
-#
-#     if _valid_uuid(existing_profile_id):
-#         logger.info(f"Reusing Steel profile: {existing_profile_id}")
-#         return _create_steel_session(
-#             user_profile_id=existing_profile_id,
-#             persist_profile=True,
-#         )
-#
-#     logger.info("Creating new Steel session...")
-#     steel_client, session = _create_steel_session(persist_profile=True)
-#     if _valid_uuid(session.profile_id):
-#         _save_steel_profile_id(user, session.profile_id)
-#         logger.info(f"Steel profile saved: {session.profile_id}", extra={"user_id": user.pk})
-#     else:
-#         logger.warning(f"Steel returned no valid profile_id — session will not be reused", extra={"user_id": user.pk})
-#     return steel_client, session
+def _create_or_load_session(user):
+    """
+    Load the user's existing Steel profile or create a new one.
+    Saves new profile IDs to the SteelProfile model.
+    Returns (steel_client, session).
+    """
+    existing_profile_id = _get_steel_profile_id(user)
+    if _valid_uuid(existing_profile_id):
+        logger.info(f"Reusing Steel profile: {existing_profile_id}")
+        return _create_steel_session(
+            user_profile_id=existing_profile_id,
+            persist_profile=True,
+        )
+    logger.info("Creating new Steel session...")
+    steel_client, session = _create_steel_session(persist_profile=True)
+    if _valid_uuid(session.profile_id):
+        _save_steel_profile_id(user, session.profile_id)
+        logger.info(f"Steel profile saved: {session.profile_id}", extra={"user_id": user.pk})
+    else:
+        logger.warning(f"Steel returned no valid profile_id — session will not be reused", extra={"user_id": user.pk})
+    return steel_client, session
 
 
 # ── Browser helpers ───────────────────────────────────────────────────────────
@@ -963,81 +961,51 @@ def apply_easy_jobs_for_user(user) -> list:
     # ── Steel session (commented out — using local Playwright) ───────────────
     # steel_client, session = _create_or_load_session(user)
 
-    # ── Local Playwright browser ──────────────────────────────────────────────
+    # ── Steel session ────────────────────────────────────────────────────────
+    steel_client, session = _create_or_load_session(user)
+    page = session.page
     results = []
 
     try:
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=False)
-            context = browser.new_context(
-                locale="en-US",
-                extra_http_headers={"Accept-Language": "en-US,en;q=0.9"},
-            )
-            page = context.new_page()
-            page.wait_for_timeout(3_000)
+        # ── Initial login check ───────────────────────────────────────────
+        # Navigate to the feed, wait for it to settle, then check the URL.
+        page.goto("https://www.linkedin.com/login/", wait_until="domcontentloaded", timeout=60_000)
+        page.wait_for_timeout(3_000)
 
-            # ── Initial login check ───────────────────────────────────────────
-            # Navigate to the feed, wait for it to settle, then check the URL.
-            page.goto("https://www.linkedin.com/login/", wait_until="domcontentloaded", timeout=60_000)
-            page.wait_for_timeout(3_000)
+        if "login" in page.url or "/feed/" not in page.url:
+            logger.info("Not logged in — logging in.", extra={"user_id": user.pk})
+            login_linkedin(page, email, password)
+            page.wait_for_timeout(2_000)
+            if "/feed/" not in page.url:
+                raise RuntimeError("Not on LinkedIn feed after login — aborting job processing")
+        else:
+            logger.info("Already logged in — on feed.", extra={"user_id": user.pk})
 
-            if "login" in page.url or "/feed/" not in page.url:
-                logger.info("Not logged in — logging in.", extra={"user_id": user.pk})
-                login_linkedin(page, email, password)
-                page.wait_for_timeout(2_000)
-                if "/feed/" not in page.url:
-                    raise RuntimeError("Not on LinkedIn feed after login — aborting job processing")
-            else:
-                logger.info("Already logged in — on feed.", extra={"user_id": user.pk})
+        logger.info("Confirmed on LinkedIn feed — starting job processing.", extra={"user_id": user.pk})
 
-            logger.info("Confirmed on LinkedIn feed — starting job processing.", extra={"user_id": user.pk})
+        for i, job in enumerate(jobs, 1):
+            logger.info(f"[{i}/{len(jobs)}] {job.get("job_title")}", extra={"user_id": user.pk})
 
-            for i, job in enumerate(jobs, 1):
-                logger.info(f"[{i}/{len(jobs)}] {job.get('job_title')}", extra={"user_id": user.pk})
+            try:
+                result = _process_single_job(page, job, user.pk)
+            except EasyApplyLimitReachedError:
+                logger.warning(
+                    "LinkedIn Easy Apply daily limit reached — stopping all remaining jobs.",
+                    extra={"user_id": user.pk},
+                )
+                break
+            except LoginBlockedError as e:
+                logger.error(f"Login blocked for user {user.pk}: {e} — stopping all remaining jobs.")
+                _clear_steel_profile_id(user)  # force new profile next time
+                break
+            except Exception as e:
+                logger.error(f"Error processing job {job.get("job_title")}: {e}", extra={"user_id": user.pk})
+                result = {"job_id": job.get("id"), "job_title": job.get("job_title"), "status": JOB_STATUS_RETRY, "error": str(e)[:120]}
+            results.append(result)
 
-                try:
-                    result = _process_single_job(page, job, user.pk)
-                except EasyApplyLimitReachedError:
-                    logger.warning(
-                        "LinkedIn Easy Apply daily limit reached — stopping all remaining jobs.",
-                        extra={"user_id": user.pk},
-                    )
-                    break
-
-                # After each job, check if LinkedIn redirected us to a login page.
-                # This catches mid-session logouts without navigating to /feed/ every time.
-                current_url = page.url.lower()
-                if "login" in current_url or "authwall" in current_url or "checkpoint" in current_url:
-                    logger.warning("Session expired mid-run — re-logging in.", extra={"user_id": user.pk})
-                    login_linkedin(page, email, password)
-                    page.wait_for_timeout(2_000)
-                    if "feed" not in page.url.lower():
-                        logger.error("Re-login failed — aborting remaining jobs.", extra={"user_id": user.pk})
-                        break
-
-                results.append(result)
-                page.wait_for_timeout(2_000)
-
-            logger.info(
-                f"Easy Apply complete: {len(results)} job(s) processed",
-                extra={"user_id": user.pk},
-            )
-            browser.close()
-
-    except LoginBlockedError as e:
-        logger.warning(f"Login blocked for user {user.pk} — skipping: {e}",
-                       extra={"user_id": user.pk})
-        # Do not re-raise
-    except Exception as e:
-        logger.error(f"Easy Apply session error: {e}", extra={"user_id": user.pk})
-        raise
     finally:
-        # Steel session release commented out — using local Playwright
-        # try:
-        #     steel_client.sessions.release(session.id)
-        #     logger.info("Steel session released.")
-        # except Exception as e:
-        #     logger.warning(f"Failed to release Steel session: {e}")
-        pass
+        # Ensure Steel session is closed
+        if "steel_client" in locals() and steel_client:
+            steel_client.sessions.close(session.id)
 
     return results
