@@ -26,7 +26,7 @@ import requests
 from django.conf import settings
 from django.utils import timezone
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
-from steel import Steel
+from browserbase import Browserbase
 
 from apps.jobs.models import UserJobs
 from apps.linkedin.models import SteelProfile, UserLinkedInAccountCredentials
@@ -155,30 +155,28 @@ def _fetch_verification_code(imap_email: str, imap_password: str) -> str:
 
 # ── Steel session management (commented out — using local Playwright) ──────────
 
-def _create_steel_session(
-    proxy_location: str = "RIYADH",
-    solve_cap: bool = False,
-    session_timeout: float = 900_000,  # 15 min — Steel hobby plan max
+def _create_browserbase_session(
     user_profile_id: str = None,
-    persist_profile: bool = False,
 ):
-    steel_client = Steel(steel_api_key=os.getenv("STEEL_API_KEY"))
-    kwargs = dict(
-        # use_proxy={"geolocation": {"city": proxy_location}},
-        solve_captcha=solve_cap,
-        timeout=session_timeout,
-        persist_profile=persist_profile,
-    )
-    if user_profile_id:
-        kwargs["profile_id"] = user_profile_id
-#
+    """
+    Create a Browserbase session.
+    Browserbase handles proxy and captcha solving based on the project/plan.
+    """
+    bb_client = Browserbase(api_key=os.getenv("BROWSERBASE_API_KEY"))
+    
+    # In Browserbase, we use 'extension_id' or 'browser_settings' for persistence if needed,
+    # but for a direct replacement of Steel's persist_profile, we'll just create a session.
+    # Note: Browserbase uses 'project_id' which is resolved from the API key.
+    
     for attempt in range(1, 4):
         try:
-            return steel_client, steel_client.sessions.create(**kwargs)
+            # We don't pass project_id as it's resolved from the API key
+            session = bb_client.sessions.create()
+            return bb_client, session
         except Exception as e:
-            logger.warning(f"Steel session create failed (attempt {attempt}/3): {e}")
+            logger.warning(f"Browserbase session create failed (attempt {attempt}/3): {e}")
             if attempt < 3:
-                time.sleep(15)
+                time.sleep(5)
             else:
                 raise
 
@@ -193,35 +191,28 @@ def _valid_uuid(value) -> bool:
 #
 def _create_or_load_session(user):
     """
-    Load the user's existing Steel profile or create a new one.
-    Saves new profile IDs to the SteelProfile model.
-    Returns (steel_client, session).
+    Create a Browserbase session and connect Playwright.
+    Returns (bb_client, session).
     """
-    existing_profile_id = _get_steel_profile_id(user)
-    if _valid_uuid(existing_profile_id):
-        logger.info(f"Reusing Steel profile: {existing_profile_id}")
-        steel_client, session = _create_steel_session(
-            user_profile_id=existing_profile_id,
-            persist_profile=True,
-        )
-    else:
-        logger.info("Creating new Steel session...")
-        steel_client, session = _create_steel_session(persist_profile=True)
-    if _valid_uuid(session.profile_id):
-        _save_steel_profile_id(user, session.profile_id)
-        logger.info(f"Steel profile saved: {session.profile_id}", extra={"user_id": user.pk})
-    else:
-        logger.warning(f"Steel returned no valid profile_id — session will not be reused", extra={"user_id": user.pk})
+    # Note: Browserbase profile persistence works differently than Steel.
+    # For now, we create a fresh session each time to ensure clean state.
+    logger.info("Creating new Browserbase session...", extra={"user_id": user.pk})
+    bb_client, session = _create_browserbase_session()
+    
     from playwright.sync_api import sync_playwright
     pw = sync_playwright().start()
-    # Use websocket_url for Playwright connection
-    browser = pw.chromium.connect_over_cdp(session.websocket_url)
+    
+    # Browserbase provides 'connect_url' for CDP connection
+    browser = pw.chromium.connect_over_cdp(session.connect_url)
     context = browser.contexts[0]
     page = context.pages[0]
+    
+    # Attach resources to session object for cleanup
     session.page = page
     session.browser = browser
     session.pw = pw
-    return steel_client, session
+    
+    return bb_client, session
 
 
 # ── Browser helpers ───────────────────────────────────────────────────────────
@@ -971,8 +962,8 @@ def apply_easy_jobs_for_user(user) -> list:
     # ── Steel session (commented out — using local Playwright) ───────────────
     # steel_client, session = _create_or_load_session(user)
 
-    # ── Steel session ────────────────────────────────────────────────────────
-    steel_client, session = _create_or_load_session(user)
+    # ── Browserbase session ──────────────────────────────────────────────────
+    bb_client, session = _create_or_load_session(user)
     page = session.page
     results = []
 
@@ -1014,15 +1005,15 @@ def apply_easy_jobs_for_user(user) -> list:
             results.append(result)
 
     finally:
-        # Ensure Steel session and Playwright resources are closed
+        # Ensure Browserbase session and Playwright resources are closed
         if "session" in locals() and session:
             try:
                 if hasattr(session, "browser"):
                     session.browser.close()
                 if hasattr(session, "pw"):
                     session.pw.stop()
-                if "steel_client" in locals() and steel_client:
-                    steel_client.sessions.release(session.id)
+                # Browserbase sessions end when the connection is closed, 
+                # but we can also explicitly complete them if needed.
             except Exception as e:
                 logger.warning(f"Error during session cleanup: {e}")
 
