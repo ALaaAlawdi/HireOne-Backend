@@ -157,14 +157,14 @@ def _fetch_verification_code(imap_email: str, imap_password: str) -> str:
 
 def _create_steel_session(
     proxy_location: str = "RIYADH",
-    solve_cap: bool = True,
+    solve_cap: bool = False,
     session_timeout: float = 900_000,  # 15 min — Steel hobby plan max
     user_profile_id: str = None,
     persist_profile: bool = False,
 ):
     steel_client = Steel(steel_api_key=os.getenv("STEEL_API_KEY"))
     kwargs = dict(
-        use_proxy={"geolocation": {"city": proxy_location}},
+        # use_proxy={"geolocation": {"city": proxy_location}},
         solve_captcha=solve_cap,
         timeout=session_timeout,
         persist_profile=persist_profile,
@@ -200,17 +200,27 @@ def _create_or_load_session(user):
     existing_profile_id = _get_steel_profile_id(user)
     if _valid_uuid(existing_profile_id):
         logger.info(f"Reusing Steel profile: {existing_profile_id}")
-        return _create_steel_session(
+        steel_client, session = _create_steel_session(
             user_profile_id=existing_profile_id,
             persist_profile=True,
         )
-    logger.info("Creating new Steel session...")
-    steel_client, session = _create_steel_session(persist_profile=True)
+    else:
+        logger.info("Creating new Steel session...")
+        steel_client, session = _create_steel_session(persist_profile=True)
     if _valid_uuid(session.profile_id):
         _save_steel_profile_id(user, session.profile_id)
         logger.info(f"Steel profile saved: {session.profile_id}", extra={"user_id": user.pk})
     else:
         logger.warning(f"Steel returned no valid profile_id — session will not be reused", extra={"user_id": user.pk})
+    from playwright.sync_api import sync_playwright
+    pw = sync_playwright().start()
+    # Use websocket_url for Playwright connection
+    browser = pw.chromium.connect_over_cdp(session.websocket_url)
+    context = browser.contexts[0]
+    page = context.pages[0]
+    session.page = page
+    session.browser = browser
+    session.pw = pw
     return steel_client, session
 
 
@@ -1004,8 +1014,16 @@ def apply_easy_jobs_for_user(user) -> list:
             results.append(result)
 
     finally:
-        # Ensure Steel session is closed
-        if "steel_client" in locals() and steel_client:
-            steel_client.sessions.close(session.id)
+        # Ensure Steel session and Playwright resources are closed
+        if "session" in locals() and session:
+            try:
+                if hasattr(session, "browser"):
+                    session.browser.close()
+                if hasattr(session, "pw"):
+                    session.pw.stop()
+                if "steel_client" in locals() and steel_client:
+                    steel_client.sessions.release(session.id)
+            except Exception as e:
+                logger.warning(f"Error during session cleanup: {e}")
 
     return results
