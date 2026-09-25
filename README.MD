@@ -110,6 +110,7 @@ At minimum you need: `DATABASE_*`, `DJANGO_SECRET_KEY`, `OPENAI_API_KEY`.
 cd authapi
 docker compose up -d
 docker run -d --name hireingoneai-postgres -e POSTGRES_DB=hireingoneai -e POSTGRES_USER=hireingoneaiuser -e POSTGRES_PASSWORD=hireingoneaipassword -p 5432:5432 postgres:15
+```
 
 This starts PostgreSQL, Redis, and the Lightpanda browser on ports 5432, 6379, and 9222.
 
